@@ -1,12 +1,134 @@
 import Link from 'next/link';
-import {ArrowRight,CheckCircle2,Sparkles,XCircle,Leaf,Users,Target,BarChart3} from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import PublicRsePriorities from '../components/PublicRsePriorities';
+import { getPublicRseEvaluation } from '../lib/publicRseEvaluation';
 import styles from './home.module.css';
-const Logo=()=> <img className="officialLogo" src="/logo-la-fabrique-impact.svg" alt="La Fabrique à Impact"/>;
-const journey=[
-['01','Comprendre','Sensibiliser les équipes et poser les bases.','En cours'],
-['02','Diagnostiquer','Évaluer votre maturité et vos enjeux.','À venir'],
-['03','Cadrer','Choisir 3 priorités et fixer un cap.','À venir'],
-['04','Agir & prouver','Déployer le plan 90 jours et conserver les preuves.','À venir'],
-['05','Piloter & progresser','Suivre les résultats et préparer la suite.','À venir']
+
+const journey = [
+  ['Comprendre', 'Sensibiliser les équipes et poser les bases.'],
+  ['Diagnostiquer', 'Évaluer votre maturité et vos enjeux.'],
+  ['Cadrer', 'Choisir trois priorités et fixer un cap.'],
+  ['Agir et prouver', 'Mettre en œuvre le plan sur 90 jours et conserver les preuves.'],
+  ['Piloter et progresser', 'Suivre les résultats et préparer la suite.'],
 ];
-export default function Home(){return <main><section className={`${styles.hero} container`}><div className={styles.heroCopy}><div className="publicEyebrow">Piloter · Structurer · Impacter</div><h1 className={styles.title}>Pas du reporting. Pas du greenwashing. <em>Un outil pour structurer votre RSE et en faire un levier de performance.</em></h1><p className={styles.lead}>La Fabrique à Impact vous accompagne pas à pas pour transformer la RSE en levier de croissance, embarquer vos équipes, répondre aux exigences du marché et générer un impact positif.</p><ul className={styles.benefits}><li><CheckCircle2/> Transformer la RSE en levier de croissance</li><li><CheckCircle2/> Embarquer vos équipes autour de priorités claires</li><li><CheckCircle2/> Répondre aux exigences de vos clients et partenaires</li><li><CheckCircle2/> Générer un impact positif et mesurable</li></ul><div className={styles.actions}><Link className={styles.primary} href="/evaluation-rse/">Évaluer ma maturité RSE <ArrowRight size={17}/></Link><a className={styles.secondary} href="#solution">Découvrir la plateforme</a></div><div className={styles.trust}><span><CheckCircle2/> Environ 5 min</span><span><CheckCircle2/> Sans engagement</span><span><CheckCircle2/> Résultat immédiat</span></div></div><div className={styles.journeyCard}><div className={styles.journeyHead}><div><small>VOTRE PARCOURS RSE</small><h2>Un cap clair. Une étape à la fois.</h2><p>Vous savez toujours où vous en êtes et quoi faire ensuite.</p></div><div className={styles.score}><b>5</b><span>étapes</span></div></div><div className={styles.steps}>{journey.map(([n,t,d,s])=><div className={styles.step} key={n}><span className={styles.stepNum}>{n}</span><div><b>{t}</b><p>{d}</p></div><span className={styles.stepStatus}>{s}</span></div>)}</div><div className={styles.outcome}><div><b>3</b><span>priorités adaptées à votre entreprise</span></div><div><b>90 j</b><span>pour transformer les priorités en actions</span></div><div><b>1 espace</b><span>pour vos documents et vos preuves</span></div></div><div className={styles.journeyCta}><span>Commencez par situer votre entreprise.</span><Link href="/evaluation-rse/">Démarrer <ArrowRight/></Link></div></div></section><section id="apropos" className={styles.aboutSection}><div className="container"><div className={styles.aboutHead}><span className="publicEyebrow publicMenuEyebrow">À PROPOS</span><h2>Ce que La Fabrique à Impact fait <span>(et ne fait pas)</span></h2><p>Une approche conçue pour les TPE et PME qui veulent avancer sans transformer la RSE en projet lourd ou réservé aux experts.</p></div><div className={styles.compareGrid}><article className={styles.noCard}><div className={styles.compareTitle}><XCircle/><h3>Ce n'est pas</h3></div><ul><li><XCircle/> Un outil de reporting complexe</li><li><XCircle/> Un audit hors budget</li><li><XCircle/> Une plateforme réservée aux experts</li><li><XCircle/> Du greenwashing</li></ul></article><article className={styles.yesCard}><div className={styles.compareTitle}><CheckCircle2/><h3>C'est</h3></div><ul><li><CheckCircle2/> Une approche simple, adaptée à votre réalité terrain</li><li><CheckCircle2/> Des actions concrètes, directement applicables</li><li><CheckCircle2/> Un levier pour répondre aux exigences du marché</li><li><CheckCircle2/> Un outil pour structurer votre démarche et mobiliser vos équipes</li></ul></article></div><div className={styles.valueGrid}><article><Leaf/><div><b>Une démarche pragmatique</b><span>pensée pour les dirigeants</span></div></article><article><Users/><div><b>Des outils opérationnels</b><span>immédiatement utilisables</span></div></article><article><Target/><div><b>Un accompagnement pas à pas</b><span>du diagnostic au plan d'action</span></div></article><article><BarChart3/><div><b>Un impact mesurable</b><span>pour l'entreprise et ses parties prenantes</span></div></article></div><div className={styles.cycleCallout}><div><small>CYCLE 90 JOURS</small><h3>Passez de l’intention à l’action.</h3><p>3 priorités, un plan d’action concret, des preuves centralisées et une progression visible.</p></div><a href="#methode">Découvrir le cycle <ArrowRight/></a></div></div></section><section className={`${styles.proofStrip} container`}><div><small>COMPRENDRE</small><b>Capsules vidéo, podcasts et supports</b></div><div><small>AGIR</small><b>Plan 90 jours et modèles opérationnels</b></div><div><small>PROUVER</small><b>Documents, preuves et synthèse RSE</b></div></section><section id="methode" className="problem"><div className="container narrow"><span className="publicEyebrow publicMenuEyebrow">LE CONSTAT</span><h2>La RSE ne devrait pas être une usine à gaz.</h2><p>Entre les questionnaires clients, les réglementations, les labels et les centaines d’actions possibles, une PME peut vite perdre le fil.</p><div className="statement">Vous n’avez pas besoin de tout faire.<br/><strong>Vous devez commencer par ce qui compte.</strong></div></div></section><section className="section container"><span className="publicEyebrow">LE PARCOURS</span><h2>Comprendre. Diagnostiquer. Cadrer. Agir. Progresser.</h2><div className="steps">{journey.map(([n,t,d])=><article key={n}><span>{n}</span><h3>{t}</h3><p>{d}</p></article>)}</div></section><section id="solution" className="section soft"><div className="container"><div className="two"><div><span className="publicEyebrow publicMenuEyebrow">LA FABRIQUE À IMPACT</span><h2>Une plateforme qui transforme la RSE en travail concret.</h2><p>Votre diagnostic alimente votre parcours, vos priorités et votre plan d’action. Vos modèles et preuves restent disponibles dans l’espace de votre entreprise.</p></div><div className="preview"><div className="previewTop"><div><span className="muted">Exemple de prochaine action</span><h3>Formaliser votre gouvernance RSE</h3></div><span className="score">01</span></div><p>Utilisez le modèle proposé, complétez-le avec les informations de votre entreprise puis conservez le document comme preuve.</p></div></div></div></section><section className="cta"><div className="container narrow"><span className="publicEyebrow">COMMENCEZ SIMPLEMENT</span><h2>Quelles sont les 3 priorités RSE de votre PME ?</h2><p>Quelques minutes suffisent pour obtenir un premier état des lieux et savoir par où commencer.</p><Link className="button light" href="/evaluation-rse/">Faire mon diagnostic gratuit <ArrowRight size={18}/></Link><small>Résultat immédiat · Sans engagement</small></div></section><footer className="footer container"><Link href="/" className="brand logoBrand"><Logo/></Link><p>Les bonnes priorités. Les bonnes actions. Les preuves qui comptent.</p><span>© 2026 La Fabrique à Impact</span></footer></main>}
+
+const example = getPublicRseEvaluation([1, 1, 3, 1, 0, 2, 2, 3, 0, 3, 1, 1]);
+
+export default function Home() {
+  return (
+    <main>
+      <section className={`${styles.hero} container`}>
+        <div className={styles.heroCopy}>
+          <p className="publicEyebrow">La RSE pour les TPE et PME</p>
+          <h1 className={styles.title}>Identifiez les trois priorités RSE de votre PME</h1>
+          <p className={styles.lead}>
+            Évaluez vos pratiques en 12 questions. Vous obtenez un score de maturité et trois pistes d’action pour
+            démarrer. La plateforme vous aide ensuite à construire et à suivre votre plan sur 90 jours.
+          </p>
+          <div className={styles.actions}>
+            <Link className={styles.primary} href="/evaluation-rse/">
+              Faire mon diagnostic gratuit <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+            <a className={styles.secondary} href="#exemple">Voir un exemple de résultat</a>
+          </div>
+          <p className={styles.detail}>5 à 10 minutes · Résultat immédiat après saisie de vos coordonnées professionnelles</p>
+        </div>
+
+        <section id="methode" className={styles.journeyCard} aria-labelledby="methode-titre">
+          <h2 id="methode-titre">Votre parcours RSE sur 90 jours</h2>
+          <ol className={styles.steps} role="list">
+            {journey.map(([title, description]) => (
+              <li key={title}>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </section>
+
+      <section id="apropos" className={styles.aboutSection}>
+        <div className={`${styles.twoColumns} container`}>
+          <div>
+            <h2>Structurez votre démarche RSE à l’échelle de votre PME</h2>
+            <p>
+              Quand un client vous adresse un questionnaire RSE, quelles pratiques pouvez-vous déjà documenter
+              et que faut-il mettre en place en priorité ? La Fabrique à Impact vous aide à répondre à ces deux questions.
+            </p>
+          </div>
+          <ul className={styles.benefits}>
+            <li><CheckCircle2 aria-hidden="true" /> Repérer les sujets sur lesquels agir en premier.</li>
+            <li><CheckCircle2 aria-hidden="true" /> Donner à l’équipe des actions dont elle peut suivre l’avancement.</li>
+            <li><CheckCircle2 aria-hidden="true" /> Rassembler les éléments qui montrent ce que vous avez réalisé.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="exemple" className={`${styles.exampleSection} container`} aria-labelledby="exemple-titre">
+        <div className={styles.twoColumns}>
+          <div>
+            <p className="publicEyebrow">Exemple fictif</p>
+            <h2 id="exemple-titre">Ce que vous obtenez après le diagnostic</h2>
+            <p>
+              Dans cette PME industrielle, l’équipe mène déjà des actions de prévention. Les pratiques d’achat et le
+              suivi des consommations sont moins structurés. Le diagnostic propose des premières actions à partir de ses réponses.
+            </p>
+            <Link className={styles.exampleLink} href="/evaluation-rse/">
+              Évaluer mon entreprise <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </div>
+          <div className={styles.exampleCard}>
+            <div className={styles.exampleScore}>
+              <strong>{example.score}<span>/100</span></strong>
+              <div>
+                <span>Maturité RSE</span>
+                <b>{example.maturity.title}</b>
+              </div>
+            </div>
+            <strong>Les trois priorités proposées</strong>
+            <PublicRsePriorities priorities={example.priorities} />
+          </div>
+        </div>
+      </section>
+
+      <section id="solution" className="section soft">
+        <div className={`container ${styles.twoColumns}`}>
+          <div>
+            <h2>Passez du diagnostic au plan d’action</h2>
+            <p>
+              Dans votre espace d’entreprise, vous pouvez organiser vos priorités, suivre les actions et conserver
+              les documents qui attestent de leur réalisation.
+            </p>
+            <Link className={styles.exampleLink} href="/tarifs/">Voir les offres <ArrowRight size={17} aria-hidden="true" /></Link>
+          </div>
+          <div className={styles.exampleCard}>
+            <h3>Exemple de suivi dans la plateforme</h3>
+            <dl className={styles.followUp}>
+              <div><dt>Action</dt><dd>Relever les consommations électriques</dd></div>
+              <div><dt>Échéance</dt><dd>Fin du premier mois</dd></div>
+              <div><dt>Preuve à conserver</dt><dd>Tableau des relevés et factures d’électricité</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section className="cta">
+        <div className="container narrow">
+          <h2>Quelles sont les trois priorités RSE de votre entreprise ?</h2>
+          <Link className="button light" href="/evaluation-rse/">
+            Faire mon diagnostic gratuit <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+
+      <footer className="footer container">
+        <Link href="/" className="brand logoBrand">
+          <img className="officialLogo" src="/logo-la-fabrique-impact.svg" alt="La Fabrique à Impact" />
+        </Link>
+        <span>© 2026 La Fabrique à Impact</span>
+      </footer>
+    </main>
+  );
+}
