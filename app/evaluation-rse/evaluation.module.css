@@ -28,3 +28,64 @@
  .intro{padding-top:30px}
  .intro .kicker{margin-bottom:12px}
 }
+
+.resultCard {
+  width: min(700px, 100%);
+}
+
+.resultPriorities {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #dbe9e3;
+  text-align: left;
+}
+
+.resultPriorities h2 {
+  margin: 0 0 6px;
+  color: #153b46;
+  font: 700 25px/1.2 Georgia, serif;
+}
+
+.resultPriorities > p {
+  margin: 0;
+  color: #405e64;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.answerList button {
+  min-height: 48px;
+  font-size: 14px;
+}
+
+.radio {
+  flex-shrink: 0;
+}
+
+.contactCard input {
+  min-width: 0;
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.resultButton,
+.primaryLink,
+.secondaryLink {
+  min-height: 44px;
+}
+
+.primary,
+.primaryLink,
+.navButtons .next {
+  background: #006e9b;
+  border-color: #006e9b;
+}
+
+.resultButton {
+  background: #31684f;
+}
+
+.quizPage h1[tabindex],
+.quizPage h2[tabindex] {
+  scroll-margin-top: 94px;
+}

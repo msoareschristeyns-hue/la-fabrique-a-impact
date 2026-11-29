@@ -1,0 +1,51 @@
+.priorities {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: priority;
+  text-align: left;
+}
+
+.priorities li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #dbe9e3;
+  border-radius: 12px;
+  background: #f4f9f6;
+}
+
+.priorities li::before {
+  counter-increment: priority;
+  content: counter(priority);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #dceee4;
+  color: #265b43;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.priorities h3 {
+  margin: 0 0 4px;
+  color: #153b46;
+  font: 750 15px/1.35 Inter, Arial, sans-serif;
+}
+
+.priorities p {
+  margin: 0;
+  color: #365860;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.priorities .indicator {
+  margin-top: 5px;
+  font-size: 13px;
+}
