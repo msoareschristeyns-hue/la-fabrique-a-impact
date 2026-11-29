@@ -8,7 +8,7 @@ const journey = [
   ['Comprendre', 'Sensibiliser les équipes et poser les bases.'],
   ['Diagnostiquer', 'Évaluer votre maturité et vos enjeux.'],
   ['Cadrer', 'Choisir trois priorités et fixer un cap.'],
-  ['Agir et prouver', 'Mettre en œuvre le plan sur 90 jours et conserver les preuves.'],
+  ['Agir et prouver', 'Mettre en œuvre les actions et conserver les preuves.'],
   ['Piloter et progresser', 'Suivre les résultats et préparer la suite.'],
 ];
 
@@ -23,7 +23,7 @@ export default function Home() {
           <h1 className={styles.title}>Identifiez les trois priorités RSE de votre PME</h1>
           <p className={styles.lead}>
             Évaluez vos pratiques en 12 questions. Vous obtenez un score de maturité et trois pistes d’action pour
-            démarrer. La plateforme vous aide ensuite à construire et à suivre votre plan sur 90 jours.
+            démarrer. La plateforme vous aide ensuite à construire et à suivre votre plan d’action.
           </p>
           <div className={styles.actions}>
             <Link className={styles.primary} href="/evaluation-rse/">
@@ -35,7 +35,7 @@ export default function Home() {
         </div>
 
         <section id="methode" className={styles.journeyCard} aria-labelledby="methode-titre">
-          <h2 id="methode-titre">Votre parcours RSE sur 90 jours</h2>
+          <h2 id="methode-titre">Votre parcours RSE</h2>
           <ol className={styles.steps} role="list">
             {journey.map(([title, description]) => (
               <li key={title}>
