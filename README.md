@@ -41,4 +41,12 @@ npm run dev
 
 ## Dashboard 5/5
 
-Le cockpit RSE priorise désormais les décisions, les actions de la semaine, le suivi du cycle 90 jours, les preuves et le copilote RSE.
+Le cockpit RSE priorise désormais les décisions, les actions de la semaine, le suivi du plan d’action, les preuves et le copilote RSE.
+
+## Accès et démo
+
+- `/demo/` est public : scénario fictif, interactions en mémoire dans la page, aucune écriture en base et aucune donnée d’entreprise.
+- `/connexion/` propose un lien de connexion Supabase pour les comptes existants. Le domaine de production et `/connexion/` doivent figurer dans les redirections Supabase autorisées. Le lien doit être ouvert dans le même navigateur. L’accès par mot de passe reste disponible en secours tant que la délivrabilité des emails n’est pas confirmée.
+- L’espace entreprise conserve sa vérification de session, son rattachement par entreprise et ses politiques d’accès. Aucune migration n’est requise pour cette démo.
+
+Pour vérifier l’export : `npm ci && npm run build && node scripts/check-export.mjs`. La compilation attend les deux variables publiques Supabase ; utiliser une URL et une clé de test sans accès réel pour les contrôles locaux.

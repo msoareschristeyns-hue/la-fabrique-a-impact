@@ -100,7 +100,7 @@ export default function Progress(){
         <div className="scoreTop"><div className="pilotageScoreRing" style={{'--pct':String(executionScore)+'%'} as React.CSSProperties}><b>{executionScore}</b></div><div><span className="kicker">INDICE GLOBAL</span><h2>Progression du cycle</h2><p>{baseline?(delta>=0?'+':'')+delta+' point'+(Math.abs(delta)>1?'s':'')+' depuis le premier suivi':'Créez un premier point de suivi pour mesurer l’évolution.'}</p></div></div>
         <div className="scoreBreakdown">
           <div><span>Maturité</span><b>{current.score}/100</b><i><em style={{width:String(current.score)+'%'}}/></i></div>
-          <div><span>Plan 90 jours</span><b>{actions}/{totalActions}</b><i><em style={{width:String(pct)+'%'}}/></i></div>
+          <div><span>Plan d’action</span><b>{actions}/{totalActions}</b><i><em style={{width:String(pct)+'%'}}/></i></div>
           <div><span>Couverture preuves</span><b>{evidencePct}%</b><i><em style={{width:String(evidencePct)+'%'}}/></i></div>
           <div><span>Priorités couvertes</span><b>{priorityPct}%</b><i><em style={{width:String(priorityPct)+'%'}}/></i></div>
         </div>

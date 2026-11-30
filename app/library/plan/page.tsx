@@ -71,7 +71,7 @@ export default function DocumentPlan(){
   const existing=new Map(rows.map(r=>[r.item.id,r]));
   const payloads=recommended.map((item,index)=>{const current=existing.get(item.id);const values={...(current?.workspace.values||{})} as Record<string,unknown>;if(!values.__plan_status)values.__plan_status=current?current.status:'À créer';if(!values.__plan_owner)values.__plan_owner=current?.owner||'À désigner';if(!values.__plan_deadline)values.__plan_deadline=current?.deadline||deadlineForRank(index);return{company_id:companyId,resource_slug:`catalog-${item.id}`,template_title:item.title,values,status:current?.workspace.status==='completed'?'completed':'draft',created_by:userId,updated_at:new Date().toISOString()}});
   const{error}=await supabase.from('template_workspaces').upsert(payloads,{onConflict:'company_id,resource_slug'});
-  if(error)setMsg(`Impossible de générer le plan : ${error.message}`);else{setMsg(rows.length?'Le plan a été complété avec les recommandations manquantes.':'Votre premier plan documentaire a été généré sur 90 jours.');await load()}
+  if(error)setMsg(`Impossible de générer le plan : ${error.message}`);else{setMsg(rows.length?'Le plan a été complété avec les recommandations manquantes.':'Votre premier plan documentaire a été généré sur votre cycle de travail.');await load()}
   setSaving('');
  }
 
@@ -104,7 +104,7 @@ export default function DocumentPlan(){
     <label><span>Échéance</span><div className="inputIcon"><CalendarDays/><input type="date" value={row.deadline} onChange={e=>patchLocal(row.item.id,{deadline:e.target.value})}/></div>{overdue&&<small className="late">Échéance dépassée</small>}</label>
     <button className="savePlan" disabled={saving===row.item.id} onClick={()=>saveRow(row)}>{saving===row.item.id?'Enregistrement…':'Enregistrer'}</button>
    </article>})}</div>
-  </>:<div className="emptyPlan"><FolderKanban/><span className="kicker">VOTRE PLAN EST VIDE</span><h2>Transformez les recommandations en feuille de route documentaire.</h2><p>Nous sélectionnerons les 6 documents les plus pertinents selon votre secteur, votre taille, votre maturité et vos priorités RSE, puis nous proposerons des échéances sur 90 jours.</p><div><button className="button" onClick={seedPlan} disabled={saving==='seed'}>Générer mon premier plan documentaire</button><Link className="secondaryButton" href="/library/catalog/">Explorer le catalogue</Link></div></div>}
+  </>:<div className="emptyPlan"><FolderKanban/><span className="kicker">VOTRE PLAN EST VIDE</span><h2>Transformez les recommandations en feuille de route documentaire.</h2><p>Nous sélectionnerons les 6 documents les plus pertinents selon votre secteur, votre taille, votre maturité et vos priorités RSE, puis nous proposerons des échéances sur votre cycle de travail.</p><div><button className="button" onClick={seedPlan} disabled={saving==='seed'}>Générer mon premier plan documentaire</button><Link className="secondaryButton" href="/library/catalog/">Explorer le catalogue</Link></div></div>}
 
   <div className="planMethod"><b>Logique de pilotage</b><span>À créer → À compléter → À valider → Disponible</span><p>Un document « Disponible » signifie qu’il est finalisé dans votre espace. Une revue juridique ou réglementaire reste nécessaire lorsque le catalogue l’indique.</p></div>
   <style jsx>{`

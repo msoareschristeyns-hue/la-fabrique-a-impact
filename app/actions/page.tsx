@@ -17,9 +17,9 @@ type CompanyContext={sector:string;size:string;maturity:string;priorities:string
 type Draft={id?:string;title:string;description:string;priority_id:string;pillar:string;phase:string;owner_name:string;due_date:string;expected_proof:string;impact:string;status:Status};
 
 const phases=[
-  {value:'0',label:'0–30 jours',short:'J+30',day:30},
-  {value:'1',label:'31–60 jours',short:'J+60',day:60},
-  {value:'2',label:'61–90 jours',short:'J+90',day:90},
+  {value:'0',label:'Démarrer',short:'Démarrer',day:30},
+  {value:'1',label:'Mettre en œuvre',short:'Mettre en œuvre',day:60},
+  {value:'2',label:'Consolider',short:'Consolider',day:90},
 ];
 const pillars=['Stratégie & gouvernance','Environnement','Social & conditions de travail','Achats responsables','Ancrage territorial','Clients & marché'];
 const impacts=['Faible','Moyen','Fort','Très fort'];
@@ -186,7 +186,7 @@ export default function Actions(){
   if(error&&!companyId)return <div className="modulePage"><span className="kicker">PLAN D’ACTION</span><h1>Votre plan d’action est temporairement indisponible.</h1><p className="actionLead">{error}</p><div className="nextStep"><div><AlertCircle/><b>Aucune donnée fictive n’est affichée.</b></div><Link className="button" href="/dashboard/">Retour au tableau de bord</Link></div></div>;
 
   return <div className="modulePage actionPage">
-    <PilotageBar eyebrow="PILOTAGE · 90 JOURS" title="Plan d’action" description="Créez, modifiez et pilotez vos actions sans quitter cette page." actions={<>
+    <PilotageBar eyebrow="PILOTAGE · PLAN D’ACTION" title="Plan d’action" description="Créez, modifiez et pilotez vos actions sans quitter cette page." actions={<>
       {priorities.length===3&&<button className="secondaryBtn" onClick={generateFromPriorities} disabled={saving}><Sparkles/> Générer depuis mes priorités</button>}
       <button className="primaryBtn" onClick={openCreate}><Plus/> Nouvelle action</button>
     </>}/>

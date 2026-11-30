@@ -1,10 +1,15 @@
 'use client';
 import {ReactNode} from 'react';
 import {usePathname} from 'next/navigation';
-import AppShell from './AppShell';
+import dynamic from 'next/dynamic';
 import PublicShell from './PublicShell';
 
-const publicRoutes=['/','/connexion','/inscription','/tarifs','/evaluation-rse','/roi'];
+const AppShell = dynamic(() => import('./AppShell'), {
+  ssr: false,
+  loading: () => <main className="formPage"><div className="formWrap"><p role="status">Ouverture de votre espace entreprise…</p></div></main>,
+});
+
+const publicRoutes=['/','/connexion','/inscription','/tarifs','/evaluation-rse','/roi','/demo'];
 
 export default function SiteShell({children}:{children:ReactNode}){
   const pathname=usePathname();
