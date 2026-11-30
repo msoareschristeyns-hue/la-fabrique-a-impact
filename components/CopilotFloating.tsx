@@ -46,7 +46,7 @@ export default function CopilotFloating(){
     if(!first)return'Commencez par réaliser votre diagnostic RSE. Je pourrai ensuite m’appuyer sur vos priorités réelles pour vous orienter.';
     const missing=ctx.priorities.find(x=>!proofs.some(p=>p.pillar===x))||first;
     if(low.includes('preuve')||low.includes('client'))return`Sur votre cycle actuel, la priorité documentaire est « ${missing} ». Commencez par produire ou centraliser une preuve simple sur ce sujet. Vous avez ${proofs.length} preuve${proofs.length>1?'s':''} liée${proofs.length>1?'s':''} à ce cycle.`;
-    if(low.includes('semaine')||low.includes('mois')||low.includes('faire'))return`Votre meilleur prochain pas est de ${labels[first]||'traiter votre première priorité RSE'}. Terminez une action du plan 90 jours puis associez sa preuve. Vous avez réalisé ${done} action${done>1?'s':''} sur ${total}.`;
+    if(low.includes('semaine')||low.includes('mois')||low.includes('faire'))return`Votre meilleur prochain pas est de ${labels[first]||'traiter votre première priorité RSE'}. Terminez une action du plan d’action puis associez sa preuve. Vous avez réalisé ${done} action${done>1?'s':''} sur ${total}.`;
     if(low.includes('score')||low.includes('progres'))return`Votre maturité issue du dernier diagnostic est de ${ctx.score}/100. Sur le cycle actuel, ${done}/${total} actions sont terminées et ${proofs.length} preuves sont associées. Concentrez-vous sur vos 3 priorités : ${ctx.priorities.join(', ')}.`;
     return`Pour votre profil ${ctx.sector}${ctx.size?' · '+ctx.size:''}, commencez par « ${first} ». Transformez cette priorité en une action courte, mesurable et accompagnée d’une preuve.`;
   }

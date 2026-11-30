@@ -96,18 +96,18 @@ export default function Home() {
       <section id="solution" className="section soft">
         <div className={`container ${styles.twoColumns}`}>
           <div>
-            <h2>Passez du diagnostic au plan d’action</h2>
+            <h2>Suivez vos actions. Retrouvez les preuves quand un client les demande.</h2>
             <p>
               Dans votre espace d’entreprise, vous pouvez organiser vos priorités, suivre les actions et conserver
               les documents qui attestent de leur réalisation.
             </p>
-            <Link className={styles.exampleLink} href="/tarifs/">Voir les offres <ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link className={styles.exampleLink} href="/demo/">Essayer l’espace en démo, sans mot de passe <ArrowRight size={17} aria-hidden="true" /></Link>
           </div>
           <div className={styles.exampleCard}>
             <h3>Exemple de suivi dans la plateforme</h3>
             <dl className={styles.followUp}>
               <div><dt>Action</dt><dd>Relever les consommations électriques</dd></div>
-              <div><dt>Échéance</dt><dd>Fin du premier mois</dd></div>
+              <div><dt>Responsable</dt><dd>Responsable atelier</dd></div>
               <div><dt>Preuve à conserver</dt><dd>Tableau des relevés et factures d’électricité</dd></div>
             </dl>
           </div>

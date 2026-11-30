@@ -1,0 +1,22 @@
+import { readFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+
+const html = route => readFile(new URL(`../out/${route ? route + '/' : ''}index.html`, import.meta.url), 'utf8');
+const [home, demo, login, evaluation, prices, ...privatePages] = (await Promise.all(
+  ['', 'demo', 'connexion', 'evaluation-rse', 'tarifs', 'dashboard', 'actions', 'proofs', 'report', 'admin'].map(html),
+)).map(page => page.replaceAll('<!-- -->', ''));
+
+assert.match(home, /href="\/demo\//);
+assert.match(demo, /Données fictives/);
+assert.match(demo, /0\/3 actions terminées/);
+assert.match(demo, /0\/3 priorités documentées/);
+assert.doesNotMatch(demo, /autocomplete="current-password"|fixture-no-real-access/);
+assert.match(login, /Recevoir mon lien de connexion/);
+assert.match(login, /href="\/demo\//);
+for (const page of [home, prices, login, demo, evaluation]) assert.doesNotMatch(page, /\b90\s+jours\b/i);
+for (const page of privatePages) {
+  assert.doesNotMatch(page, /Mes 3 priorités|Déconnexion|ESPACE ENTREPRISE/);
+  assert.match(page, /Ouverture de votre espace entreprise/);
+}
+
+console.log('Export vérifié : accueil, démo, connexion et routes privées sans contenu d’entreprise dans le rendu initial.');
