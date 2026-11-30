@@ -8,6 +8,7 @@ const [home, demo, login, evaluation, prices, ...privatePages] = (await Promise.
 
 assert.match(home, /href="\/demo\//);
 assert.match(demo, /Données fictives/);
+assert.match(demo, /<h1 id="demo-title">/);
 assert.match(demo, /0\/3 actions terminées/);
 assert.match(demo, /0\/3 priorités documentées/);
 assert.doesNotMatch(demo, /autocomplete="current-password"|fixture-no-real-access/);

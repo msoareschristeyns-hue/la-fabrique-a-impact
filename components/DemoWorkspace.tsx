@@ -28,12 +28,12 @@ export default function DemoWorkspace() {
   }
 
   return <main className={styles.main}>
-    <header className={styles.hero}>
+    <section className={styles.hero} aria-labelledby="demo-title">
       <p className={styles.kicker}>Démo sans compte · Données fictives</p>
-      <h1>Du diagnostic RSE aux preuves à présenter à un client</h1>
+      <h1 id="demo-title">Du diagnostic RSE aux preuves à présenter à un client</h1>
       <p>Essayez le tableau de bord d’une PME industrielle fictive. Choisissez une priorité, terminez une action et vérifiez ce qui change dans la synthèse.</p>
       <p className={styles.disclaimer}>Aucun accès aux espaces privés. Rien n’est envoyé ni enregistré : l’exercice repart de zéro si vous quittez cette page.</p>
-    </header>
+    </section>
 
     <section className={styles.next} aria-labelledby="demo-next">
       <div>
