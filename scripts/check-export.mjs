@@ -2,8 +2,8 @@ import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 const html = route => readFile(new URL(`../out/${route ? route + '/' : ''}index.html`, import.meta.url), 'utf8');
-const [home, demo, login, evaluation, prices, ...privatePages] = (await Promise.all(
-  ['', 'demo', 'connexion', 'evaluation-rse', 'tarifs', 'dashboard', 'actions', 'proofs', 'report', 'admin'].map(html),
+const [home, demo, login, evaluation, prices, roi, ...privatePages] = (await Promise.all(
+  ['', 'demo', 'connexion', 'evaluation-rse', 'tarifs', 'roi', 'dashboard', 'actions', 'proofs', 'report', 'admin'].map(html),
 )).map(page => page.replaceAll('<!-- -->', ''));
 
 assert.match(home, /href="\/demo\//);
@@ -18,7 +18,8 @@ assert.match(login, /autocomplete="current-password"/i);
 assert.ok(login.toLowerCase().indexOf('autocomplete="current-password"') < login.indexOf('<details>'), 'Le mot de passe doit être visible sans ouvrir le choix de secours.');
 assert.match(login, /Recevoir mon lien de connexion/);
 assert.match(login, /href="\/demo\//);
-for (const page of [home, prices, login, demo, evaluation]) assert.doesNotMatch(page, /\b90\s+jours\b/i);
+for (const page of [home, demo, evaluation, prices, roi]) assert.doesNotMatch(page, /href="\/connexion\/"/);
+for (const page of [home, prices, login, demo, evaluation, roi]) assert.doesNotMatch(page, /\b90\s+jours\b/i);
 for (const page of privatePages) {
   assert.doesNotMatch(page, /Mes 3 priorités|Déconnexion|ESPACE ENTREPRISE/);
   assert.match(page, /Ouverture de votre espace entreprise/);

@@ -79,7 +79,6 @@ export default function DemoWorkspace() {
 
     <div className={styles.buttons}>
       <Link className={styles.primary} href="/evaluation-rse/">Évaluer ma propre entreprise <ArrowRight size={17} aria-hidden="true" /></Link>
-      <Link className={styles.secondary} href="/connexion/">Retrouver mon espace privé</Link>
       <button type="button" className={styles.reset} onClick={() => { setProgress({}); setSelected('energy'); }}><RotateCcw size={16} aria-hidden="true" /> Réinitialiser la démo</button>
     </div>
   </main>;
