@@ -9,5 +9,6 @@ if (!supabaseUrl || !supabasePublishableKey) {
 
 export const supabase = createBrowserClient(
   supabaseUrl,
-  supabasePublishableKey
+  supabasePublishableKey,
+  { db: { schema: 'fabrique_impact' } }
 );

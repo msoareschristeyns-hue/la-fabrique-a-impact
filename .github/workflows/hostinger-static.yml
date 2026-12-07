@@ -16,8 +16,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      NEXT_PUBLIC_SUPABASE_URL: https://supabase.msdg-innovation.fr
+      # This anon key is included in the exported browser bundle.
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzg5NTkxOTgzLCJleHAiOjE5NDcyNzE5ODN9.ZLcLVkXWej2o4blQgBNm9S8f8IQ1v4YzvQHZLRio46U
     steps:
       - name: Checkout
         uses: actions/checkout@v4

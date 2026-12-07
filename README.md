@@ -47,6 +47,13 @@ Le cockpit RSE priorise désormais les décisions, les actions de la semaine, le
 
 - `/demo/` est public : scénario fictif, interactions en mémoire dans la page, aucune écriture en base et aucune donnée d’entreprise.
 - `/connexion/` propose en premier l’adresse email du compte et le mot de passe. Un lien de connexion Supabase reste disponible en option pour les comptes existants. Le domaine de production et `/connexion/` doivent figurer dans les redirections Supabase autorisées. Le lien doit être ouvert dans le même navigateur.
-- L’espace entreprise conserve sa vérification de session, son rattachement par entreprise et ses politiques d’accès. Aucune migration n’est requise pour cette démo.
+- L’espace entreprise vérifie la session avec Supabase Auth et utilise le schéma `fabrique_impact`. Les preuves sont stockées dans le compartiment privé `fabrique-rse-proofs`.
 
 Pour vérifier l’export : `npm ci && npm run build && node scripts/check-export.mjs`. La compilation attend les deux variables publiques Supabase ; utiliser une URL et une clé de test sans accès réel pour les contrôles locaux.
+
+
+### Installation auto-hébergée
+
+Le dossier `supabase/self-hosted/` contient le schéma de départ utilisé sur l’instance MSDG. Exécuter ce fichier avec un administrateur PostgreSQL pour une nouvelle installation. Les anciennes migrations Cloud supposent que leurs tables existent déjà.
+
+Dans PostgREST, ajouter `fabrique_impact` aux schémas déjà exposés. Dans les redirections autorisées de Supabase Auth, ajouter l’URL exacte `https://www.lafabriqueaimpact.fr/connexion/`. Le build Hostinger utilise l’URL HTTPS de l’API et sa clé navigateur de rôle `anon`.
