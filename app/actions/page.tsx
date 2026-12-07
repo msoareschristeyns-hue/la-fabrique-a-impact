@@ -84,6 +84,11 @@ export default function Actions(){
     setRows(((actions||[]) as any[]).map(a=>({...a,phase:normalizePhase(a.phase)})) as Row[]);
   }catch{setError('Impossible de charger votre plan d’action pour le moment.')}finally{setLoaded(true)}})()},[]);
 
+  useEffect(() => {
+    if (!loaded || !window.location.hash.startsWith('#action-')) return;
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: 'center' });
+  }, [loaded]);
+
   const canDelete=memberRole==='owner'||memberRole==='admin';
 
   const recommendations=useMemo(()=>{

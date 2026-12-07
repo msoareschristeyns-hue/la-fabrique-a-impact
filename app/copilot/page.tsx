@@ -1,3 +1,72 @@
 'use client';
-import Link from'next/link';import{useEffect,useState}from'react';import{Sparkles,Send,CheckCircle2,FolderCheck,Target}from'lucide-react';import{supabase}from'../../lib/supabase';type Context={score:number;sector:string;size:string;priorities:string[]};type Msg={role:'user'|'assistant';text:string};const labels:Record<string,string>={'Stratégie & gouvernance':'formaliser vos engagements et votre pilotage RSE','Environnement':'mesurer et réduire vos impacts environnementaux','Social & conditions de travail':'structurer vos actions sociales et conditions de travail','Achats responsables':'structurer vos achats responsables','Ancrage territorial':'valoriser votre contribution territoriale','Clients & marché':'préparer les preuves attendues par vos clients'};
-export default function Copilot(){const[ctx,setCtx]=useState<Context>({score:0,sector:'',size:'',priorities:[]});const[done,setDone]=useState(0);const[total,setTotal]=useState(0);const[proofs,setProofs]=useState<{pillar:string}[]>([]);const[input,setInput]=useState('');const[messages,setMessages]=useState<Msg[]>([]);const[loaded,setLoaded]=useState(false);const[accessError,setAccessError]=useState('');useEffect(()=>{(async()=>{try{const{data:{user}}=await supabase.auth.getUser();if(!user){setAccessError('Connectez-vous pour accéder à votre copilote RSE.');return}const{data:m}=await supabase.from('company_members').select('company_id').eq('user_id',user.id).limit(1).single();if(!m){setAccessError('Aucune entreprise n’est associée à ce compte.');return}const{data:d}=await supabase.from('diagnostics').select('id,score,sector,size_band').eq('company_id',m.company_id).order('created_at',{ascending:false}).limit(1).maybeSingle();if(!d)return;const{data:p}=await supabase.from('priorities').select('id,pillar').eq('diagnostic_id',d.id).order('rank').limit(3);const priorityIds=(p||[]).map(x=>x.id);let cycleActions:any[]=[];if(priorityIds.length){const{data}=await supabase.from('actions').select('id,status').in('priority_id',priorityIds);cycleActions=data||[]}const actionIds=cycleActions.map(a=>a.id);let cycleProofs:{pillar:string}[]=[];if(actionIds.length){const{data}=await supabase.from('proofs').select('pillar').in('action_id',actionIds);cycleProofs=data||[]}const initialPrompt=new URLSearchParams(window.location.search).get('prompt');setCtx({score:d.score,sector:d.sector||'',size:d.size_band||'',priorities:(p||[]).map(x=>x.pillar)});setDone(cycleActions.filter(a=>a.status==='done').length);setTotal(cycleActions.length);setProofs(cycleProofs);if(initialPrompt)setInput(initialPrompt)}finally{setLoaded(true)}})()},[]);function answer(q:string){const low=q.toLowerCase();const first=ctx.priorities[0];if(!first)return'Commencez par réaliser votre diagnostic RSE. Je pourrai ensuite m’appuyer sur vos priorités réelles pour vous orienter.';const missing=ctx.priorities.find(x=>!proofs.some(p=>p.pillar===x))||first;if(low.includes('preuve')||low.includes('client'))return`Sur votre cycle actuel, la priorité documentaire est « ${missing} ». Commencez par produire ou centraliser une preuve simple sur ce sujet. Vous avez ${proofs.length} preuve${proofs.length>1?'s':''} liée${proofs.length>1?'s':''} à ce cycle.`;if(low.includes('semaine')||low.includes('mois')||low.includes('faire'))return`Votre meilleur prochain pas est de ${labels[first]||'traiter votre première priorité RSE'}. Terminez une action du plan d’action puis associez sa preuve. Vous avez réalisé ${done} action${done>1?'s':''} sur ${total}.`;if(low.includes('score')||low.includes('progres'))return`Votre maturité issue du dernier diagnostic est de ${ctx.score}/100. Sur le cycle actuel, ${done}/${total} actions sont terminées et ${proofs.length} preuves sont associées. Concentrez-vous sur vos 3 priorités : ${ctx.priorities.join(', ')}.`;return`Pour votre profil ${ctx.sector}${ctx.size?' · '+ctx.size:''}, commencez par « ${first} ». Transformez cette priorité en une action courte, mesurable et accompagnée d’une preuve.`}function send(q=input){if(!q.trim())return;const text=q.trim();setMessages(m=>[...m,{role:'user',text},{role:'assistant',text:answer(text)}]);setInput('')}const prompts=['Que dois-je faire cette semaine ?','Quelle preuve me manque pour mes clients ?','Comment améliorer mon score ?'];if(!loaded)return <p>Chargement du contexte de votre entreprise…</p>;if(accessError)return <div className="modulePage"><span className="kicker">COPILOTE RSE</span><h1>Votre copilote n’est pas accessible pour le moment.</h1><p className="actionLead">{accessError}</p><Link className="button" href="/connexion/">Se connecter →</Link></div>;if(!ctx.priorities.length)return <div className="modulePage"><span className="kicker">COPILOTE RSE</span><h1>Le copilote a besoin de votre diagnostic.</h1><p className="actionLead">Une fois vos 18 réponses enregistrées, il pourra s’appuyer sur vos 3 priorités, votre plan d’action et vos preuves réelles.</p><Link className="button" href="/diagnostic/">Lancer mon diagnostic RSE →</Link></div>;return <div className="modulePage copilotModule"><div className="copilotHead"><div><span className="kicker">COPILOTE RSE</span><h1>Votre démarche RSE, sans chercher quoi faire ensuite.</h1><p>Le copilote s’appuie exclusivement sur votre cycle actif : dernier diagnostic, 3 priorités, plan d’action et preuves associées.</p></div><div className="copilotOrb"><Sparkles/></div></div><div className="contextStrip"><span><Target/> Score <b>{ctx.score}/100</b></span><span><CheckCircle2/> Actions <b>{done}/{total}</b></span><span><FolderCheck/> Preuves <b>{proofs.length}</b></span></div><div className="chatPanel"><div className="quickPrompts">{prompts.map(p=><button key={p} onClick={()=>send(p)}>{p}</button>)}</div><div className="messages">{messages.length===0?<div className="welcome"><div className="spark"><Sparkles/></div><h3>Bonjour, par quoi voulez-vous commencer ?</h3><p>Posez une question concrète sur votre démarche RSE actuelle.</p></div>:messages.map((m,i)=><div key={i} className={'message '+m.role}>{m.role==='assistant'&&<Sparkles/>}<p>{m.text}</p></div>)}</div><div className="chatInput"><input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==='Enter'&&send()} placeholder="Ex. Que dois-je préparer pour répondre à un questionnaire client ?"/><button onClick={()=>send()} disabled={!input.trim()}><Send/></button></div></div><p className="copilotNote">Assistant contextuel : les recommandations sont calculées à partir des données du cycle RSE actif. La génération par un modèle d’IA sécurisé n’est pas encore activée.</p></div>}
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { CheckCircle2, FolderCheck, Send, Sparkles, Target } from 'lucide-react';
+import { useActiveRseCycle } from '../../components/useActiveRseCycle';
+import { answerAboutCycle } from '../../lib/activeRseCycle';
+
+type Message = { role: 'user' | 'assistant'; text: string };
+const prompts = ['Que dois-je faire cette semaine ?', 'Quelle preuve me manque ?', 'Comment progresser ?'];
+
+export default function Copilot() {
+  const state = useActiveRseCycle();
+  const [input, setInput] = useState('');
+  const [messages, setMessages] = useState<Message[]>([]);
+
+  useEffect(() => {
+    const prompt = new URLSearchParams(window.location.search).get('prompt');
+    if (prompt) setInput(prompt);
+  }, []);
+
+  if (state.status === 'loading') return <p role="status">Chargement du contexte de votre entreprise…</p>;
+  if (state.status === 'error') return <div className="modulePage">
+    <h1>Copilote RSE</h1>
+    <p role="alert">{state.message}</p>
+    <button className="button" type="button" onClick={() => window.location.reload()}>Réessayer</button>
+    {' '}<Link href="/connexion/">Se connecter</Link>
+  </div>;
+
+  const { cycle } = state;
+  if (!cycle.diagnostic || cycle.priorities.length < 3) return <div className="modulePage">
+    <h1>Complétez votre diagnostic RSE</h1>
+    <p>Le copilote s’appuie sur les trois priorités issues de votre diagnostic.</p>
+    <Link className="button" href="/diagnostic/">Ouvrir mon diagnostic RSE</Link>
+  </div>;
+
+  function send(question = input) {
+    const text = question.trim();
+    if (!text) return;
+    setMessages(history => [...history, { role: 'user', text }, { role: 'assistant', text: answerAboutCycle(cycle, text) }]);
+    setInput('');
+  }
+
+  return <div className="modulePage copilotModule">
+    <div className="copilotHead">
+      <div>
+        <h1>Copilote RSE</h1>
+        <p>Retrouvez la prochaine action et la preuve à conserver à partir de votre cycle actif.</p>
+      </div>
+      <div className="copilotOrb"><Sparkles aria-hidden="true"/></div>
+    </div>
+    <div className="contextStrip">
+      <span><Target/> Maturité du diagnostic <b>{cycle.diagnostic.score}/100</b></span>
+      <span><CheckCircle2/> Actions terminées <b>{cycle.actions.length ? `${cycle.completedActions}/${cycle.actions.length}` : '—'}</b></span>
+      <span><FolderCheck/> Preuves associées <b>{cycle.proofs.length}</b></span>
+    </div>
+    <div className="chatPanel">
+      <div className="quickPrompts">{prompts.map(prompt => <button key={prompt} onClick={() => send(prompt)}>{prompt}</button>)}</div>
+      <div className="messages" aria-live="polite">
+        {messages.length === 0
+          ? <div className="welcome"><div className="spark"><Sparkles/></div><h3>Par quoi souhaitez-vous commencer ?</h3></div>
+          : messages.map((message, index) => <div key={index} className={`message ${message.role}`}>
+            {message.role === 'assistant' && <Sparkles aria-hidden="true"/>}<p>{message.text}</p>
+          </div>)}
+      </div>
+      <form className="chatInput" onSubmit={event => { event.preventDefault(); send(); }}>
+        <input aria-label="Votre question" value={input} onChange={event => setInput(event.target.value)} placeholder="Posez une question sur votre cycle…"/>
+        <button type="submit" aria-label="Envoyer la question" disabled={!input.trim()}><Send/></button>
+      </form>
+    </div>
+  </div>;
+}
