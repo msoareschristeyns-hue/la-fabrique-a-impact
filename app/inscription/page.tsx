@@ -13,18 +13,6 @@ export default function InscriptionPage() {
   const [message,setMessage]=useState('');
   const field=(key:string)=>(e:any)=>setForm({...form,[key]:e.target.value});
 
-  async function ensureMembership(userId:string){
-    for(let attempt=0;attempt<3;attempt++){
-      const {data,error}=await supabase.from('company_members').select('company_id').eq('user_id',userId).limit(1).maybeSingle();
-      if(error) throw error;
-      if(data?.company_id) return true;
-      const {error:rpcError}=await supabase.rpc('ensure_my_company_membership');
-      if(rpcError&&attempt===2) throw rpcError;
-      if(attempt<2) await new Promise(resolve=>setTimeout(resolve,500));
-    }
-    return false;
-  }
-
   async function submit(e:FormEvent){
     e.preventDefault();
     if(loading)return;
@@ -39,17 +27,21 @@ export default function InscriptionPage() {
         password:form.password,
         options:{emailRedirectTo:redirectTo,data:{first_name:form.firstName.trim(),last_name:form.lastName.trim(),company_name:cleanCompany}}
       });
-      if(signError||!data.user)throw signError||new Error('Compte non créé.');
-      if(!data.session){
-        setMessage('Compte créé. Confirmez votre adresse depuis l’email reçu, puis connectez-vous pour finaliser votre espace entreprise.');
+      if(signError||!data.user){
+        if(signError?.code==='weak_password') setError('Choisissez un mot de passe plus robuste.');
+        else if(signError?.status===429) setError('Trop de tentatives. Patientez avant de réessayer.');
+        else if(signError?.code==='signup_disabled') setError('Les inscriptions sont actuellement fermées.');
+        else if(signError?.code==='user_already_exists') setError('Si vous avez déjà un compte, utilisez la page de connexion.');
+        else setError('La création de compte est momentanément indisponible. Réessayez dans quelques instants.');
         return;
       }
-      const provisioned=await ensureMembership(data.user.id);
-      if(provisioned){router.push('/diagnostic/');return}
-      setMessage('Votre compte est créé, mais l’espace entreprise est encore en cours de préparation. Connectez-vous dans quelques instants pour poursuivre.');
-    }catch(err:any){
-      const msg=String(err?.message||'');
-      setError(msg.toLowerCase().includes('already')||msg.toLowerCase().includes('registered')?'Un compte existe déjà avec cette adresse. Connectez-vous pour accéder à votre espace.':'Impossible de finaliser la création de votre espace. Réessayez dans quelques instants.');
+      if(!data.session){
+        setMessage('Si cette adresse est disponible, vous recevrez un email de confirmation. Ouvrez le lien dans le même navigateur pour accéder à votre espace entreprise.');
+        return;
+      }
+      router.replace('/diagnostic/');
+    }catch{
+      setError('La création de compte est momentanément indisponible. Réessayez dans quelques instants.');
     }finally{
       setLoading(false);
     }
@@ -62,8 +54,8 @@ export default function InscriptionPage() {
       <div className="auth-grid"><label>Prénom<input required value={form.firstName} onChange={field('firstName')} autoComplete="given-name" /></label><label>Nom<input required value={form.lastName} onChange={field('lastName')} autoComplete="family-name" /></label></div>
       <label>Entreprise<input required value={form.company} onChange={field('company')} autoComplete="organization" /></label>
       <label>Email professionnel<input type="email" required value={form.email} onChange={field('email')} autoComplete="email" /></label>
-      <label>Mot de passe<input type="password" minLength={8} required value={form.password} onChange={field('password')} autoComplete="new-password" /></label>
-      {error&&<p className="auth-error">{error}</p>}{message&&<p className="auth-success">{message}</p>}
+      <label>Mot de passe<input type="password" minLength={8} required value={form.password} onChange={field('password')} autoComplete="new-password" aria-describedby="password-hint" /><small id="password-hint">8 caractères minimum.</small></label>
+      {error&&<p role="alert" className="auth-error">{error}</p>}{message&&<p role="status" className="auth-success">{message}</p>}
       <button className="btn primary" disabled={loading}>{loading?'Création…':'Créer mon espace'}</button>
     </form>
     {message&&<p className="auth-switch"><Link href="/connexion/">Aller à la connexion</Link></p>}
