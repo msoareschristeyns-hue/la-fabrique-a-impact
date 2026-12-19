@@ -7,6 +7,10 @@ const [home, demo, login, registration, evaluation, prices, roi, ...privatePages
 )).map(page => page.replaceAll('<!-- -->', ''));
 
 assert.match(home, /href="\/demo\//);
+assert.match(home, /data-public-home="true"/);
+assert.equal((home.match(/data-public-reveal=/g)||[]).length,4);
+assert.match(home, /aria-controls="public-mobile-nav"/);
+assert.match(home, /id="public-mobile-nav"[^>]*hidden/);
 assert.match(demo, /Données fictives/);
 assert.match(demo, /<h1 id="demo-title">/);
 assert.match(demo, /0\/3 actions terminées/);

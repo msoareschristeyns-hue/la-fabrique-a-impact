@@ -49,7 +49,7 @@ export default function Home() {
         </section>
       </section>
 
-      <section id="apropos" className={styles.aboutSection}>
+      <section id="apropos" className={styles.aboutSection} data-public-reveal>
         <div className={`${styles.twoColumns} container`}>
           <div>
             <h2>Structurez votre démarche RSE à l’échelle de votre PME</h2>
@@ -66,7 +66,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="exemple" className={`${styles.exampleSection} container`} aria-labelledby="exemple-titre">
+      <section id="exemple" className={`${styles.exampleSection} container`} data-public-reveal aria-labelledby="exemple-titre">
         <div className={styles.twoColumns}>
           <div>
             <p className="publicEyebrow">Exemple fictif</p>
@@ -93,7 +93,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="solution" className="section soft">
+      <section id="solution" className="section soft" data-public-reveal>
         <div className={`container ${styles.twoColumns}`}>
           <div>
             <h2>Suivez vos actions. Retrouvez les preuves quand un client les demande.</h2>
@@ -114,7 +114,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="cta">
+      <section className="cta" data-public-reveal>
         <div className="container narrow">
           <h2>Quelles sont les trois priorités RSE de votre entreprise ?</h2>
           <Link className="button light" href="/evaluation-rse/">

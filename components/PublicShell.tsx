@@ -1,8 +1,8 @@
 'use client';
 import Link from 'next/link';
-import {ReactNode,useEffect,useState} from 'react';
+import {ReactNode,useEffect,useRef,useState} from 'react';
 import {usePathname} from 'next/navigation';
-import {Menu,X,ArrowRight} from 'lucide-react';
+import {Menu,X,ArrowRight,ArrowUp} from 'lucide-react';
 
 const nav=[
  {href:'/#apropos',label:'À propos'},
@@ -18,6 +18,57 @@ export default function PublicShell({children}:{children:ReactNode}){
  const pathname=usePathname();
  const[open,setOpen]=useState(false);
  const[activeHash,setActiveHash]=useState('');
+ const[scrolled,setScrolled]=useState(false);
+ const[showTop,setShowTop]=useState(false);
+ const menuButton=useRef<HTMLButtonElement>(null);
+ const brand=useRef<HTMLAnchorElement>(null);
+ const content=useRef<HTMLDivElement>(null);
+ const isHome=pathname==='/';
+ const topEnabled=isHome||pathname.startsWith('/tarifs')||pathname.startsWith('/roi');
+
+ useEffect(()=>{
+   let frame=0;
+   const update=()=>{
+     frame=0;
+     setScrolled(window.scrollY>12);
+     setShowTop(window.scrollY>Math.max(500,window.innerHeight*.8));
+   };
+   const onScroll=()=>{if(!frame)frame=window.requestAnimationFrame(update)};
+   update();
+   window.addEventListener('scroll',onScroll,{passive:true});
+   window.addEventListener('resize',onScroll);
+   return()=>{window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',onScroll);if(frame)window.cancelAnimationFrame(frame)};
+ },[pathname]);
+
+ useEffect(()=>{
+   if(!open)return;
+   const onKey=(event:KeyboardEvent)=>{
+     if(event.key==='Escape'){setOpen(false);menuButton.current?.focus()}
+   };
+   window.addEventListener('keydown',onKey);
+   return()=>window.removeEventListener('keydown',onKey);
+ },[open]);
+
+ useEffect(()=>{
+   if(!isHome||!content.current||!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   const observer=new IntersectionObserver(entries=>{
+     entries.forEach(entry=>{
+       if(!entry.isIntersecting)return;
+       entry.target.setAttribute('data-motion-entered','true');
+       observer.unobserve(entry.target);
+     });
+   },{threshold:.12});
+   content.current.querySelectorAll('[data-public-reveal]').forEach(element=>{
+     // Do not animate already-visible content or hide content before JS is ready.
+     if(element.getBoundingClientRect().top>=window.innerHeight)observer.observe(element);
+   });
+   return()=>observer.disconnect();
+ },[isHome]);
+
+ const backToTop=()=>{
+   brand.current?.focus({preventScroll:true});
+   window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ };
  useEffect(()=>{
    const sync=()=>setActiveHash(window.location.hash||'');
    sync();
@@ -39,20 +90,21 @@ export default function PublicShell({children}:{children:ReactNode}){
    if(href.includes('#'))setActiveHash('#'+href.split('#')[1]);
    setOpen(false);
  };
- return <div className="publicSite">
-   <header className="publicNav">
+ return <div className="publicSite" data-public-home={isHome?'true':undefined}>
+   <header className="publicNav" data-scrolled={scrolled?'true':undefined}>
      <div className="publicNavInner">
-       <Link href="/" className="publicBrand" onClick={()=>{setOpen(false);setActiveHash('')}}><img src="/logo-la-fabrique-impact.svg" alt="La Fabrique à Impact"/></Link>
+       <Link href="/" ref={brand} className="publicBrand" onClick={()=>{setOpen(false);setActiveHash('')}}><img src="/logo-la-fabrique-impact.svg" alt="La Fabrique à Impact"/></Link>
        <nav className="publicDesktopNav" aria-label="Navigation principale">
          {nav.map(item=><Link key={item.href} href={item.href} onClick={()=>handleNavClick(item.href)} className={`${isActive(item.href)?'active':''} ${item.href.startsWith('/connexion')?'connexionNav':''}`.trim()}>{item.label}</Link>)}
        </nav>
        <Link href="/evaluation-rse/" className="publicCta">Évaluer ma maturité <ArrowRight/></Link>
-       <button className="publicMenuButton" onClick={()=>setOpen(v=>!v)} aria-controls="public-mobile-nav" aria-expanded={open} aria-label={open?'Fermer le menu':'Ouvrir le menu'}>{open?<X/>:<Menu/>}</button>
+       <button ref={menuButton} type="button" className="publicMenuButton" onClick={()=>setOpen(v=>!v)} aria-controls="public-mobile-nav" aria-expanded={open} aria-label={open?'Fermer le menu':'Ouvrir le menu'}>{open?<X/>:<Menu/>}</button>
      </div>
-     {open&&<nav id="public-mobile-nav" className="publicMobileNav" aria-label="Navigation mobile">
+     <nav id="public-mobile-nav" className="publicMobileNav" aria-label="Navigation mobile" hidden={!open}>
        {nav.map(item=><Link key={item.href} href={item.href} onClick={()=>handleNavClick(item.href)} className={`${isActive(item.href)?'active':''} ${item.href.startsWith('/connexion')?'connexionNav':''}`.trim()}><b>{item.label}</b><ArrowRight/></Link>)}
-     </nav>}
+     </nav>
    </header>
-   <div className="publicContent">{children}</div>
+   <div className="publicContent" ref={content}>{children}</div>
+   {topEnabled&&showTop&&<button type="button" className="publicBackToTop" onClick={backToTop} aria-label="Retour en haut de page"><ArrowUp size={21} aria-hidden="true"/></button>}
  </div>
 }

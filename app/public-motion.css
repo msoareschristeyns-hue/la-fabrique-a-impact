@@ -1,0 +1,34 @@
+/* Progressively enhanced motion: content remains visible before hydration. */
+.publicNav{transition:box-shadow 180ms ease,background-color 180ms ease}
+.publicNav[data-scrolled="true"]{box-shadow:0 6px 22px rgba(16,47,57,.13)}
+.publicMobileNav[hidden]{display:none!important}
+.publicMobileNav{max-height:calc(100vh - 70px);max-height:calc(100dvh - 70px);overflow-y:auto;overscroll-behavior:contain}
+.publicSite :is(a,button):focus-visible{outline:2px solid #006e9b;outline-offset:3px}
+.publicBackToTop{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:90;width:46px;height:46px;display:grid;place-items:center;background:#153b46;color:white;border:1px solid #153b46;border-radius:12px;box-shadow:0 5px 16px rgba(16,47,57,.19);cursor:pointer}
+.publicBackToTop:focus-visible{outline-color:#006e9b}
+.publicSite #solution{scroll-margin-top:96px}
+
+@media (prefers-reduced-motion:no-preference){
+ html:has(.publicSite[data-public-home="true"]){scroll-behavior:smooth}
+ .publicSite [data-motion-entered="true"]{animation:lafi-reveal 420ms ease-out}
+ .publicMobileNav:not([hidden]){animation:lafi-menu 180ms ease-out}
+ .publicBackToTop{animation:lafi-reveal 180ms ease-out}
+ .publicSite .publicCta,.publicSite .button,.publicSite .publicBackToTop,.publicMobileNav a{transition:background-color 160ms ease,border-color 160ms ease,box-shadow 160ms ease,transform 160ms ease}
+ .publicSite .publicCta:active,.publicSite .button:active,.publicSite .publicBackToTop:active{transform:translateY(1px)}
+ .publicSite .publicCta svg,.publicSite .button svg{transition:transform 160ms ease}
+ @keyframes lafi-reveal{from{opacity:.7;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+ @keyframes lafi-menu{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+}
+@media (hover:hover) and (pointer:fine){
+ .publicSite .publicCta:hover{background:#006e9b;box-shadow:0 4px 12px rgba(0,110,155,.18)}
+ .publicSite .publicBackToTop:hover{background:#006e9b;border-color:#006e9b}
+ .publicMobileNav a:hover{background:#f3f8f6}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .publicSite .publicCta:hover svg,.publicSite .button:hover svg{transform:translateX(2px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .publicNav,.publicDesktopNav a:after,.publicSite .publicCta,.publicSite .button,.publicSite .publicBackToTop{transition:none!important}
+ .publicSite [data-motion-entered],.publicMobileNav,.publicBackToTop{animation:none!important}
+}
+@media(max-width:520px){.publicBackToTop{width:44px;height:44px;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}}
