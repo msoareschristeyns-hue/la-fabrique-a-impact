@@ -41,4 +41,6 @@ for (const page of [mentions, privacy]) {
 assert.doesNotMatch(prices, /Paiement sécurisé|collaboratif|Choisir Premium/);
 assert.match(prices, /href="mailto:contact@msdg-innovation\.fr/);
 
+assert.match(await readFile(new URL('../out/.htaccess', import.meta.url), 'utf8'), /Cache-Control "no-cache"/);
+
 console.log('Export vérifié : accueil, démo, connexion et routes privées sans contenu d’entreprise dans le rendu initial.');

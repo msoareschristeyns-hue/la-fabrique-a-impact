@@ -1,0 +1,7 @@
+# Pages : le navigateur vérifie la version à chaque visite.
+# Les fichiers de _next gardent le cache long de l'hébergeur.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
