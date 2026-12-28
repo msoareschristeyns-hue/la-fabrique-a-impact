@@ -60,6 +60,8 @@ export default function Tarifs(){
       </div>
     </section>
 
+    <p className={styles.launchNote}><strong>Période de lancement :</strong> toutes les fonctions de l’espace sont aujourd’hui accessibles avec un compte gratuit. Le détail ci-dessous présente les offres prévues.</p>
+
     <section className={styles.plans}>
       <article className={styles.card}>
         <div className={styles.cardHead}>
