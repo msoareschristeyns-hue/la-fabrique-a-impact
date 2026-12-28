@@ -39,7 +39,7 @@ export default function JourneyPage(){
       {journeySteps.map((step,i)=>{
         const st=steps.find(x=>x.id===step.id)!;
         const Icon=icons[i];
-        const state=st.done?'Terminé':st.lock?'Verrouillée':step.id===current.id?'En cours':'À venir';
+        const state=st.done?'Terminé':st.lock?'Verrouillée':step.id===current.id?'En cours':'Ouverte';
         return <article key={step.id} className={'journeyRow '+(step.id===current.id?'current ':'')+(st.done?'done':'')}>
           <div className="journeyMain">
             <span className="journeyIcon"><Icon/></span>
