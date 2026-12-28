@@ -4,6 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import {ArrowLeft,ArrowRight,ClipboardCheck,Clock3,Gift,Lightbulb,LockKeyhole,RotateCcw,TrendingUp,Zap} from 'lucide-react';
 import PublicRsePriorities from '../../components/PublicRsePriorities';
 import { getPublicRseEvaluation } from '../../lib/publicRseEvaluation';
+import { saveStoredEvaluation } from '../../lib/publicEvaluationStorage';
 import styles from './evaluation.module.css';
 
 type Question={q:string;answers:string[]};
@@ -57,19 +58,13 @@ export default function EvaluationRSE(){
      setContactError('Merci d’utiliser une adresse email professionnelle.');
      return;
    }
-   try {
-     localStorage.setItem('fabrique-impact-public-evaluation', JSON.stringify({
-       answers, score, contact, created_at: new Date().toISOString(),
-     }));
-   } catch {
-     // A browser can block local storage. The result is still available in this session.
-   }
+   saveStoredEvaluation(answers, contact);
    setResultStep(true);
  }
 
  if(!started)return <main className={styles.page}><section className={styles.intro}><span className="publicEyebrow publicMenuEyebrow">AUTO-DIAGNOSTIC RSE · GRATUIT</span><h1>Évaluez la maturité RSE de votre entreprise</h1><p>Répondez à 12 questions pour obtenir un score de maturité, trois priorités RSE et une première action pour chacune. Il vous sera demandé de renseigner vos coordonnées professionnelles avant de voir vos résultats.</p><button className={styles.primary} onClick={()=>setStarted(true)}>Commencer l'auto-diagnostic <ArrowRight/></button><div className={styles.badges}><span><Gift/> Gratuit</span><span><Clock3/> 5 à 10 minutes</span><span><LockKeyhole/> Confidentiel</span></div></section><section className={styles.how}><h2>Comment ça marche ?</h2><div className={styles.howGrid}><article><i>1</i><ClipboardCheck/><b>Répondez</b><p>12 questions simples sur vos pratiques actuelles</p></article><article><i>2</i><TrendingUp/><b>Découvrez</b><p>Votre dynamique RSE et vos leviers prioritaires</p></article><article><i>3</i><Lightbulb/><b>Progressez</b><p>Des recommandations personnalisées pour avancer</p></article></div></section><section className={styles.trust}><div><Gift/><b>Gratuit</b><span>Sans engagement</span></div><div><LockKeyhole/><b>Confidentiel</b><span>Données protégées</span></div><div><Clock3/><b>5–10 min</b><span>12 questions</span></div><div><Zap/><b>Immédiat</b><span>Résultats instantanés</span></div></section></main>;
 
- if(contactStep&&!resultStep)return <main className={styles.quizPage}><div className={styles.contactCard}><Link href="/" className={styles.smallLogo}><img src="/logo-la-fabrique-impact.svg" alt="La Fabrique à Impact"/></Link><h2 ref={headingRef} tabIndex={-1}>Vos coordonnées</h2><p>Ces informations sont enregistrées dans ce navigateur avec vos réponses et votre score.</p><form onSubmit={showResult}><label>Email professionnel <span className={styles.required}>*</span><input type="email" required autoComplete="email" value={contact.email} placeholder="prenom.nom@entreprise.fr" onChange={e=>setContact({...contact,email:e.target.value})}/><small className={styles.fieldHint}>Email professionnel requis</small></label><div className={styles.contactGrid}><label>Prénom <span className={styles.required}>*</span><input required autoComplete="given-name" value={contact.firstname} onChange={e=>setContact({...contact,firstname:e.target.value})}/></label><label>Nom <span className={styles.required}>*</span><input required autoComplete="family-name" value={contact.lastname} onChange={e=>setContact({...contact,lastname:e.target.value})}/></label></div><label>Entreprise <span className={styles.required}>*</span><input required autoComplete="organization" value={contact.company} onChange={e=>setContact({...contact,company:e.target.value})}/></label>{contactError&&<p className={styles.formError} role="alert">{contactError}</p>}<button className={styles.resultButton}>Voir mes résultats</button></form><button className={styles.backText} onClick={()=>setContactStep(false)}><ArrowLeft/> Revenir à la dernière question</button></div></main>;
+ if(contactStep&&!resultStep)return <main className={styles.quizPage}><div className={styles.contactCard}><Link href="/" className={styles.smallLogo}><img src="/logo-la-fabrique-impact.svg" alt="La Fabrique à Impact"/></Link><h2 ref={headingRef} tabIndex={-1}>Vos coordonnées</h2><p>Ces informations sont enregistrées dans ce navigateur avec vos réponses et votre score. Si vous créez un espace, vous pourrez choisir de les y reprendre.</p><form onSubmit={showResult}><label>Email professionnel <span className={styles.required}>*</span><input type="email" required autoComplete="email" value={contact.email} placeholder="prenom.nom@entreprise.fr" onChange={e=>setContact({...contact,email:e.target.value})}/><small className={styles.fieldHint}>Email professionnel requis</small></label><div className={styles.contactGrid}><label>Prénom <span className={styles.required}>*</span><input required autoComplete="given-name" value={contact.firstname} onChange={e=>setContact({...contact,firstname:e.target.value})}/></label><label>Nom <span className={styles.required}>*</span><input required autoComplete="family-name" value={contact.lastname} onChange={e=>setContact({...contact,lastname:e.target.value})}/></label></div><label>Entreprise <span className={styles.required}>*</span><input required autoComplete="organization" value={contact.company} onChange={e=>setContact({...contact,company:e.target.value})}/></label>{contactError&&<p className={styles.formError} role="alert">{contactError}</p>}<button className={styles.resultButton}>Voir mes résultats</button></form><button className={styles.backText} onClick={()=>setContactStep(false)}><ArrowLeft/> Revenir à la dernière question</button></div></main>;
 
  if (resultStep) return (
    <main className={styles.quizPage}>
@@ -84,7 +79,7 @@ export default function EvaluationRSE(){
          <PublicRsePriorities priorities={priorities} />
        </section>
        <div className={styles.resultActions}>
-         <Link className={styles.primaryLink} href="/inscription/">Créer mon espace gratuit <ArrowRight aria-hidden="true" /></Link>
+         <Link className={styles.primaryLink} href="/inscription/">Créer mon espace avec ces résultats <ArrowRight aria-hidden="true" /></Link>
          <Link className={styles.secondaryLink} href="/tarifs/">Découvrir l’offre Premium</Link>
        </div>
        <button className={styles.restart} onClick={reset}><RotateCcw aria-hidden="true" /> Recommencer l’évaluation</button>
