@@ -12,21 +12,15 @@ Branche `recette/politiques-preuves` = `feat/politiques-preuves-pilotage` + `mai
 - Une preuve n'est liée à une action que si l'utilisateur le demande. L'action détectée reste une suggestion.
 - Une preuve ou une action citée par une mesure ne peut plus être supprimée. Un message l'explique.
 
-## Préparer l'environnement
+## État au 28 décembre 2026
 
-1. Créer une copie de recette de l'instance Supabase, sans données réelles de clients. Ne pas utiliser l'instance de production.
-2. Sauvegarder la base, puis appliquer la migration une seule fois :
+- La migration `20261219082950_action_indicators.sql` est **déjà appliquée** au schéma `fabrique_impact` du Supabase auto-hébergé. **Ne pas la relancer.**
+- La base a été sauvegardée avant la migration, et la restauration vérifiée dans un environnement isolé.
+- La nouvelle version a été essayée en local, reliée à cette base, et validée par le responsable du projet.
 
-   ```bash
-   psql "$STAGING_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/self-hosted/20261219082950_action_indicators.sql
-   ```
+Pour une autre installation, suivre `action-indicators-rollout.md`.
 
-3. Compiler avec l'adresse et la clé `anon` **de la recette** dans `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, puis `npm ci && npm run build && node scripts/check-export.mjs`.
-4. Déposer `out/` sur une adresse de recette protégée par mot de passe. Ajouter son URL `/connexion/` aux redirections autorisées de Supabase Auth.
-
-Le détail technique de la migration est dans `action-indicators-rollout.md`.
-
-## Contrôles à faire avec deux entreprises de test
+## Contrôles de référence
 
 - [ ] Inscription, e-mail de confirmation, connexion.
 - [ ] Diagnostic de 18 questions, trois priorités, génération du plan.
@@ -47,6 +41,8 @@ Le détail technique de la migration est dans `action-indicators-rollout.md`.
 - Le générateur n'enregistre pas les brouillons Word ni les lignes EcoVadis dans l'espace entreprise.
 - Le modèle 17 fournit une trame vierge. Le filtrage des réponses validées existe dans `evidence.js`, mais aucun écran ne l'utilise.
 
-## Mise en production, puis retour arrière
+## Mise en ligne et retour arrière
 
-Appliquer la migration sur la base de production sauvegardée, puis fusionner dans `main`. En cas de problème, republier la version web précédente et laisser les nouvelles tables en place : elles ne gênent pas l'ancienne version.
+Fusionner cette branche dans `main` : GitHub compile le site et met à jour la branche `hostinger`. Vérifier ensuite l'accueil, la connexion, le plan d'action et le générateur Word.
+
+En cas de problème, annuler la fusion dans `main` avec `git revert -m 1 <commit de fusion>`. Le site précédent est alors recompilé. Laisser les nouvelles tables en place : elles ne gênent pas l'ancienne version.
