@@ -4,15 +4,15 @@ export const legal: Record<
   'company' | 'legalForm' | 'address' | 'siret' | 'publisher' | 'email' | 'phone' | 'serverLocation' | 'emailProvider' | 'retention',
   string | null
 > = {
-  company: null, // Raison sociale de l'éditeur
-  legalForm: null, // Forme juridique et capital, ou « Entrepreneur individuel »
+  company: 'MSDG INNOVATION', // Raison sociale de l'éditeur
+  legalForm: 'Société par actions simplifiée à associé unique, au capital de 1 000 €', // Forme juridique et capital, ou « Entrepreneur individuel »
   address: null, // Adresse du siège
-  siret: null, // SIRET, et RCS ou numéro de TVA le cas échéant
-  publisher: null, // Directeur ou directrice de la publication
+  siret: '944 102 938 RCS Nantes', // SIRET, et RCS ou numéro de TVA le cas échéant
+  publisher: 'Manuel Soares, président', // Directeur ou directrice de la publication
   email: null, // Adresse de contact publique
   phone: null, // Téléphone de l'éditeur
   serverLocation: null, // Pays du serveur qui héberge la base
-  emailProvider: null, // Service qui envoie les e-mails de compte
+  emailProvider: 'Hostinger', // Service qui envoie les e-mails de compte
   retention: null, // Ex. « 12 mois après la fermeture du compte »
 };
 
