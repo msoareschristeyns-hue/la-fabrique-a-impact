@@ -6,7 +6,7 @@ export const legal: Record<
 > = {
   company: 'MSDG INNOVATION', // Raison sociale de l'éditeur
   legalForm: 'Société par actions simplifiée à associé unique, au capital de 1 000 €', // Forme juridique et capital, ou « Entrepreneur individuel »
-  address: null, // Adresse du siège
+  address: '8 ter rue de l’Isac, 44810 Héric, France', // Adresse du siège
   siret: '944 102 938 RCS Nantes', // SIRET, et RCS ou numéro de TVA le cas échéant
   publisher: 'Manuel Soares, président', // Directeur ou directrice de la publication
   email: 'contact@msdg-innovation.fr', // Adresse de contact publique
