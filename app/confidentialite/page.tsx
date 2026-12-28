@@ -11,7 +11,7 @@ export default function Confidentialite() {
     <p>Cette page décrit les données utilisées par La Fabrique à Impact. Le responsable du traitement est l’éditeur du site : <LegalValue value={legal.company} />. Ses coordonnées figurent dans les <Link href="/mentions-legales/">mentions légales</Link>.</p>
 
     <h2>Le diagnostic gratuit</h2>
-    <p>Votre nom, votre entreprise, votre e-mail professionnel, vos réponses et votre score sont enregistrés uniquement dans votre navigateur. Ils ne nous sont pas transmis. Pour les supprimer, effacez les données de ce site dans les réglages de votre navigateur.</p>
+    <p>Votre nom, votre entreprise, votre e-mail professionnel, vos réponses et votre score sont enregistrés uniquement dans votre navigateur. Ils ne nous sont pas transmis tant que vous ne créez pas d’espace. Après votre inscription, vous pouvez choisir de reprendre vos réponses, votre score et vos priorités dans votre espace ; ils sont alors enregistrés sur notre serveur et retirés du navigateur. Pour les supprimer sans créer d’espace, effacez les données de ce site dans les réglages de votre navigateur.</p>
 
     <h2>Votre compte et votre espace entreprise</h2>
     <div className="legalScroll"><table>

@@ -9,7 +9,7 @@ export const legal: Record<
   address: null, // Adresse du siège
   siret: '944 102 938 RCS Nantes', // SIRET, et RCS ou numéro de TVA le cas échéant
   publisher: 'Manuel Soares, président', // Directeur ou directrice de la publication
-  email: null, // Adresse de contact publique
+  email: 'contact@msdg-innovation.fr', // Adresse de contact publique
   phone: null, // Téléphone de l'éditeur
   serverLocation: null, // Pays du serveur qui héberge la base
   emailProvider: 'Hostinger', // Service qui envoie les e-mails de compte

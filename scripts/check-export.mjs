@@ -35,9 +35,10 @@ for (const page of privatePages) {
 
 const [mentions, privacy] = await Promise.all(['mentions-legales', 'confidentialite'].map(html));
 for (const page of [home, prices, registration, evaluation]) assert.match(page, /href="\/confidentialite\/"/);
-assert.doesNotMatch(prices, /Paiement sécurisé|collaboratif|Choisir Premium/);
 for (const page of [mentions, privacy]) {
   assert.doesNotMatch(page, /À compléter avant publication/, 'Renseigner lib/legal.ts avant de publier.');
 }
+assert.doesNotMatch(prices, /Paiement sécurisé|collaboratif|Choisir Premium/);
+assert.match(prices, /href="mailto:contact@msdg-innovation\.fr/);
 
 console.log('Export vérifié : accueil, démo, connexion et routes privées sans contenu d’entreprise dans le rendu initial.');
