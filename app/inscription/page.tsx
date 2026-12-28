@@ -85,6 +85,7 @@ export default function InscriptionPage() {
       {error&&<p role="alert" className="auth-error">{error}</p>}{message&&<p role="status" className="auth-success">{message}</p>}
       <button className="btn primary" disabled={loading||checkingSession}>{loading?'Création…':'Créer mon espace'}</button>
     </form>
+    <p className="auth-switch"><Link href="/confidentialite/">Comment vos données sont utilisées</Link></p>
     {message&&<p className="auth-switch"><Link href="/connexion/">Aller à la connexion</Link></p>}
     {!message&&!account&&<p className="auth-switch">Déjà un compte ? <Link href="/connexion/">Se connecter</Link></p>}
   </section></main>;

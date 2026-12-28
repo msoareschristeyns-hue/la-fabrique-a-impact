@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {useState} from 'react';
 import RoiCalculator from '../../components/RoiCalculator';
 import {Check, X, ShieldCheck, Gift, Clock3, ArrowRight} from 'lucide-react';
+import {premiumContactHref} from '../../lib/legal';
 import styles from './tarifs.module.css';
 
 const discovery=[
@@ -11,7 +12,6 @@ const discovery=[
   ['Parcours de sensibilisation',true],
   ['Export PDF diagnostic',true],
   ['Plan d’action RSE',false],
-  ['Suivi d’actions collaboratif',false],
   ['Bibliothèque de modèles opérationnels',false],
   ['Coffre de preuves RSE',false],
   ['Support prioritaire',false],
@@ -23,7 +23,6 @@ const premium=[
   ['Parcours de sensibilisation',true],
   ['Export PDF diagnostic',true],
   ['Plan d’action RSE',true],
-  ['Suivi d’actions collaboratif',true],
   ['Bibliothèque de modèles opérationnels',true],
   ['Coffre de preuves RSE',true],
   ['Support prioritaire',true],
@@ -35,7 +34,6 @@ const comparison=[
   ['Parcours de sensibilisation',true,true],
   ['Export PDF diagnostic',true,true],
   ['Plan d’action RSE',false,true],
-  ['Suivi collaboratif',false,true],
   ['Bibliothèque de modèles',false,true],
   ['Coffre de preuves RSE',false,true],
   ['Support prioritaire',false,true],
@@ -80,7 +78,7 @@ export default function Tarifs(){
         <div className={styles.cardHead}>
           <span className={styles.planEyebrow}>STRUCTURER & PILOTER</span>
           <h2>Premium</h2>
-          <p>Passez du diagnostic à l’action avec votre équipe.</p>
+          <p>Passez du diagnostic à l’action.</p>
           <div className={styles.price}><b>{monthly} €</b><span>HT / mois</span></div>
           <div style={{display:'inline-flex',alignItems:'center',gap:6,marginTop:8,padding:'5px 10px',borderRadius:999,background:'#e5f5ec',color:'#23744d',fontSize:11,fontWeight:800}}>
             <span style={{fontSize:15}}>−50 %</span> par rapport à l’ancien tarif de 100 €
@@ -88,7 +86,8 @@ export default function Tarifs(){
           <small>{annual?'480 € HT facturés annuellement':'600 € HT sur 12 mois, sans engagement annuel'}</small>
         </div>
         <ul>{premium.map(([label])=><li key={String(label)}><Check/><span>{label}</span></li>)}</ul>
-        <Link className={styles.primaryCta} href="/inscription/">Choisir Premium <ArrowRight/></Link>
+        <a className={styles.primaryCta} href={premiumContactHref}>Demander l’offre Premium <ArrowRight/></a>
+        <span className={styles.planNote}>Nous convenons ensemble de l’activation et de la facturation.</span>
         <Link className={styles.inlineLink} href="/roi/">Calculer mon retour sur investissement</Link>
         <span className={styles.planNote}>{annual?'Équivalent à 40 € HT par mois':'Résiliable à tout moment'}</span>
       </article>
@@ -110,7 +109,6 @@ export default function Tarifs(){
     <section className={styles.valueStrip}>
       <div><ShieldCheck/><span><b>Confidentiel</b><small>Vos données restent privées</small></span></div>
       <div><Gift/><span><b>Sans engagement</b><small>Commencez simplement</small></span></div>
-      <div><ShieldCheck/><span><b>Paiement sécurisé</b><small>Gestion claire de l’abonnement</small></span></div>
       <div><Clock3/><span><b>Résiliation à tout moment</b><small>Vous gardez la maîtrise</small></span></div>
     </section>
   </main>
