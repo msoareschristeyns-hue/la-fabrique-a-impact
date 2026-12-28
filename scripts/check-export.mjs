@@ -33,4 +33,7 @@ for (const page of privatePages) {
   assert.match(page, /Ouverture de votre espace entreprise/);
 }
 
+assert.doesNotMatch(prices, /Paiement sécurisé|collaboratif|Choisir Premium/);
+assert.match(prices, /href="mailto:contact@msdg-innovation\.fr/);
+
 console.log('Export vérifié : accueil, démo, connexion et routes privées sans contenu d’entreprise dans le rendu initial.');
