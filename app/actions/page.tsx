@@ -169,7 +169,7 @@ export default function Actions(){
     if(!window.confirm('Supprimer définitivement l’action « '+a.title+' » ?'))return;
     setError('');
     const{error:deleteError}=await supabase.from('actions').delete().eq('id',a.id);
-    if(deleteError){setError('Cette action n’a pas pu être supprimée.');return}
+    if(deleteError){setError(deleteError.code==='23503'?'Cette action comporte des mesures enregistrées et ne peut pas être supprimée.':'Cette action n’a pas pu être supprimée.');return}
     setRows(r=>r.filter(x=>x.id!==a.id));
     setNotice('Action supprimée.');
   }
