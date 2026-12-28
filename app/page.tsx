@@ -1,3 +1,4 @@
+import LegalLinks from '../components/LegalLinks';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import PublicRsePriorities from '../components/PublicRsePriorities';
@@ -128,6 +129,7 @@ export default function Home() {
           <img className="officialLogo" src="/logo-la-fabrique-impact.svg" alt="La Fabrique à Impact" />
         </Link>
         <span>© 2026 La Fabrique à Impact</span>
+        <LegalLinks />
       </footer>
     </main>
   );

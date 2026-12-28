@@ -33,6 +33,11 @@ for (const page of privatePages) {
   assert.match(page, /Ouverture de votre espace entreprise/);
 }
 
+const [mentions, privacy] = await Promise.all(['mentions-legales', 'confidentialite'].map(html));
+for (const page of [home, prices, registration, evaluation]) assert.match(page, /href="\/confidentialite\/"/);
+for (const page of [mentions, privacy]) {
+  assert.doesNotMatch(page, /À compléter avant publication/, 'Renseigner lib/legal.ts avant de publier.');
+}
 assert.doesNotMatch(prices, /Paiement sécurisé|collaboratif|Choisir Premium/);
 assert.match(prices, /href="mailto:contact@msdg-innovation\.fr/);
 

@@ -3,9 +3,8 @@ import Link from 'next/link';
 import {useState} from 'react';
 import RoiCalculator from '../../components/RoiCalculator';
 import {Check, X, ShieldCheck, Gift, Clock3, ArrowRight} from 'lucide-react';
+import {premiumContactHref} from '../../lib/legal';
 import styles from './tarifs.module.css';
-
-const premiumContactHref='mailto:contact@msdg-innovation.fr?subject='+encodeURIComponent('La Fabrique à Impact : demande d’information sur l’offre Premium');
 
 const discovery=[
   ['Diagnostic RSE de base',true],

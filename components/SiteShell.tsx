@@ -9,7 +9,7 @@ const AppShell = dynamic(() => import('./AppShell'), {
   loading: () => <main className="formPage"><div className="formWrap"><p role="status">Ouverture de votre espace entreprise…</p></div></main>,
 });
 
-const publicRoutes=['/','/connexion','/inscription','/tarifs','/evaluation-rse','/roi','/demo'];
+const publicRoutes=['/','/connexion','/inscription','/tarifs','/evaluation-rse','/roi','/demo','/mentions-legales','/confidentialite'];
 
 export default function SiteShell({children}:{children:ReactNode}){
   const pathname=usePathname();

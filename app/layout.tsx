@@ -5,6 +5,7 @@ import './extra.css';
 import './document-themes.css';
 import './responsive.css';
 import './public-motion.css';
+import './legal.css';
 import type { Metadata } from 'next';
 import SiteShell from '../components/SiteShell';
 

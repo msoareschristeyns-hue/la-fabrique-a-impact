@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {ReactNode,useEffect,useRef,useState} from 'react';
 import {usePathname} from 'next/navigation';
 import {Menu,X,ArrowRight,ArrowUp} from 'lucide-react';
+import LegalLinks from './LegalLinks';
 
 const nav=[
  {href:'/#apropos',label:'À propos'},
@@ -105,6 +106,7 @@ export default function PublicShell({children}:{children:ReactNode}){
      </nav>
    </header>
    <div className="publicContent" ref={content}>{children}</div>
+   {!isHome&&<footer className="publicLegalFooter"><span>© 2026 La Fabrique à Impact</span><LegalLinks/></footer>}
    {topEnabled&&showTop&&<button type="button" className="publicBackToTop" onClick={backToTop} aria-label="Retour en haut de page"><ArrowUp size={21} aria-hidden="true"/></button>}
  </div>
 }
