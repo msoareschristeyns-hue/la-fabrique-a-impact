@@ -1,0 +1,1353 @@
+[
+  {
+    "id": "01",
+    "title": "Fiche d’identité RSE",
+    "aim": "Identifier qui est concerné, sur quel périmètre et avec quelles responsabilités.",
+    "sections": [
+      [
+        "Identité et limites",
+        "Cette fiche identifie {{entreprise}}, son activité déclarée ({{activite}}) et les sites ou activités couverts : {{perimetre}}. Le périmètre est celui du document, pas nécessairement celui du siège. Indiquer l’effectif à une date de référence, l’unité utilisée, les sites exclus et le motif de chaque exclusion."
+      ],
+      [
+        "Organisation",
+        "{{rse}} collecte les données auprès des services concernés et obtient l’accord des propriétaires avant de référencer leurs documents. {{direction}} approuve le périmètre, les priorités, les engagements externes et la fréquence de revue. Les délégations ou suppléances restent à définir par l’entreprise."
+      ],
+      [
+        "Sources et revue",
+        "Pour chaque information, conserver la source, la date d’extraction et le responsable. Revoir la fiche lorsque l’activité, les sites ou l’organisation changent et avant de réutiliser les informations dans un questionnaire. Ne pas déduire une obligation du seul code APE."
+      ]
+    ],
+    "grid": [
+      [
+        "Élément",
+        "Valeur",
+        "Référence"
+      ],
+      [
+        "Périmètre et période",
+        "Atelier de Nantes, janvier à décembre N",
+        "Organigramme v2"
+      ],
+      [
+        "À renseigner",
+        "",
+        ""
+      ]
+    ],
+    "check": "Le nom de l’entreprise et le périmètre concordent avec les pièces ; tout site exclu est justifié.",
+    "group": "Socle prioritaire",
+    "appendixTitle": "Registre des informations de référence",
+    "appendix": [
+      [
+        "Information",
+        "Comment la documenter",
+        "Trace à conserver"
+      ],
+      [
+        "Activité et sites",
+        "Distinguer siège, établissements et activités réellement couvertes.",
+        "Liste datée des sites et activités"
+      ],
+      [
+        "Effectif",
+        "Préciser la date, la méthode de décompte et les exclusions.",
+        "Source RH agrégée, sans donnée individuelle"
+      ],
+      [
+        "Organisation",
+        "Nommer le pilote, l’approbateur et un suppléant pour les sujets critiques.",
+        "Organigramme ou décision interne"
+      ]
+    ]
+  },
+  {
+    "id": "02",
+    "title": "Autodiagnostic RSE",
+    "aim": "Évaluer les pratiques actuelles sans confondre absence de preuve et absence d’action.",
+    "sections": [
+      [
+        "Champ de l’autodiagnostic",
+        "L’autodiagnostic de {{entreprise}} couvre {{perimetre}}. Le référent RSE ({{rse}}) fixe la période examinée, sollicite les responsables concernés et indique ce qui n’a pas été observé. Examiner au départ un cas récent par thème : commande fournisseur, évolution des consommations, mise à jour d’une consigne, demande d’un client. Toute réponse sans preuve reste une déclaration à vérifier."
+      ],
+      [
+        "Cotations comparables",
+        "Noter 0 si l’absence de dispositif est établie, 1 si la pratique est ponctuelle, 2 si elle est appliquée mais incomplète et 3 si elle est appliquée, documentée et revue. Utiliser NV si les éléments sont insuffisants et NA si le sujet est hors périmètre, avec une justification. Ne compter ni NV ni NA dans la moyenne et afficher à côté la proportion de réponses cotées."
+      ],
+      [
+        "Passage à l’action",
+        "Pour chaque résultat de 0 ou 1, décrire l’écart précis et affecter une action au responsable du processus. Pour les lignes NV, demander une preuve vérifiable avant de décider. Soumettre à {{direction}} les trois écarts à traiter en premier, les moyens nécessaires et la date de relecture."
+      ]
+    ],
+    "grid": [
+      [
+        "Thème et question",
+        "Constat et preuve",
+        "Niveau & suite"
+      ],
+      [
+        "Achats : contrôle des fournisseurs critiques",
+        "Évaluation datée pour deux fournisseurs, couverture partielle",
+        "Partiel ; compléter la liste des fournisseurs critiques"
+      ],
+      [
+        "Gouvernance & responsabilités",
+        "",
+        ""
+      ],
+      [
+        "Achats et fournisseurs",
+        "",
+        ""
+      ],
+      [
+        "Environnement & ressources",
+        "",
+        ""
+      ],
+      [
+        "Conditions de travail et prévention",
+        "",
+        ""
+      ],
+      [
+        "Information et preuves clients",
+        "",
+        ""
+      ]
+    ],
+    "check": "Chaque statut repose sur un fait. Une pratique non vérifiée n’est pas assimilée à une pratique absente.",
+    "group": "Socle prioritaire",
+    "appendix": [
+      [
+        "Thème",
+        "Question observable",
+        "Élément attendu"
+      ],
+      [
+        "Achats",
+        "Le risque fournisseur est-il examiné avant une nouvelle commande à enjeu ?",
+        "Dernière sélection, justification et validation"
+      ],
+      [
+        "Environnement",
+        "Les écarts de consommation sont-ils expliqués et traités ?",
+        "Facture ou relevé, rapprochement et action"
+      ],
+      [
+        "RH / prévention",
+        "Comment une difficulté ou un incident est-il remonté et suivi ?",
+        "Exemple anonymisé ; décision et responsable"
+      ],
+      [
+        "Pilotage",
+        "Qui vérifie que les actions décidées sont réellement terminées ?",
+        "Compte rendu avec preuve de clôture"
+      ]
+    ],
+    "appendixTitle": "Repères d’évaluation par thème"
+  },
+  {
+    "id": "03",
+    "title": "Grille des enjeux prioritaires",
+    "aim": "Sélectionner les enjeux qui méritent une action et expliquer pourquoi.",
+    "sections": [
+      [
+        "Identifier les enjeux propres à l’activité",
+        "Sur {{perimetre}}, partir de situations et de parties prenantes précises : salariés et sous-traitants, clients, fournisseurs, exploitants des sites, voisinage si concerné. Pour chaque sujet, écrire le fait constaté, l’impact possible ou observé, les personnes concernées et la source. Une demande commerciale n’est pas à elle seule une preuve d’impact."
+      ],
+      [
+        "Arbitrer sans masquer une alerte",
+        "Attribuer de 1 à 3 à la gravité de l’impact et à sa vraisemblance, en expliquant la note. Noter aussi la capacité d’action et le délai, sans diminuer artificiellement un impact important lorsque la réponse est difficile. Une alerte crédible de sécurité ou un écart potentiellement réglementaire part immédiatement en analyse, quel que soit le score."
+      ],
+      [
+        "Revue de direction",
+        "{{rse}} soumet à {{direction}} les enjeux à traiter, à surveiller et ceux dont les données sont insuffisantes. Pour chaque arbitrage, conserver la justification, le responsable, le prochain contrôle et le fait qui déclencherait une révision."
+      ]
+    ],
+    "grid": [
+      [
+        "Enjeu et parties concernées",
+        "Impact, risque et éléments d’appréciation",
+        "Priorité motivée et décision"
+      ],
+      [
+        "Rupture d’un intrant ; production et clients",
+        "Une seule source qualifiée ; vérifier le délai de substitution",
+        "Proposée haute ; chiffrer les impacts et lancer une qualification"
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ]
+    ],
+    "check": "Les notes et leur justification permettent de comprendre l’arbitrage. Échelle : 1 faible, 2 moyen, 3 fort ; pas de décision automatique par score.",
+    "group": "Socle prioritaire",
+    "appendix": [
+      [
+        "Note",
+        "Gravité de l’impact",
+        "Vraisemblance"
+      ],
+      [
+        "1",
+        "Effet limité et réversible avec des moyens courants",
+        "Situation exceptionnelle ou exposition faible"
+      ],
+      [
+        "2",
+        "Effet marqué sur un groupe, un site ou un flux",
+        "Situation possible et déjà observée dans le périmètre ou un contexte comparable"
+      ],
+      [
+        "3",
+        "Effet sérieux, étendu ou durable pour les personnes ou l’environnement",
+        "Situation récurrente ou exposition fréquente"
+      ],
+      [
+        "NV",
+        "Information trop faible pour coter",
+        "Personne et date de vérification à renseigner"
+      ]
+    ],
+    "appendixTitle": "Repères de hiérarchisation"
+  },
+  {
+    "id": "04",
+    "title": "Plan d’action RSE",
+    "aim": "Transformer un constat documenté en action mesurable et attribuée.",
+    "sections": [
+      [
+        "Définir une action vérifiable",
+        "Transformer chaque enjeu retenu en un résultat observable : verbe, livrable, périmètre, responsable unique et échéance. Noter le point de départ, la mesure cible et la preuve de réussite. Distinguer une action de collecte d’information d’une action qui change effectivement la pratique."
+      ],
+      [
+        "Organiser le suivi et les arbitrages",
+        "{{rse}} tient la liste à jour et vérifie avec {{direction}} la disponibilité des moyens. À chaque revue, traiter les actions en retard, dépendantes d’une décision ou sans preuve. Si une échéance change, tracer la raison, le décideur et le nouveau jalon. Ne pas remplacer un résultat non atteint par une case cochée."
+      ],
+      [
+        "Clôture et contrôle",
+        "Une action passe à « terminée » lorsque son responsable fournit le livrable et qu’une autre personne contrôle l’atteinte du résultat. Si le résultat doit durer, prévoir un second contrôle après la période choisie par l’équipe."
+      ]
+    ],
+    "grid": [
+      [
+        "Action, résultat et référence",
+        "Pilote, échéance et état",
+        "Mesure et preuve de clôture"
+      ],
+      [
+        "Qualifier une source de secours pour la référence A",
+        "Achats ; fin de trimestre ; à lancer",
+        "Essai accepté et délais confirmés ; PV de qualification"
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ]
+    ],
+    "check": "Ne clore l’action qu’après vérification du résultat, avec date de validation et référence de la preuve.",
+    "group": "Socle prioritaire",
+    "appendix": [
+      [
+        "État",
+        "Critère",
+        "Décision attendue"
+      ],
+      [
+        "À démarrer",
+        "Résultat, responsable et échéance attribués",
+        "Confirmer moyens et dépendances"
+      ],
+      [
+        "En cours ou bloquée",
+        "Travail démarré, jalon ou blocage identifié",
+        "Donner le prochain pas ou saisir le décideur"
+      ],
+      [
+        "À vérifier",
+        "Livrable disponible, résultat non encore testé",
+        "Comparer avec la cible et garder la trace"
+      ],
+      [
+        "Terminée",
+        "Objectif vérifié et preuve référencée",
+        "Prévoir une revue de maintien si utile"
+      ]
+    ],
+    "appendixTitle": "Règles de suivi et de clôture"
+  },
+  {
+    "id": "05",
+    "title": "Tableau de bord RSE",
+    "aim": "Suivre des résultats comparables dans le temps, avec des sources identifiables.",
+    "sections": [
+      [
+        "Fiche technique de l’indicateur",
+        "Chaque indicateur suivi sur {{perimetre}} possède une définition stable : unité, formule, source de chaque terme, période, sites inclus, responsable de la collecte et décision que la donnée doit éclairer. Séparer cible et réalisé. Une donnée absente n’est jamais enregistrée comme zéro."
+      ],
+      [
+        "Contrôle des séries et des écarts",
+        "Comparer des périodes de même durée et un périmètre identique. Lorsqu’une donnée est estimée ou qu’un compteur, un site ou une définition change, dater le changement et documenter la méthode ; recalculer la base de comparaison si possible. Montrer les valeurs absolues à côté des ratios pour éviter de cacher un volume croissant."
+      ],
+      [
+        "Revue de performance",
+        "À chaque revue, {{rse}} présente les écarts significatifs à {{direction}} avec cause présumée, preuve disponible, action ou vérification, responsable et échéance. Une variation ne devient une amélioration attribuée qu’après examen de son contexte."
+      ]
+    ],
+    "grid": [
+      [
+        "Indicateur, unité et périmètre",
+        "Référence, résultat et cible",
+        "Écart, source et décision"
+      ],
+      [
+        "Fournisseurs prioritaires évalués, %",
+        "40 % au départ ; 60 % ce mois ; cible 80 %",
+        "–20 points vs cible ; registre achats ; programmer 2 évaluations"
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ]
+    ],
+    "check": "Le numérateur, le dénominateur, le périmètre et la période sont définis. Un changement de méthode est expliqué avant comparaison.",
+    "group": "Socle prioritaire",
+    "appendix": [
+      [
+        "Indicateur possible",
+        "Calcul ou unité",
+        "Source à rapprocher"
+      ],
+      [
+        "Actions clôturées à l’échéance",
+        "Actions clôturées et vérifiées à temps ÷ actions arrivées à échéance × 100",
+        "Plan d’action ; si aucun dénominateur, indiquer non calculable"
+      ],
+      [
+        "Consommation d’électricité",
+        "kWh par site et par mois ; distinguer mesuré et estimé",
+        "Factures, périodes de relève et compteurs"
+      ],
+      [
+        "Fournisseurs prioritaires évalués",
+        "Fournisseurs évalués avec décision tracée ÷ fournisseurs prioritaires × 100",
+        "Liste cible datée et fiches d’évaluation"
+      ],
+      [
+        "Validité des preuves client",
+        "Nombre de preuves partageables à jour sur le total référencé",
+        "Registre et dates de révision"
+      ]
+    ],
+    "appendixTitle": "Dictionnaire des indicateurs"
+  },
+  {
+    "id": "06",
+    "title": "Registre des preuves",
+    "aim": "Retrouver une preuve valide sans diffuser les pièces internes par défaut.",
+    "sections": [
+      [
+        "Indexer une preuve sans dupliquer les originaux",
+        "Attribuer un identifiant unique à chaque preuve. Noter titre, émetteur, date ou période, version, site ou activité couverte et responsable. Référencer l’emplacement sous contrôle d’accès plutôt que recopier l’original. Si une pièce change, enregistrer la nouvelle version sans réécrire l’historique des réponses auxquelles la précédente a servi."
+      ],
+      [
+        "Vérifier la portée et l’accès",
+        "Le responsable de la preuve vérifie qu’elle étaye exactement l’affirmation, sans étendre sa portée à un autre site, une autre date ou l’ensemble d’un groupe. Classer la pièce comme interne ou partageable sur décision explicite et vérifier les informations personnelles et les clauses de confidentialité. Une référence client peut décrire la preuve sans exposer de lien privé."
+      ],
+      [
+        "Traiter les manques",
+        "Quand une preuve a expiré, se contredit ou ne couvre qu’une partie du périmètre, noter la limite et la prochaine action. {{rse}} remonte l’information aux responsables ayant utilisé la preuve dans une réponse non encore transmise."
+      ]
+    ],
+    "grid": [
+      [
+        "ID, titre et propriétaire",
+        "Date, périmètre et affirmation couverte",
+        "État, accès et dernière vérification"
+      ],
+      [
+        "P-001, grille fournisseur ; achats",
+        "2027, site A ; évaluation du seul fournisseur X",
+        "Validé en interne ; partage externe non autorisé"
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ]
+    ],
+    "check": "Ne transmettre ni pièce brute ni lien interne par défaut. Vérifier la période, le périmètre et l’autorisation propre au destinataire.",
+    "group": "Socle prioritaire",
+    "appendix": [
+      [
+        "État de preuve",
+        "Règle d’usage",
+        "Trace attendue"
+      ],
+      [
+        "À vérifier",
+        "Utilisable comme piste de travail, pas comme preuve client",
+        "Propriétaire et date de vérification"
+      ],
+      [
+        "Validée, interne",
+        "Peut étayer une réponse en interne ; copie non diffusable",
+        "Version, couverture et motif de restriction"
+      ],
+      [
+        "Validée, partageable",
+        "Uniquement dans le périmètre et avec le destinataire autorisés",
+        "Visa, date et forme d’extrait autorisée"
+      ],
+      [
+        "Obsolète",
+        "Ne pas réutiliser ; conserver le lien historique si nécessaire",
+        "Date de retrait et remplacement éventuel"
+      ]
+    ],
+    "appendixTitle": "Règles de recevabilité des preuves"
+  },
+  {
+    "id": "07",
+    "title": "Politique RSE",
+    "aim": "Formaliser des engagements adaptés aux enjeux de l’entreprise et suivis par la direction.",
+    "sections": [
+      [
+        "Engagement et périmètre",
+        "{{entreprise}} relie ses engagements de responsabilité sociétale à ses activités réelles. Cette politique s’applique à {{perimetre}}. Les exclusions sont justifiées lors de son approbation. Elle guide les décisions d’exploitation, d’achats et de gestion du personnel ; elle ne constitue ni une certification ni une déclaration de conformité."
+      ],
+      [
+        "Choisir les priorités",
+        "{{rse}} recense les enjeux à partir des activités, des impacts observables, des risques et des attentes recueillies. Pour chaque priorité, il propose une action qui réduit un risque ou améliore un résultat identifiable. Les autres sujets restent documentés avec un motif de report ou de surveillance."
+      ],
+      [
+        "Intégrer les engagements au travail quotidien",
+        "Les responsables de service traduisent les priorités en consignes observables : critères d’achat et contrôle de réception, remontée d’incidents, suivi des consommations et prévention des risques. Lorsqu’une donnée manque, le pilote définit comment l’obtenir plutôt que d’annoncer un résultat non vérifié."
+      ],
+      [
+        "Suivre et décider",
+        "{{direction}} valide les moyens, les responsables et les objectifs après établissement des valeurs de départ. La revue examine l’écart à chaque objectif, les actions en retard, les décisions nécessaires et les justificatifs. Elle décide de poursuivre, de corriger ou de retirer un engagement."
+      ],
+      [
+        "Diffuser et mettre à jour",
+        "La version approuvée est communiquée aux personnes qui doivent l’appliquer. Avant toute communication externe, confirmer le périmètre, la période et les preuves communicables. {{rse}} conserve les versions et propose une révision après un changement important ou à la date retenue par la direction."
+      ]
+    ],
+    "grid": [
+      [
+        "Engagement",
+        "Mesure et cible",
+        "Pilote / revue"
+      ],
+      [
+        "Évaluer les fournisseurs prioritaires",
+        "8 sur 10 d’ici la revue annuelle",
+        "Achats ; revue annuelle"
+      ],
+      [
+        "[Engagement adapté au contexte]",
+        "[Indicateur, base et cible]",
+        "[Responsable et date]"
+      ]
+    ],
+    "check": "Chaque engagement correspond à un enjeu réel et à un moyen de suivi. Validation et diffusion sont tracées avant d’annoncer la politique.",
+    "group": "Modèles complémentaires",
+    "policy": true,
+    "appendixTitle": "Mise en œuvre et responsabilités",
+    "appendix": [
+      [
+        "Moment",
+        "Décision ou pratique attendue",
+        "Trace minimale"
+      ],
+      [
+        "Validation",
+        "Fixer le périmètre, les priorités, les moyens et les pilotes.",
+        "Politique approuvée et plan d’action"
+      ],
+      [
+        "Revue",
+        "Comparer les résultats à la référence et décider des corrections.",
+        "Tableau de bord, décisions et échéances"
+      ],
+      [
+        "Communication",
+        "Vérifier la preuve et l’autorisation avant diffusion externe.",
+        "Version diffusée, périmètre et date"
+      ]
+    ]
+  },
+  {
+    "id": "08",
+    "title": "Code éthique",
+    "aim": "Décrire les règles concrètes de comportement attendues et les moyens de signaler un doute.",
+    "sections": [
+      [
+        "Champ d’application",
+        "{{entreprise}} attend des dirigeants, des salariés et des personnes agissant pour son compte qu’ils protègent l’intégrité des décisions. En cas de doute, suspendre la décision lorsque c’est possible et demander un avis avant d’agir."
+      ],
+      [
+        "Intérêts, cadeaux et invitations",
+        "Tout intérêt personnel, familial ou financier susceptible d’influencer une décision est signalé avant d’y participer. La personne concernée s’abstient de décider jusqu’à instruction. Aucun cadeau ou avantage ne peut servir à obtenir une décision. Refuser toute proposition ambiguë ou demander un avis préalable et tracer le traitement."
+      ],
+      [
+        "Respect et loyauté",
+        "Les comportements discriminatoires, humiliants, violents ou de harcèlement ne sont pas acceptés. Les informations communiquées aux collègues et partenaires doivent être exactes. Ne pas partager d’informations commerciales sensibles avec un concurrent ni coordonner les comportements."
+      ],
+      [
+        "Protection des informations",
+        "Limiter l’accès aux documents et vérifier le destinataire avant un envoi. En cas de doute sur une facture, une donnée ou un justificatif, préserver la version d’origine et demander une vérification. Ne modifier aucun enregistrement pour dissimuler un écart."
+      ],
+      [
+        "Signalement et traitement",
+        "Présenter les faits utiles par le canal communiqué ou à {{direction}} ; si l’interlocuteur habituel est concerné, utiliser le recours prévu ou le canal externe compétent. Ne pas mener d’enquête personnelle. Limiter l’accès aux personnes chargées du traitement. {{entreprise}} interdit les représailles contre les personnes signalant de bonne foi. Le canal, son responsable et le recours doivent être précisés avant diffusion."
+      ]
+    ],
+    "grid": [
+      [
+        "Situation",
+        "Avant d’agir",
+        "Trace / interlocuteur"
+      ],
+      [
+        "Invitation d’un fournisseur en consultation",
+        "Déclarer et attendre la décision",
+        "Référent désigné ; registre interne"
+      ],
+      [
+        "[Situation concrète]",
+        "[Règle et action attendue]",
+        "[Canal, personne et trace]"
+      ]
+    ],
+    "check": "Vérifier que le canal de signalement est utilisable et que la règle peut être comprise sans interprétation. L’exemple n’est pas une règle universelle.",
+    "group": "Modèles complémentaires",
+    "policy": true,
+    "appendixTitle": "Réagir aux situations courantes",
+    "appendix": [
+      [
+        "Situation",
+        "Réaction attendue",
+        "Trace minimale"
+      ],
+      [
+        "Invitation pendant un appel d’offres",
+        "Décliner et prévenir le responsable de la consultation.",
+        "Proposition et réponse au dossier"
+      ],
+      [
+        "Lien personnel avec un candidat",
+        "Déclarer le lien et se retirer de l’évaluation.",
+        "Déclaration et remplacement, accès restreint"
+      ],
+      [
+        "Justificatif suspect",
+        "Préserver l’original, ne pas modifier, demander une vérification.",
+        "Référence et date du signalement"
+      ],
+      [
+        "Comportement inapproprié",
+        "Signaler par la voie adaptée sans diffusion informelle.",
+        "Date de réception et décision de suivi, accès restreint"
+      ]
+    ]
+  },
+  {
+    "id": "09",
+    "title": "Registre de conformité",
+    "aim": "Tracer les exigences examinées et les actions, sans déclarer une conformité non vérifiée.",
+    "sections": [
+      [
+        "Identifier et vérifier les obligations",
+        "Pour chaque exigence envisagée sur {{perimetre}}, relever la source officielle, le passage pertinent, sa version, sa date d’effet et les conditions d’application. Vérifier les faits de l’entreprise (activité réelle, sites, effectif, volumes ou procédés selon le sujet). Le code APE est un indice de classement, pas une décision d’applicabilité."
+      ],
+      [
+        "Établir la preuve de mise en œuvre",
+        "Attribuer à l’équipe compétente une vérification concrète : document, inspection, registre, date ou mesure permettant d’établir le respect sur le bon périmètre. Si l’applicabilité ou l’état réel est incertain, inscrire « à instruire » et le point précis à clarifier. Ne pas qualifier une exigence de respectée sans preuve examinée."
+      ],
+      [
+        "Contrôle et escalade",
+        "{{hse}} et les responsables concernés synchronisent la veille, les échéances et les écarts. Tracer quel responsable décide et corrige, avec date de relecture. En cas de doute substantiel, faire confirmer l’interprétation par une personne compétente. Ce registre est un document de pilotage, pas une attestation."
+      ]
+    ],
+    "grid": [
+      [
+        "Exigence, source et version",
+        "Applicabilité, responsable et prochain contrôle",
+        "État, pièce et action"
+      ],
+      [
+        "Contrôle interne des produits entrants ; procédure Q-03 v2",
+        "Applicable à l’atelier A ; qualité ; prochain lot",
+        "Contrôle partiel ; joindre le relevé et corriger le lot non tracé"
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ]
+    ],
+    "check": "Une ligne n’est pas marquée « conforme » sur la seule existence d’une procédure. Vérifier son application et dater la preuve.",
+    "group": "Modèles complémentaires",
+    "appendix": [
+      [
+        "Statut",
+        "Vérification requise",
+        "Action suivante"
+      ],
+      [
+        "Applicabilité à instruire",
+        "Sources et critères restant à documenter",
+        "Obtenir le fait ou l’avis qui manque"
+      ],
+      [
+        "Applicable, preuves suffisantes",
+        "Exigence couverte, dates et périmètre concordants",
+        "Programmer le prochain contrôle"
+      ],
+      [
+        "Applicable, écart ou preuve insuffisante",
+        "Séparer le manquement établi de l’absence de preuve",
+        "Affecter correction ou contrôle et fixer une échéance"
+      ],
+      [
+        "Non applicable",
+        "Critère d’exclusion expliqué et sourcé",
+        "Revoir si le périmètre ou le texte change"
+      ]
+    ],
+    "appendixTitle": "Registre des contrôles à réaliser"
+  },
+  {
+    "id": "10",
+    "title": "Diagnostic environnemental",
+    "aim": "Repérer les activités et flux à mesurer, puis choisir les premières actions.",
+    "sections": [
+      [
+        "Décrire le site et les situations d’activité",
+        "Cartographier sur {{perimetre}} les activités, zones, stockages, flux d’entrée et ressources, puis les sorties (déchets, émissions et rejets selon la réalité du site). Observer fonctionnement courant, démarrage, arrêt, nettoyage, maintenance et incidents plausibles. Identifier les chaînes sous-traitées lorsque leur rôle est confirmé et expliciter les limites d’observation."
+      ],
+      [
+        "Relier aspect, impact et contrôle",
+        "Pour chaque situation, décrire la cause, le milieu ou la ressource concernée, la conséquence possible, puis le moyen de maîtrise existant. Estimer la fréquence et la gravité à partir des données disponibles. Une mesure préventive annoncée ne réduit pas la priorité tant que son usage et son efficacité ne sont pas observés."
+      ],
+      [
+        "Restituer et hiérarchiser",
+        "{{hse}} confronte les constats avec {{operations}}, retient les observations prioritaires et précise celles qui nécessitent une mesure ou une vérification externe. Pour chaque priorité, identifier une action, l’équipe responsable, le délai et l’indicateur de vérification."
+      ]
+    ],
+    "grid": [
+      [
+        "Activité, flux et périmètre",
+        "Volume, unité, méthode et incertitude",
+        "Impact, priorité et contrôle"
+      ],
+      [
+        "Lavage des équipements ; atelier A",
+        "Relevés disponibles sur un mois ; répartitions non mesurées",
+        "Effluents : vérifier voies de rejet et pratiques de collecte"
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ]
+    ],
+    "check": "Distinguer ce qui est mesuré, estimé ou inconnu. Retenir une action proportionnée au risque et à la fiabilité des données.",
+    "group": "Modèles complémentaires",
+    "appendix": [
+      [
+        "Zone d’observation",
+        "Éléments à vérifier",
+        "Trace ou décision"
+      ],
+      [
+        "Réception et stockage",
+        "Identification, intégrité, séparation et procédure en cas de fuite",
+        "Visite datée ; photos seulement si autorisées"
+      ],
+      [
+        "Production et maintenance",
+        "Usages d’eau et énergie, rejets éventuels et situations atypiques",
+        "Relevés disponibles et causes à instruire"
+      ],
+      [
+        "Déchets",
+        "Flux séparés, volumes suivis, prestataires et destinations documentées",
+        "Pesées ou justificatifs ; écarts relevés"
+      ],
+      [
+        "Incidents / voisinage",
+        "Situations rencontrées et mesures prises",
+        "Registre, suivi des actions et contrôle d’efficacité"
+      ]
+    ],
+    "appendixTitle": "Points à examiner sur site"
+  },
+  {
+    "id": "11",
+    "title": "Suivi des consommations d’énergie",
+    "aim": "Saisir une série comparable par site, mois et source d’énergie.",
+    "sections": [
+      [
+        "Périmètre et méthode de collecte",
+        "{{operations}} recense pour {{perimetre}} les compteurs, énergies, unités et périodes de référence. Saisir début et fin de relève ou la période exacte figurant sur la facture ; distinguer relevé réel, facture estimée et reconstitution. Pour les conversions, noter facteur, source et base utilisée ; ne pas additionner des unités non converties."
+      ],
+      [
+        "Comparer sans créer de faux gains",
+        "Une facture couvrant plusieurs mois est gardée avec ses dates originales. Si aucun relevé n’existe, répartir provisoirement en indiquant explicitement la méthode. Éviter les doubles comptes entre facture et index. Comparer à périmètre constant ; en cas de variation marquée, vérifier activité, horaires, météo pertinente et changement de compteur avant de conclure."
+      ],
+      [
+        "Traitement des anomalies",
+        "À chaque revue, isoler les écarts de relevé des dérives physiques possibles. Pour chaque anomalie, préciser une hypothèse, un contrôle simple, un responsable et le délai. Conserver le relevé, la correction et sa justification pour que le total soit reproductible."
+      ]
+    ],
+    "grid": [
+      [
+        "Période, site et compteur",
+        "Index début/fin, unité et consommation",
+        "Activité, écart et décision"
+      ],
+      [
+        "Janvier ; atelier A ; compteur principal",
+        "10 400 → 12 100 kWh ; consommation 1 700 kWh",
+        "800 unités ; 2,125 kWh/unité ; comparer au mois de référence"
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ]
+    ],
+    "check": "Comparer des périodes et périmètres cohérents ; documenter les unités, estimations, conversions et éventuelles régularisations.",
+    "group": "Modèles complémentaires",
+    "appendix": [
+      [
+        "Contrôle",
+        "Question",
+        "Traitement attendu"
+      ],
+      [
+        "Période",
+        "Des dates se chevauchent-elles ou laissent-elles un trou ?",
+        "Réconcilier relève et facture avant totalisation"
+      ],
+      [
+        "Unité",
+        "Les séries sont-elles dans la même unité et base de conversion ?",
+        "Documenter et verrouiller la règle"
+      ],
+      [
+        "Estimation",
+        "La mesure exacte a-t-elle remplacé la valeur estimée ?",
+        "Mettre à jour sans compter les deux valeurs"
+      ],
+      [
+        "Variation",
+        "La dérive est-elle cohérente avec l’activité ou la météo ?",
+        "Vérifier puis ouvrir une action si nécessaire"
+      ]
+    ],
+    "appendixTitle": "Méthode de mesure et de contrôle"
+  },
+  {
+    "id": "12",
+    "title": "Trame DUERP",
+    "aim": "Consigner les risques à partir d’une évaluation sur le terrain. Ce modèle seul n’est pas un DUERP finalisé.",
+    "sections": [
+      [
+        "Brouillon de collecte, pas une évaluation réalisée",
+        "Cette trame sert à préparer le travail de {{entreprise}} sur {{perimetre}}. Elle ne constitue pas un DUERP établi. L’employeur reste responsable de l’évaluation ; partir du travail réellement effectué et des personnes exposées, y compris les situations inhabituelles, plutôt que reconduire une liste générique."
+      ],
+      [
+        "Évaluer chaque situation de travail",
+        "Décrire l’unité de travail, la tâche, le danger, les conditions d’exposition, les groupes concernés et le dommage possible. Examiner les protections réellement en place et leur fiabilité. Décrire et dater le constat, préciser qui y a contribué et noter les observations contradictoires. Si la cotation n’est pas étayée, signaler « à évaluer » au lieu de choisir une valeur d’office."
+      ],
+      [
+        "De l’inventaire au plan de prévention",
+        "Prioriser la suppression du danger ou sa réduction à la source, puis les mesures de protection collective. Préciser le responsable, le délai et le contrôle d’efficacité pour chaque mesure retenue. Laisser l’approbation et sa date vides jusqu’à décision. L’équipe chargée de la prévention vérifie les exigences applicables sur Service Public Entreprendre : https://entreprendre.service-public.gouv.fr/vosdroits/F35360."
+      ]
+    ],
+    "grid": [
+      [
+        "Unité, tâche, danger et exposition",
+        "Mesures en place et évaluation documentée",
+        "Action, pilote, échéance et contrôle"
+      ],
+      [
+        "Réception ; manœuvre ; coactivité piétons/engin",
+        "Marquage présent ; usage à observer ; niveau à évaluer",
+        "Observer la circulation et revoir le plan ; pilote et date à confirmer"
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ]
+    ],
+    "check": "Faire valider les constats et priorités à partir d’une observation réelle du travail. Ne pas traiter la trame ni son exemple comme un DUERP finalisé.",
+    "group": "Modèles complémentaires",
+    "appendix": [
+      [
+        "Élément à collecter",
+        "Question terrain",
+        "Trace utile"
+      ],
+      [
+        "Situation de travail",
+        "Dans quelles circonstances le risque apparaît-il, y compris hors routine ?",
+        "Observation datée et unité de travail"
+      ],
+      [
+        "Exposition",
+        "Qui est exposé, à quelle fréquence et depuis quand ?",
+        "Description collective, sans diffuser de données individuelles"
+      ],
+      [
+        "Prévention existante",
+        "La mesure est-elle en place et effectivement utilisée ?",
+        "Mesure, contrôle ou observation terrain"
+      ],
+      [
+        "Action et contrôle",
+        "Comment vérifie-t-on que le risque est réduit ?",
+        "Responsable, échéance, critère et preuve de contrôle"
+      ]
+    ],
+    "appendixTitle": "Du danger observé à l’action de prévention"
+  },
+  {
+    "id": "13",
+    "title": "Tableau de bord RH",
+    "aim": "Suivre des indicateurs sociaux agrégés et utiles à la décision.",
+    "sections": [
+      [
+        "Périmètre et confidentialité",
+        "{{rh}} fixe la population, la période et les établissements couverts. Distinguer personnes, équivalents temps plein et heures selon le calcul retenu. N’afficher que des résultats agrégés ; supprimer les croisements qui permettraient d’identifier quelqu’un dans un petit groupe. Garder les données nominatives et les pièces de paie dans les accès autorisés."
+      ],
+      [
+        "Définir et contrôler les mesures",
+        "Indiquer pour chaque indicateur la source, le numérateur, le dénominateur, l’unité et les exclusions. Garder les conventions de calcul d’une revue à l’autre. En cas de changement, le signaler explicitement et ne pas comparer sans retraitement. Si l’information n’est pas disponible, le préciser plutôt que mettre zéro."
+      ],
+      [
+        "Distinguer constat et interprétation",
+        "Un taux en hausse invite à vérifier les absences, l’activité ou un effet de périmètre ; il ne permet pas de déduire une cause individuelle. {{rh}} propose, avec {{direction}}, un contrôle ou une mesure opérationnelle lorsque le constat est robuste."
+      ]
+    ],
+    "grid": [
+      [
+        "Indicateur, définition et population",
+        "Valeur, période et source agrégée",
+        "Écart et décision"
+      ],
+      [
+        "Heures de formation / salarié ; effectif moyen",
+        "120 h / 20 salariés = 6 h ; année N ; RH",
+        "Vérifier la couverture des équipes de nuit avant la prochaine revue"
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ]
+    ],
+    "check": "Contrôler le calcul et la confidentialité ; éviter toute diffusion de données permettant d’identifier une personne.",
+    "group": "Modèles complémentaires",
+    "appendix": [
+      [
+        "Indicateur possible",
+        "Définition proposée",
+        "Points de contrôle"
+      ],
+      [
+        "Effectif",
+        "Personnes dans le périmètre à la date d’arrêté",
+        "Distinguer effectif physique, ETP et intérim"
+      ],
+      [
+        "Absentéisme",
+        "Heures d’absence retenues ÷ heures théoriques des mêmes personnes × 100",
+        "Règles d’inclusion stables ; pas de diffusion de détail individuel"
+      ],
+      [
+        "Accès à la formation",
+        "Personnes ayant suivi une formation ÷ effectif de référence × 100",
+        "Dédoublonner les bénéficiaires"
+      ],
+      [
+        "Suivi des actions RH",
+        "Actions réalisées et vérifiées ÷ actions arrivées à échéance × 100",
+        "Garder les traces, sans données personnelles superflues"
+      ]
+    ],
+    "appendixTitle": "Dictionnaire et contrôle des données RH"
+  },
+  {
+    "id": "14",
+    "title": "Charte achats responsables",
+    "aim": "Définir comment les acheteurs appliquent les critères RSE aux décisions d’achat.",
+    "sections": [
+      [
+        "Objet et périmètre",
+        "{{entreprise}} applique cette charte aux achats de biens, de services et de sous-traitance sur {{perimetre}}. Elle s’adresse aux personnes qui expriment le besoin, consultent des fournisseurs, valident une commande ou contrôlent une prestation. Le niveau d’examen dépend du risque et de la capacité à changer de fournisseur, pas du seul montant."
+      ],
+      [
+        "Définir le besoin avant de consulter",
+        "Le demandeur précise l’usage, les quantités, le délai et les exigences indispensables. Il examine d’abord les options évitant ou réduisant l’achat : réparation, réemploi ou ajustement du besoin. {{achats}} arrête les critères, leur importance et les justificatifs attendus avant de solliciter une offre."
+      ],
+      [
+        "Choisir et justifier",
+        "{{achats}} compare le coût sur la durée d’usage, la qualité, les délais et les risques pertinents. Une déclaration fournisseur n’est pas assimilée à une preuve. Toute dérogation liée à l’urgence, à une source unique ou à un écart de qualification est motivée, approuvée selon les délégations internes et assortie d’une date de réexamen."
+      ],
+      [
+        "Suivre l’exécution et corriger",
+        "Le responsable de la prestation contrôle les exigences convenues. En cas d’écart, {{achats}} fixe avec le fournisseur une action, une échéance et un contrôle vérifiable. Un écart grave non maîtrisé est transmis à {{direction}} avant toute décision de maintien ou de suspension."
+      ],
+      [
+        "Revue et diffusion",
+        "{{achats}} examine avec {{rse}} les fournisseurs prioritaires, les évaluations réalisées, les corrections échues et celles dont l’efficacité est vérifiée. {{direction}} approuve la charte et sa diffusion. Conserver la version précédente et dater et motiver chaque évolution."
+      ]
+    ],
+    "grid": [
+      [
+        "Étape / critère",
+        "Preuve à examiner",
+        "Décision / qui valide"
+      ],
+      [
+        "Consultation d’un achat prioritaire",
+        "Grille renseignée et preuve pertinente",
+        "Achats ; justifier l’arbitrage"
+      ],
+      [
+        "[Étape et critère proportionné]",
+        "[Document ou fait attendu]",
+        "[Validation et dérogation éventuelle]"
+      ]
+    ],
+    "check": "La règle est applicable par un acheteur : critère annoncé, preuve examinée et dérogation documentée.",
+    "group": "Modèles complémentaires",
+    "policy": true,
+    "appendixTitle": "Règles de décision et justificatifs",
+    "appendix": [
+      [
+        "Étape",
+        "Pratique attendue",
+        "Trace minimale"
+      ],
+      [
+        "Expression du besoin",
+        "Examiner une alternative et distinguer exigences indispensables et préférences.",
+        "Demande datée et périmètre validé"
+      ],
+      [
+        "Consultation",
+        "Communiquer des critères comparables ; demander des preuves proportionnées au risque.",
+        "Cahier des charges et critères arrêtés avant consultation"
+      ],
+      [
+        "Choix",
+        "Comparer sur des bases identiques ; motiver toute dérogation.",
+        "Grille, décision et approbation"
+      ],
+      [
+        "Exécution",
+        "Contrôler la prestation et documenter les écarts.",
+        "Contrôle, constat et plan correctif"
+      ],
+      [
+        "Revue",
+        "Vérifier les corrections avant renouvellement.",
+        "Compte rendu, preuve et décision"
+      ]
+    ]
+  },
+  {
+    "id": "15",
+    "title": "Charte fournisseurs",
+    "aim": "Expliquer les attentes proportionnées et la façon de dialoguer sur les écarts.",
+    "sections": [
+      [
+        "Champ et relation contractuelle",
+        "Cette charte décrit les attentes de {{entreprise}} envers ses fournisseurs et sous-traitants pour les activités liées à ses commandes. Les modalités de contrôle, recours et suspension suivent les accords applicables. Le fournisseur désigne un interlocuteur et transmet les exigences pertinentes aux sous-traitants chargés de la prestation."
+      ],
+      [
+        "Conditions de travail et prévention",
+        "Le fournisseur traite chacun avec respect et proscrit les discriminations, le travail forcé et le travail des enfants. Il organise la prévention, informe les personnes exposées et traite tout accident ou danger grave. Il fournit les justificatifs pertinents sans divulguer inutilement de données personnelles."
+      ],
+      [
+        "Environnement, qualité et continuité",
+        "Identifier les impacts significatifs de l’activité confiée, notamment les consommations, déchets et rejets pertinents. Appliquer les mesures convenues et prévenir {{achats}} avant tout changement pouvant affecter la qualité, la conformité ou la continuité d’une commande."
+      ],
+      [
+        "Intégrité et confidentialité",
+        "Ne proposer aucun avantage destiné à influencer une décision ; signaler les conflits d’intérêts. Limiter l’accès aux informations de {{entreprise}} aux personnes qui en ont besoin. Les justificatifs sont exacts, datés, attribuables et limités au périmètre précis de l’affirmation."
+      ],
+      [
+        "Alerte, correction et clôture",
+        "Alerter {{achats}} sans attendre en cas d’incident grave. Préciser les faits, le périmètre touché, les mesures immédiates et la date de correction envisagée. Les parties valident le suivi ; une correction n’est close qu’après vérification d’efficacité. Une éventuelle signature vaut prise de connaissance, non certification."
+      ]
+    ],
+    "grid": [
+      [
+        "Attente fournisseur",
+        "Preuve proportionnée",
+        "Suivi d’un écart"
+      ],
+      [
+        "Tracer les déchets du site concerné",
+        "Justificatif lié au flux en question",
+        "Demander un plan d’amélioration daté"
+      ],
+      [
+        "[Attente selon famille et risque]",
+        "[Type de preuve ou équivalent]",
+        "[Interlocuteur, action et délai]"
+      ]
+    ],
+    "check": "Vérifier le périmètre et la faisabilité de la demande. Une charte diffusée ne prouve ni l’acceptation ni la conformité du fournisseur.",
+    "group": "Modèles complémentaires",
+    "policy": true,
+    "appendixTitle": "Points de contrôle de la relation fournisseur",
+    "appendix": [
+      [
+        "Situation",
+        "Attendu du fournisseur",
+        "Trace minimale"
+      ],
+      [
+        "Démarrage",
+        "Nommer un interlocuteur et déclarer les écarts connus sur le périmètre.",
+        "Contact professionnel et déclaration datée"
+      ],
+      [
+        "Changement significatif",
+        "Prévenir avant mise en œuvre et identifier les lots ou prestations concernés.",
+        "Avis et décision écrite de traitement"
+      ],
+      [
+        "Incident ou écart grave",
+        "Alerter, sécuriser la situation et proposer un plan correctif.",
+        "Alerte datée et plan avec échéance"
+      ],
+      [
+        "Clôture",
+        "Prouver l’efficacité de la correction et prévenir la répétition.",
+        "Contrôle et décision de clôture"
+      ]
+    ]
+  },
+  {
+    "id": "16",
+    "title": "Grille de réponse au questionnaire client",
+    "aim": "Relier chaque réponse client à la preuve qui la soutient et repérer les manques.",
+    "sections": [
+      [
+        "Transcrire sans déformer",
+        "Reporter le libellé et l’identifiant du client tels quels, avec sa demande de périmètre et d’échéance. Noter séparément l’interprétation interne et, si nécessaire, la question à poser au client. Une question regroupant plusieurs exigences doit être décomposée dans la grille, sans modifier la formulation d’origine."
+      ],
+      [
+        "Rédiger selon ce qui est démontré",
+        "Répondre de façon factuelle : quoi, sur quel site, à quelle date et avec quelle limite. Associer une ou plusieurs références du registre, vérifier leur version et séparer « étayé », « partiel », « à vérifier » et « hors périmètre justifié ». Pour un écart, identifier l’action et l’échéance intérieure sans les présenter comme un engagement client si elles n’ont pas été approuvées."
+      ],
+      [
+        "Organiser la relecture",
+        "{{rse}} affecte les questions à leur métier. Chaque réponse porte un auteur et un validateur distincts lorsque l’organisation le permet. Tant que la validation client ou la permission de citer une preuve manque, la ligne reste interne au dossier de travail."
+      ]
+    ],
+    "grid": [
+      [
+        "ID et question exacte",
+        "Réponse proposée, limites et preuve",
+        "État, pilote et prochaine action"
+      ],
+      [
+        "Q12. Avez-vous évalué tous vos fournisseurs prioritaires ?",
+        "Évaluation partielle ; grille P-001 limitée à une famille",
+        "À valider ; achats ; vérifier la couverture"
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ]
+    ],
+    "check": "Chaque réponse validée pointe vers une preuve pertinente. Traiter séparément les manques, les éléments à vérifier et les cas non applicables.",
+    "group": "Questionnaire client",
+    "appendix": [
+      [
+        "Statut de travail",
+        "Formulation à privilégier",
+        "Contrôle avant validation"
+      ],
+      [
+        "Étayé",
+        "Pratique décrite, date et périmètre explicites",
+        "Vérifier la concordance avec la référence"
+      ],
+      [
+        "Partiel",
+        "Partie confirmée et limite clairement séparées",
+        "Pas de réponse binaire positive si une condition manque"
+      ],
+      [
+        "À vérifier",
+        "Information non confirmée pour le périmètre demandé",
+        "Affecter la recherche et tracer l’élément attendu"
+      ],
+      [
+        "Hors périmètre",
+        "Exclusion justifiée pour le site ou l’activité concernés",
+        "Conserver la raison et la source"
+      ]
+    ],
+    "appendixTitle": "Statuts et décisions de réponse"
+  },
+  {
+    "id": "17",
+    "title": "Export de réponses validées pour le client",
+    "aim": "Préparer une restitution externe sans diffuser les pièces de travail internes.",
+    "sections": [
+      [
+        "Constituer une remise client distincte du dossier interne",
+        "N’inclure que des réponses dont la formulation, la couverture et le droit de partage ont été approuvés pour le destinataire. Une réponse partielle peut être exportée si ses limites sont explicites et validées ; une ligne en attente reste interne. Garder la date d’arrêté et le périmètre de manière visible."
+      ],
+      [
+        "Vérifier les références transmissibles",
+        "Présenter titre, date ou période et portée de chaque preuve sous une forme non confidentielle. Ne pas exporter de liens internes, d’accès privés, de notes d’arbitrage ni de données personnelles inutiles. Si le client exige une pièce, traiter cet envoi séparément selon le destinataire et la permission obtenue."
+      ],
+      [
+        "Tracer la validation et la remise",
+        "Noter la version effectivement remise, l’approbateur, le destinataire et la date réelle de transmission uniquement après l’envoi. Une nouvelle génération est un brouillon ; elle ne vaut ni validation, ni communication au client, même si le document reprend des réponses antérieures."
+      ]
+    ],
+    "grid": [
+      [
+        "Question et réponse approuvée",
+        "Périmètre, période et limites",
+        "Référence transmissible"
+      ],
+      [
+        "Q12. Évaluation réalisée sur une partie des fournisseurs prioritaires",
+        "Atelier A, 2027 ; les autres familles ne sont pas couvertes",
+        "Synthèse achats 2027, §2 (exemple fictif, non transmissible)"
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ]
+    ],
+    "check": "Supprimer les exemples et champs vides. Vérifier le fichier final comme un destinataire externe : aucune note, pièce ou URL interne ne doit s’y trouver.",
+    "group": "Questionnaire client",
+    "appendix": [
+      [
+        "Contrôle",
+        "Critère avant remise",
+        "Trace conservée en interne"
+      ],
+      [
+        "Réponses",
+        "Libellé, périmètre, date et limites concordent avec la version approuvée",
+        "Version et visa de validation"
+      ],
+      [
+        "Références",
+        "Seules les descriptions autorisées sont visibles",
+        "Liste des permissions ou références"
+      ],
+      [
+        "Confidentialité",
+        "Aucun commentaire interne ni URL d’accès privé",
+        "Relecture de l’export avant remise"
+      ],
+      [
+        "Remise",
+        "Destinataire et version vérifiés avant transmission",
+        "Date réelle et copie de la version envoyée"
+      ]
+    ],
+    "appendixTitle": "Contrôles avant diffusion"
+  },
+  {
+    "id": "18",
+    "title": "Préparation EcoVadis Ratings",
+    "aim": "Outil de préparation interne uniquement. Ne pas déposer cette trame, le bordereau ou les exemples fictifs comme justificatifs.",
+    "group": "Préparation d’un dossier externe",
+    "sections": [
+      [
+        "1. Repartir du questionnaire réellement reçu",
+        "Saisir le libellé et l’identifiant exacts de chaque option pertinente, l’entité évaluée, les sites inclus et la période. Le secteur et la taille orientent l’évaluation ; ne pas déduire les questions applicables du seul code APE. Si une option n’est pas pertinente, documenter brièvement la raison plutôt que compléter pour remplir."
+      ],
+      [
+        "2. Séparer politique, action et résultat",
+        "Une politique approuvée décrit les engagements, les objectifs et leur champ. Une trace d’action démontre ce qui a réellement été mis en œuvre. Un résultat s’appuie sur une mesure datée, une méthode et le périmètre couvert. Rattacher chaque réponse au bon document et à la page ou section qui la justifie ; aucune pièce n’est remplacée par une simple référence."
+      ],
+      [
+        "3. Filtrer les pièces avant préparation de la remise",
+        "Retenir des pièces authentiques, formalisées et utilisées dans le système de gestion, pas des documents créés uniquement pour répondre à l’évaluation. Vérifier l’entité émettrice, la date d’émission ou de revue, la couverture et le droit de partage. Rassembler les pièces individuellement et ne pas fusionner des documents indépendants pour contourner la limite de dépôt. Pour un lien web ou une pièce de tiers, vérifier la règle dédiée."
+      ],
+      [
+        "4. Transformer les écarts en décisions",
+        "Classer, question par question : pièce à retrouver, couverture partielle, pratique à mettre en place, indicateur à mesurer, ou non applicable à justifier. Affecter un responsable et une échéance. Ne pas présenter un objectif comme un résultat, ni déclarer réalisée une action simplement prévue. Vérifier les versions au moment du dépôt."
+      ],
+      [
+        "Sources officielles à reconsulter au moment du dépôt",
+        "Méthodologie : https://support.ecovadis.com/hc/fr/articles/115002531507",
+        "Justificatifs : https://support.ecovadis.com/hc/fr/articles/210460307",
+        "Limite documentaire et documents combinés : https://support.ecovadis.com/hc/fr/articles/115002646148",
+        "Les correspondances proposées ci-dessous ne sont ni un questionnaire officiel, ni une garantie d’acceptation ou de score."
+      ]
+    ],
+    "appendixTitle": "Quatre thèmes : pièces candidates à rechercher",
+    "appendix": [
+      [
+        "Thème",
+        "Politique et mise en œuvre à rechercher",
+        "Résultat et contrôle de couverture"
+      ],
+      [
+        "Environnement",
+        "Politique et objectifs pertinents ; relevés de compteurs, programme de réduction, contrôles des rejets ou traces de gestion des déchets selon l’activité.",
+        "Bilan daté par site : kWh, m³ ou tonnes selon l’enjeu ; préciser unité, période, méthode, sites exclus et rapprochement des pièces sources."
+      ],
+      [
+        "Social et droits humains",
+        "Politique ou règles applicables ; évaluation des risques, prévention, formation, démarches de traitement et traces des mesures effectivement menées.",
+        "Indicateurs agrégés, datés et définis : couverture de formation, santé-sécurité ou autres enjeux applicables. Vérifier l’effectif de référence et protéger les données personnelles."
+      ],
+      [
+        "Éthique",
+        "Code applicable et politique d’intégrité ; preuve de diffusion, formation, déclarations de conflits d’intérêts ou fonctionnement documenté du canal d’alerte.",
+        "Suivi agrégé, par exemple salariés formés / population ciblée. Éviter les dossiers nominatifs et ne pas conclure à l’absence d’incidents à partir de la seule absence de signalement."
+      ],
+      [
+        "Achats responsables",
+        "Charte et critères d’achat ; analyse des risques, revues fournisseurs datées, grilles d’évaluation et contrôle des plans correctifs.",
+        "Fournisseurs prioritaires évalués / fournisseurs prioritaires identifiés ; déclarer le périmètre, la période, le dénominateur et les exclusions ou actions ouvertes."
+      ]
+    ],
+    "gridTitle": "Plan de rattrapage des preuves",
+    "grid": [
+      [
+        "Question ou option exacte",
+        "Écart et preuve à rechercher ou action réelle",
+        "Pilote, date et décision"
+      ],
+      [
+        "Achats responsables, évaluation fournisseurs",
+        "8 sur 10 attestés par un registre ; 2 contrôles à réaliser et non déclarés comme faits",
+        "Achats ; date à convenir ; documenter le périmètre"
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ]
+    ],
+    "check": "Vérifier la correspondance avec le questionnaire réel, l’existence des documents dans les pratiques de l’entreprise et le droit de joindre chaque pièce. Le contrôle automatique est indicatif, pas une décision d’admissibilité."
+  }
+]
