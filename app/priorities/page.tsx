@@ -3,9 +3,10 @@ import Link from 'next/link';
 import {useEffect,useState} from 'react';
 import {AlertCircle,ArrowRight,CheckCircle2,Clock,Gauge,RefreshCw,Target} from 'lucide-react';
 import {supabase} from '../../lib/supabase';
+import {publicRankingVersion} from '../../lib/importPublicEvaluation';
 import PilotageBar from '../../components/PilotageBar';
 
-type Result={score:number;sector:string;size:string;maturity:string;priorities:string[]};
+type Result={score:number;sector:string;size:string;maturity:string;priorities:string[];fromPublic:boolean;details:{pillar:string;title:string;rationale:string|null}[]};
 const library:Record<string,{title:string;why:string;action:string;time:string;impact:string;proof:string}>={
   'Stratégie & gouvernance':{title:'Formaliser vos engagements RSE',why:'Donnez un cap clair à votre démarche et rendez vos engagements lisibles pour vos parties prenantes.',action:'Créer une politique RSE courte et opérationnelle',time:'2 h',impact:'Fort',proof:'Politique RSE validée'},
   'Environnement':{title:'Mesurer vos impacts environnementaux',why:'Commencez par quelques données utiles pour cibler les réductions les plus pertinentes.',action:'Sélectionner 3 indicateurs environnementaux',time:'2 h',impact:'Fort',proof:'Tableau de suivi des indicateurs'},
@@ -24,11 +25,11 @@ export default function Priorities(){
     if(userError)throw userError;if(!user){setError('Votre session a expiré.');return}
     const{data:m,error:membershipError}=await supabase.from('company_members').select('company_id').eq('user_id',user.id).limit(1).maybeSingle();
     if(membershipError)throw membershipError;if(!m){setError('Aucune entreprise n’est associée à ce compte.');return}
-    const{data:d,error:diagnosticError}=await supabase.from('diagnostics').select('id,score,sector,size_band,maturity').eq('company_id',m.company_id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+    const{data:d,error:diagnosticError}=await supabase.from('diagnostics').select('id,score,sector,size_band,maturity,ranking_version').eq('company_id',m.company_id).order('created_at',{ascending:false}).limit(1).maybeSingle();
     if(diagnosticError)throw diagnosticError;if(!d)return;
-    const{data:p,error:priorityError}=await supabase.from('priorities').select('pillar').eq('diagnostic_id',d.id).order('rank').limit(3);
+    const{data:p,error:priorityError}=await supabase.from('priorities').select('pillar,title,rationale').eq('diagnostic_id',d.id).order('rank').limit(3);
     if(priorityError)throw priorityError;
-    setResult({score:d.score,sector:d.sector||'',size:d.size_band||'',maturity:d.maturity||'',priorities:(p||[]).map(x=>x.pillar)});
+    setResult({score:d.score,sector:d.sector||'',size:d.size_band||'',maturity:d.maturity||'',priorities:(p||[]).map(x=>x.pillar),fromPublic:d.ranking_version===publicRankingVersion,details:p||[]});
   }catch{setError('Impossible de charger vos priorités pour le moment.')}finally{setLoaded(true)}})()},[]);
 
   if(!loaded)return <p>Chargement de vos priorités…</p>;
@@ -45,14 +46,18 @@ export default function Priorities(){
       <div><span>Maturité</span><b>{result.maturity||'—'}</b></div>
     </div>
 
+    {result.fromPublic&&<div className="pilotageNotice"><AlertCircle/><span>Ces priorités viennent de votre diagnostic gratuit. Pour les affiner, <Link href="/diagnostic/">répondez aux 18 questions</Link>, de préférence avant de créer vos actions.</span></div>}
+
     <div className="priorityList pilotagePanel">
       <div className="priorityHead"><span>Priorité</span><span>Impact</span><span>Effort</span><span>Preuve attendue</span><span></span></div>
       {result.priorities.slice(0,3).map((pillar,i)=>{
-        const p=library[pillar];if(!p)return null;
+        const base=library[pillar];if(!base)return null;
+        const own=result.fromPublic?result.details[i]:null;
+        const p=own?{...base,title:own.title}:base;
         return <article key={pillar} className="priorityRow">
           <div className="priorityMain">
             <span className="priorityRank">{i+1}</span>
-            <div><small>{pillar}</small><h2>{p.title}</h2><p>{p.why}</p><div className="recommended"><Target/><span><small>ACTION RECOMMANDÉE</small><b>{p.action}</b></span></div></div>
+            <div><small>{pillar}</small><h2>{p.title}</h2><p>{p.why}</p>{own?.rationale&&<p><strong>Premier pas :</strong> {own.rationale}</p>}<div className="recommended"><Target/><span><small>ACTION RECOMMANDÉE</small><b>{p.action}</b></span></div></div>
           </div>
           <div className="priorityFact"><Gauge/><b>{p.impact}</b></div>
           <div className="priorityFact"><Clock/><b>{p.time}</b></div>

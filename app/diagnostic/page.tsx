@@ -3,6 +3,7 @@ import {useMemo,useState} from 'react';
 import {AlertCircle,ArrowLeft,ArrowRight,CheckCircle2,ClipboardCheck} from 'lucide-react';
 import {supabase} from '../../lib/supabase';
 import PilotageBar from '../../components/PilotageBar';
+import ResumePublicEvaluation from '../../components/ResumePublicEvaluation';
 
 type Q={id:string;label:string;pillar:string;key:string};
 const groups=[
@@ -99,6 +100,8 @@ export default function Diagnostic(){
     </div>
 
     {saveError&&<div className="pilotageNotice"><AlertCircle/>{saveError}</div>}
+
+    {step===0&&<ResumePublicEvaluation/>}
 
     {step===0?<section className="diagCompact pilotagePanel">
       <div className="diagIntro"><ClipboardCheck/><div><span className="kicker">CADRAGE</span><h2>Votre entreprise</h2><p>Trois informations permettent d’adapter le calcul des priorités à votre contexte.</p></div></div>

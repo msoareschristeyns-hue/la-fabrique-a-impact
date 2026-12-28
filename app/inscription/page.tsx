@@ -4,6 +4,7 @@ import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
+import { readStoredEvaluation } from '../../lib/publicEvaluationStorage';
 
 export default function InscriptionPage() {
   const router = useRouter();
@@ -17,6 +18,14 @@ export default function InscriptionPage() {
     const value=e.target.value;
     setForm(previous=>({...previous,[key]:value}));
   };
+
+  useEffect(()=>{
+    const contact=readStoredEvaluation()?.contact;
+    if(!contact)return;
+    setForm(previous=>({...previous,
+      firstName:previous.firstName||contact.firstname,lastName:previous.lastName||contact.lastname,
+      company:previous.company||contact.company,email:previous.email||contact.email}));
+  },[]);
 
   useEffect(()=>{
     let active=true;
