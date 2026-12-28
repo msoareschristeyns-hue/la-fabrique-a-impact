@@ -11,9 +11,9 @@ export const legal: Record<
   publisher: 'Manuel Soares, président', // Directeur ou directrice de la publication
   email: 'contact@msdg-innovation.fr', // Adresse de contact publique
   phone: null, // Téléphone de l'éditeur
-  serverLocation: null, // Pays du serveur qui héberge la base
+  serverLocation: 'France', // Pays du serveur qui héberge la base
   emailProvider: 'Hostinger', // Service qui envoie les e-mails de compte
-  retention: null, // Ex. « 12 mois après la fermeture du compte »
+  retention: '12 mois après la fermeture du compte', // Ex. « 12 mois après la fermeture du compte »
 };
 
 export const missingText = 'À compléter avant publication';
