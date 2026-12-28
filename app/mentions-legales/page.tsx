@@ -15,13 +15,14 @@ export default function MentionsLegales() {
       <div><dt>Forme juridique</dt><dd><LegalValue value={legal.legalForm} /></dd></div>
       <div><dt>Adresse</dt><dd><LegalValue value={legal.address} /></dd></div>
       <div><dt>Immatriculation</dt><dd><LegalValue value={legal.siret} /></dd></div>
+      <div><dt>TVA intracommunautaire</dt><dd><LegalValue value={legal.vat} /></dd></div>
       <div><dt>Direction de la publication</dt><dd><LegalValue value={legal.publisher} /></dd></div>
     </dl>
 
     <h2 id="contact">Contact</h2>
     <dl>
       <div><dt>E-mail</dt><dd>{legal.email ? <a href={`mailto:${legal.email}`}>{legal.email}</a> : <LegalValue value={null} />}</dd></div>
-      <div><dt>Téléphone</dt><dd><LegalValue value={legal.phone} /></dd></div>
+      <div><dt>Téléphone</dt><dd>{legal.phone ? <a href={`tel:${legal.phone.replace(/\s/g, '')}`}>{legal.phone}</a> : <LegalValue value={null} />}</dd></div>
     </dl>
 
     <h2>Hébergement</h2>
