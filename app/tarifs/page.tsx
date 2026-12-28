@@ -81,9 +81,6 @@ export default function Tarifs(){
           <h2>Premium</h2>
           <p>Passez du diagnostic à l’action.</p>
           <div className={styles.price}><b>{monthly} €</b><span>HT / mois</span></div>
-          <div style={{display:'inline-flex',alignItems:'center',gap:6,marginTop:8,padding:'5px 10px',borderRadius:999,background:'#e5f5ec',color:'#23744d',fontSize:11,fontWeight:800}}>
-            <span style={{fontSize:15}}>−50 %</span> par rapport à l’ancien tarif de 100 €
-          </div>
           <small>{annual?'480 € HT facturés annuellement':'600 € HT sur 12 mois, sans engagement annuel'}</small>
         </div>
         <ul>{premium.map(([label])=><li key={String(label)}><Check/><span>{label}</span></li>)}</ul>
