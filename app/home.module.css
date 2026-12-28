@@ -264,3 +264,14 @@
     flex-direction: column;
   }
 }
+
+/* Micro-interactions only on devices where hovering is natural. */
+@media (prefers-reduced-motion:no-preference){
+ .primary,.secondary,.exampleLink,.journeyCard,.exampleCard{transition:background-color 180ms ease,border-color 180ms ease,box-shadow 180ms ease,transform 180ms ease}
+ .primary svg,.exampleLink svg{transition:transform 180ms ease}
+ .primary:active,.secondary:active{transform:translateY(1px)}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .primary:hover svg,.exampleLink:hover svg{transform:translateX(3px)}
+ .journeyCard:hover,.exampleCard:hover{border-color:#b9cfca;box-shadow:0 17px 38px rgba(16,47,57,.10)}
+}

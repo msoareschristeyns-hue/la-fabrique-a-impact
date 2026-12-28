@@ -89,3 +89,6 @@
 .quizPage h2[tabindex] {
   scroll-margin-top: 94px;
 }
+
+@media(prefers-reduced-motion:no-preference){.progress i{transition:width 300ms ease-out}.answerList button,.navButtons button:not(:disabled),.primary,.primaryLink,.secondaryLink,.resultButton{transition:background-color 150ms ease,border-color 150ms ease,box-shadow 150ms ease}}
+@media (hover:hover) and (pointer:fine){.answerList button:not(.selected):hover{background:#f0f8f4;border-color:#64aa86}.navButtons button:not(:disabled):hover{border-color:#64aa86}.primary:hover,.primaryLink:hover{background:#006e9b}.resultButton:hover{background:#39785b}}
