@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState, type ComponentProps } from 'react';
-import { ArrowLeft, ArrowRight, Check, ExternalLink, FileText, FolderCheck, Minus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ExternalLink, FileText, FolderCheck, Minus, Video } from 'lucide-react';
 import { hasInitialCadrage, noteCadrageSlug } from '../../lib/noteCadrage';
 import QuickCadrage, { type Cadrage } from './QuickCadrage';
 import YoutubeCapsule, { youtubeId } from '../../components/YoutubeCapsule';
@@ -17,7 +17,7 @@ import { supabase } from '../../lib/supabase';
 import styles from './demarche.module.css';
 
 type Media = { id: string; title: string; description: string | null; resource_type: string; duration_minutes: number | null; url: string | null; journey_block: string };
-type Loaded = { progress: ProgramProgress; documents: Record<string, string>; cadrage?: Cadrage; media: Media[]; admin: boolean };
+type Loaded = { progress: ProgramProgress; documents: Record<string, string>; cadrage?: Cadrage; media: Media[]; mediaFailed: boolean; admin: boolean };
 
 const startTheme = programSteps[0].themes[0];
 
@@ -41,7 +41,7 @@ async function loadProgram(companyId: string, userId: string): Promise<Loaded> {
     progress: rows.find(row => row.resource_slug === programSlug)?.values ?? {},
     documents: Object.fromEntries(rows.map(row => [row.resource_slug, row.status])),
     // Les vidéos sont une aide : leur absence ne bloque pas le module.
-    media: (media.data ?? []) as Media[], admin: !!admin.data,
+    media: (media.data ?? []) as Media[], mediaFailed: !!media.error, admin: !!admin.data,
   };
 }
 
@@ -87,12 +87,21 @@ function DocumentItem({ item, status }: { item: ProgramDocument; status?: string
   return <li>{item.href ? <Link href={item.href}>{content}<ArrowRight aria-hidden="true"/></Link> : <div>{content}</div>}</li>;
 }
 
-function ThemeUnderstanding({ theme, media, admin }: { theme: ProgramTheme; media: Media[]; admin: boolean }) {
+function ThemeUnderstanding({ theme, media, failed, admin }: { theme: ProgramTheme; media: Media[]; failed: boolean; admin: boolean }) {
+  const hasVideo = media.some(item => item.resource_type === 'video' && item.url && (youtubeId(item.url) || /^https?:\/\//i.test(item.url)));
   return <div className={styles.understanding}>
     <p>{theme.understand.explanation}</p>
     <div className={styles.example}>
       <strong>Exemple en PME</strong>
       <p>{theme.understand.example}</p>
+    </div>
+    <div className={styles.videoBrief}>
+      <Video aria-hidden="true"/>
+      <div>
+        <small>{hasVideo ? 'Objectif de la vidéo' : failed ? 'Vidéo indisponible pour le moment' : 'Vidéo à venir'}</small>
+        <h5>{theme.video}</h5>
+        <p>{theme.videoBrief}</p>
+      </div>
     </div>
     {media.length > 0 && <div className={styles.media}>
       {media.map(item => <article key={item.id}>
@@ -226,10 +235,11 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
             next={<ThemeLink theme={next} className={styles.cadrageButton}>Continuer vers « Écouter son entourage »<ArrowRight aria-hidden="true"/></ThemeLink>}/>}
 
           <section aria-labelledby="comprendre"><h4 id="comprendre">Comprendre</h4>
-            <ThemeUnderstanding theme={theme} media={data.media.filter(item => item.journey_block === programBlock(theme))} admin={data.admin}/>
+            <ThemeUnderstanding theme={theme} media={data.media.filter(item => item.journey_block === programBlock(theme))} failed={data.mediaFailed} admin={data.admin}/>
           </section>
 
           <section aria-labelledby="agir"><h4 id="agir">Agir</h4>
+            <p className={styles.actionGoal}>{step.actionGoal}</p>
             {theme.id === 'priorites' && cycle.priorities.length > 0 && <div className={styles.priorities}>
               <b>Vos priorités actuelles</b>
               <ol>{cycle.priorities.map(priority => <li key={priority.id}>{priority.pillar}</li>)}</ol>
@@ -237,8 +247,16 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
             {!skipped && <ul className={styles.tasks}>{theme.tasks.map((task, index) => {
               if (starting && index > 0) return null;
               const key = taskKey(theme, index);
-              return <li key={key}><label><input type="checkbox" checked={!!progress[key]} onChange={event => toggle(key, event.target.checked)}/><span>{task}</span></label></li>;
+              return <li key={key}><label>
+                <input type="checkbox" checked={!!progress[key]} aria-labelledby={`${key}-libelle`} aria-describedby={`${key}-aide`} onChange={event => toggle(key, event.target.checked)}/>
+                <span><b id={`${key}-libelle`}>{task}</b><small id={`${key}-aide`}>{theme.actionGuidance[index]}</small></span>
+              </label></li>;
             })}</ul>}
+            {starting && !cadrageRecorded && <div className={styles.cadrageGuide}>
+              <p>{theme.actionGuidance[1]}</p>
+              <p>{theme.actionGuidance[2]}</p>
+              <a className={styles.more} href="#cadrage">Revenir au formulaire de cadrage<ArrowRight aria-hidden="true"/></a>
+            </div>}
             {(skipped || canSkip(step, theme, employees)) && <label className={styles.skip}><input type="checkbox" checked={skipped} onChange={event => toggle(skipKey(theme), event.target.checked)}/><span>Mon entreprise n’est pas concernée par ce thème</span></label>}
             <p className={styles.status} role="status">{message}</p>
             {theme.link && <Link className={styles.more} href={theme.link.href}>{theme.link.label}<ArrowRight aria-hidden="true"/></Link>}
