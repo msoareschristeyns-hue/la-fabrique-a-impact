@@ -147,6 +147,10 @@ function CycleDashboard({ cycle }: { cycle: ActiveRseCycle & { diagnostic: NonNu
     </section>
 
     <div className={styles.resources}>
+      <Link href="/demarche/">
+        <div><b>Ma démarche pas à pas</b><p>Dix étapes, avec les documents et les preuves de chacune.</p></div>
+        <ArrowUpRight aria-hidden="true"/>
+      </Link>
       <Link href="/library/plan/">
         <div><b>Plan documentaire</b><p>{documentError ? 'Statut indisponible'
           : !documents ? 'Chargement du statut…' : !documents.total ? 'À créer'

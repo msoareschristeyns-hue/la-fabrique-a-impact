@@ -1,0 +1,11 @@
+.capsule { background: #102f39; }
+.frame { position: relative; aspect-ratio: 16 / 9; background: #071d24; }
+.frame iframe,
+.frame button { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: #071d24; }
+.frame button { cursor: pointer; }
+.frame button:focus-visible { outline: 3px solid #8fd1aa; outline-offset: -3px; }
+.frame img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .9; }
+.frame span { position: absolute; inset: 0; display: grid; place-items: center; width: 60px; height: 60px; margin: auto; border-radius: 50%; background: #fff; color: #164b42; }
+.frame span svg { width: 24px; fill: currentColor; }
+.capsule a { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-height: 40px; padding: 0 14px; color: #fff; font-size: 14px; }
+.capsule a svg { width: 15px; }

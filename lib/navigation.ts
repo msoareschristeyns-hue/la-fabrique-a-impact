@@ -8,7 +8,7 @@ export const sections: NavSection[] = [
   { label: 'Valoriser', tabs: [['/report/', 'Ma synthèse'], ['/client-requests/', 'Demandes clients'], ['/progress/', 'Mes résultats']] },
 ];
 
-export const resources: [href: string, label: string][] = [['/library/', 'Bibliothèque de modèles'], ['/copilot/', 'Copilote RSE']];
+export const resources: [href: string, label: string][] = [['/demarche/', 'Ma démarche pas à pas'], ['/library/', 'Bibliothèque de modèles'], ['/copilot/', 'Copilote RSE']];
 export const learning: [href: string, label: string] = ['/learning/', 'Sensibilisation'];
 
 export const isOn = (pathname: string, href: string) => `${pathname.replace(/\/$/, '')}/`.startsWith(href);
