@@ -1,7 +1,6 @@
 'use client';
 import Link from 'next/link';
 import {useState} from 'react';
-import {usePathname} from 'next/navigation';
 import {Bot,CheckCircle2,FolderCheck,Maximize2,MessageCircle,Send,Sparkles,Target,X} from 'lucide-react';
 import {answerAboutCycle} from '../lib/activeRseCycle';
 import {useActiveRseCycle} from './useActiveRseCycle';
@@ -12,8 +11,7 @@ export default function CopilotFloating(){
   const[open,setOpen]=useState(false);
   const[input,setInput]=useState('');
   const[messages,setMessages]=useState<Msg[]>([]);
-  const pathname=usePathname();
-  const state=useActiveRseCycle(open,pathname);
+  const state=useActiveRseCycle();
   const cycle=state.status==='ready'?state.cycle:null;
 
   function send(q=input){if(!cycle||!q.trim())return;const text=q.trim();setMessages(m=>[...m,{role:'user',text},{role:'assistant',text:answerAboutCycle(cycle,text)}]);setInput('')}

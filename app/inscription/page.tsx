@@ -54,7 +54,7 @@ export default function InscriptionPage() {
         if(metadataError) throw metadataError;
         const {error:membershipError}=await supabase.rpc('ensure_my_company_membership');
         if(membershipError) throw membershipError;
-        router.replace('/diagnostic/');
+        router.replace('/company/');
         return;
       }
       const redirectTo=`${window.location.origin}/connexion/`;
@@ -75,7 +75,7 @@ export default function InscriptionPage() {
         setMessage('Si cette adresse est disponible, vous recevrez un email de confirmation. Ouvrez le lien dans le même navigateur pour accéder à votre espace entreprise.');
         return;
       }
-      router.replace('/diagnostic/');
+      router.replace('/company/');
     }catch{
       setError('La création de compte est momentanément indisponible. Réessayez dans quelques instants.');
     }finally{

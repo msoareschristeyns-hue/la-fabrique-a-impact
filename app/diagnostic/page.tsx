@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import {useEffect,useMemo,useState} from 'react';
 import {AlertCircle,ArrowLeft,ArrowRight,CheckCircle2,ClipboardCheck} from 'lucide-react';
 import {supabase} from '../../lib/supabase';
@@ -51,6 +52,7 @@ export default function Diagnostic(){
   const[size,setSize]=useState('');
   const[maturity,setMaturity]=useState('');
   const[answers,setAnswers]=useState<Record<string,number>>({});
+  const[known,setKnown]=useState(false);
   const[saving,setSaving]=useState(false);
   const[saveError,setSaveError]=useState('');
   useEffect(()=>{
@@ -64,6 +66,7 @@ export default function Diagnostic(){
       const band=company.employee_count==null?(company.size_band||'').replace(' personnes',''):sizeBand(company.employee_count);
       if(company.sector)setSector(current=>current||company.sector);
       if(sizeBands.includes(band))setSize(current=>current||band);
+      setKnown(!!company.sector&&sizeBands.includes(band));
     }
     // Simple confort : sans fiche lisible, le cadrage se remplit à la main.
     void prefill().catch(()=>{});
@@ -107,7 +110,7 @@ export default function Diagnostic(){
   }
 
   return <div className="modulePage">
-    <PilotageBar eyebrow="PILOTAGE" title="Diagnostic RSE" description="18 questions pour situer votre maturité et calculer vos 3 priorités. Le diagnostic ne crée plus automatiquement votre plan d’action."/>
+    <PilotageBar title="Mon diagnostic" description="18 questions pour situer votre maturité et obtenir vos trois priorités."/>
 
     <div className="pilotageMetrics">
       <div><span>Étape</span><b>{step===0?'Cadrage':'Évaluation'}</b></div>
@@ -121,10 +124,10 @@ export default function Diagnostic(){
     {step===0&&<ResumePublicEvaluation/>}
 
     {step===0?<section className="diagCompact pilotagePanel">
-      <div className="diagIntro"><ClipboardCheck/><div><span className="kicker">CADRAGE</span><h2>Votre entreprise</h2><p>Trois informations permettent d’adapter le calcul des priorités à votre contexte.</p></div></div>
+      <div className="diagIntro"><ClipboardCheck/><div><span className="kicker">CADRAGE</span><h2>Votre entreprise</h2>{known?<p>{sector} · {size} salariés. <Link href="/company/">Modifier</Link></p>:<p>Ces informations adaptent le calcul des priorités à votre contexte.</p>}</div></div>
       <div className="diagFields">
-        <label>Secteur d’activité<select value={sector} onChange={e=>setSector(e.target.value)}><option value="">Sélectionner</option>{['Industrie','Commerce','Services','BTP','Transport & logistique','Autre'].map(x=><option key={x}>{x}</option>)}</select></label>
-        <label>Effectif<select value={size} onChange={e=>setSize(e.target.value)}><option value="">Sélectionner</option>{sizeBands.map(x=><option key={x}>{x}</option>)}</select></label>
+        {!known&&<><label>Secteur d’activité<select value={sector} onChange={e=>setSector(e.target.value)}><option value="">Sélectionner</option>{['Industrie','Commerce','Services','BTP','Transport & logistique','Autre'].map(x=><option key={x}>{x}</option>)}</select></label>
+        <label>Effectif<select value={size} onChange={e=>setSize(e.target.value)}><option value="">Sélectionner</option>{sizeBands.map(x=><option key={x}>{x}</option>)}</select></label></>}
         <label>Maturité actuelle<select value={maturity} onChange={e=>setMaturity(e.target.value)}><option value="">Sélectionner</option><option>Nous débutons</option><option>Quelques actions existent</option><option>Notre démarche est structurée</option></select></label>
       </div>
       <footer><span/><button className="pilotagePrimary" disabled={!complete} onClick={()=>setStep(1)}>Commencer les 18 questions <ArrowRight/></button></footer>

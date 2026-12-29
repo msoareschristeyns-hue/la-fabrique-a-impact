@@ -76,7 +76,7 @@ export default function LearningPage(){
       setUserId(user.id);
 
       const[{data:r,error:rError},{data:a}]=await Promise.all([
-        supabase.from('learning_resources').select('id,title,description,resource_type,theme,duration_minutes,url,sort_order,journey_block,is_required,access_level').eq('is_published',true).eq('journey_step',1).order('sort_order').order('updated_at',{ascending:false}),
+        supabase.from('learning_resources').select('id,title,description,resource_type,theme,duration_minutes,url,sort_order,journey_block,is_required,access_level').eq('is_published',true).order('sort_order').order('updated_at',{ascending:false}),
         supabase.from('platform_admins').select('user_id').eq('user_id',user.id).maybeSingle()
       ]);
       if(rError){setError('Les contenus publiés n’ont pas pu être chargés.');return}
@@ -141,13 +141,13 @@ export default function LearningPage(){
     <section className="learningHeader">
       <div className="learningHeaderTop">
         <div>
-          <span className="kicker">ÉTAPE 1 SUR 5 · COMPRENDRE</span>
+          <span className="kicker">SENSIBILISATION</span>
           <h1>Poser les bases d’une démarche RSE qui tient la route.</h1>
-          <p>Avancez bloc par bloc, validez les contenus recommandés puis passez au diagnostic quand vous êtes prêt.</p>
+          <p>Avancez bloc par bloc, à votre rythme. Ces contenus sont une aide : ils ne bloquent pas votre parcours.</p>
         </div>
       </div>
       <div className="learningGlobalProgress">
-        <div><span>Progression de l’étape</span><b>{stepPct}%</b></div>
+        <div><span>Contenus recommandés terminés</span><b>{stepPct}%</b></div>
         <div className="progressTrack"><i style={{width:String(stepPct)+'%'}}/></div>
       </div>
     </section>

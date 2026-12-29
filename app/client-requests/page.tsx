@@ -57,7 +57,7 @@ export default function ClientRequests() {
     {profile === 'small' && <p className={styles.answer}><b>{headcount} : {smallCount} informations au maximum.</b> Aucune ne porte sur l’environnement.</p>}
     {profile === 'large' && <p className={styles.answer}><b>{headcount} : {allItems.length} informations au maximum.</b></p>}
     {profile === 'above' && <p className={styles.answer}><b>{headcount} : ce plafond ne vous protège pas.</b> Il concerne les fournisseurs de 1 000 salariés au plus. La liste reste utile comme repère.</p>}
-    {state.status === 'ready' && !profile && <p className={styles.answer}><b>Indiquez votre effectif exact pour savoir quelle liste s’applique.</b> <Link href="/settings/">Compléter ma fiche entreprise</Link></p>}
+    {state.status === 'ready' && !profile && <p className={styles.answer}><b>Indiquez votre effectif exact pour savoir quelle liste s’applique.</b> <Link href="/company/">Compléter ma fiche entreprise</Link></p>}
 
     {profile === 'small' ? <>
       <h2>Informations que votre client peut exiger</h2>

@@ -1,14 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Clock3 } from 'lucide-react';
 import { daysBetween, inactivityDays, loadLastActivity } from '../lib/activity';
 import styles from './InactivityNotice.module.css';
 
-export default function InactivityNotice({ companyId, title, label, href }: {
-  companyId: string; title: string; label: string; href: string;
-}) {
+export default function InactivityNotice({ companyId }: { companyId: string }) {
   const [last, setLast] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -23,8 +20,7 @@ export default function InactivityNotice({ companyId, title, label, href }: {
     <Clock3 aria-hidden="true"/>
     <div>
       <strong>Aucune avancée enregistrée depuis {days} jours</strong>
-      <p>Dernière mise à jour le {last.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. Pour reprendre : {title}</p>
+      <p>Dernière mise à jour le {last.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. Reprenez avec l’étape ci-dessous.</p>
     </div>
-    <Link href={href}>{label}</Link>
   </section>;
 }

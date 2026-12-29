@@ -1,87 +1,63 @@
 'use client';
 import Link from 'next/link';
-import {useEffect,useMemo,useState} from 'react';
+import {useEffect,useState} from 'react';
 import {Activity,AlertCircle,CheckCircle2,FolderCheck,RefreshCw,Target,TrendingUp} from 'lucide-react';
 import {supabase} from '../../lib/supabase';
+import {pointColumns,progressPoint,saveProgressPoint} from '../../lib/progressPoint';
+import {refreshJourney,useActiveRseCycle} from '../../components/useActiveRseCycle';
 import PilotageBar from '../../components/PilotageBar';
 
 type Snapshot={id:string;created_at:string;score:number;pillar_scores:Record<string,number>;actions_count:number;proofs_count:number};
-type Result={id:string;score:number;pillarScores:Record<string,number>};
 const pillars=['Stratégie & gouvernance','Environnement','Social & conditions de travail','Achats responsables','Ancrage territorial','Clients & marché'];
 
 export default function Progress(){
-  const[current,setCurrent]=useState<Result|null>(null);
+  const state=useActiveRseCycle();
+  const cycle=state.status==='ready'?state.cycle:null;
+  const diagnosticId=cycle?.diagnostic?.id;
+  const companyId=cycle?.companyId;
   const[history,setHistory]=useState<Snapshot[]>([]);
-  const[actions,setActions]=useState(0);
-  const[totalActions,setTotalActions]=useState(0);
-  const[proofs,setProofs]=useState(0);
-  const[priorityCoverage,setPriorityCoverage]=useState(0);
-  const[companyId,setCompanyId]=useState('');
-  const[userId,setUserId]=useState('');
-  const[coverage,setCoverage]=useState(0);
+  const[historyError,setHistoryError]=useState(false);
   const[loaded,setLoaded]=useState(false);
-  const[accessError,setAccessError]=useState('');
   const[snapshotError,setSnapshotError]=useState('');
   const[saving,setSaving]=useState(false);
-  const[priorityCount,setPriorityCount]=useState(0);
 
-  useEffect(()=>{(async()=>{try{
-    const{data:{user},error:userError}=await supabase.auth.getUser();
-    if(userError)throw userError;if(!user){setAccessError('Votre session a expiré.');return}
-    setUserId(user.id);
-    const{data:m,error:membershipError}=await supabase.from('company_members').select('company_id').eq('user_id',user.id).limit(1).maybeSingle();
-    if(membershipError)throw membershipError;if(!m){setAccessError('Aucune entreprise n’est associée à ce compte.');return}
-    setCompanyId(m.company_id);
-    const{data:d,error:diagnosticError}=await supabase.from('diagnostics').select('id,score,pillar_scores').eq('company_id',m.company_id).order('created_at',{ascending:false}).limit(1).maybeSingle();
-    if(diagnosticError)throw diagnosticError;if(!d)return;
-    setCurrent({id:d.id,score:d.score,pillarScores:d.pillar_scores||{}});
-    const{data:priorities,error:priorityError}=await supabase.from('priorities').select('id').eq('diagnostic_id',d.id).order('rank').limit(3);
-    if(priorityError)throw priorityError;
-    const priorityIds=(priorities||[]).map(p=>p.id);
-    setPriorityCount(priorityIds.length);
-    let currentActions:any[]=[];
-    if(priorityIds.length){
-      const{data,error}=await supabase.from('actions').select('id,status,priority_id').in('priority_id',priorityIds);
-      if(error)throw error;currentActions=data||[];
-    }
-    const actionIds=currentActions.map(a=>a.id);
-    const done=currentActions.filter(a=>a.status==='done').length;
-    let currentProofs:any[]=[];
-    if(actionIds.length){
-      const{data,error}=await supabase.from('proofs').select('id,pillar,action_id').in('action_id',actionIds);
-      if(error)throw error;currentProofs=data||[];
-    }
-    const proofActionIds=new Set(currentProofs.map(x=>x.action_id).filter(Boolean));
-    const coveredPriorityIds=new Set(currentActions.filter(a=>a.status==='done'||proofActionIds.has(a.id)).map(a=>a.priority_id).filter(Boolean));
-    const{data:h,error:historyError}=await supabase.from('progress_snapshots').select('id,created_at,score,pillar_scores,actions_count,proofs_count').eq('company_id',m.company_id).eq('diagnostic_id',d.id).order('created_at',{ascending:false}).limit(12);
-    if(historyError)throw historyError;
-    setActions(done);setTotalActions(currentActions.length);setProofs(currentProofs.length);setCoverage(new Set(currentProofs.map(x=>x.pillar)).size);setPriorityCoverage(coveredPriorityIds.size);setHistory(((h||[]) as Snapshot[]).reverse());
-  }catch{setAccessError('Impossible de charger votre progression pour le moment.')}finally{setLoaded(true)}})()},[]);
+  useEffect(()=>{
+    if(!companyId)return;
+    if(!diagnosticId){setLoaded(true);return}
+    let active=true;
+    supabase.from('progress_snapshots').select(pointColumns).eq('company_id',companyId).eq('diagnostic_id',diagnosticId).order('created_at',{ascending:false}).limit(12)
+      .then(({data,error})=>{if(!active)return;if(error)setHistoryError(true);else setHistory(((data||[]) as Snapshot[]).reverse());setLoaded(true)});
+    return()=>{active=false};
+  },[companyId,diagnosticId]);
 
-  const pct=useMemo(()=>totalActions?Math.round(actions/totalActions*100):0,[actions,totalActions]);
-  const evidencePct=Math.round(coverage/6*100);
-  const priorityPct=Math.round(priorityCoverage/3*100);
-  const executionScore=current?Math.round(current.score*.55+pct*.25+evidencePct*.10+priorityPct*.10):0;
+  const accessError=state.status==='error'?state.message:historyError?'Impossible de charger votre progression pour le moment.':'';
+  const current=cycle?.diagnostic?{score:cycle.diagnostic.score,pillarScores:cycle.diagnostic.pillar_scores||{}}:null;
+  const point=cycle?.diagnostic?progressPoint({...cycle,diagnostic:cycle.diagnostic}):null;
+  const{score:executionScore,plan:pct,evidence:evidencePct,priorities:priorityPct,covered:priorityCoverage,proofs}=point??{score:0,plan:0,evidence:0,priorities:0,covered:0,proofs:0};
+  const actions=cycle?.completedActions??0;
+  const totalActions=cycle?.actions.length??0;
+  const priorityCount=cycle?.priorities.length??0;
   const baseline=history[0];
   const delta=baseline?executionScore-baseline.score:0;
 
   async function snapshot(){
-    if(!current||!companyId||!userId||saving||totalActions===0)return;
+    if(!cycle?.diagnostic||saving||totalActions===0)return;
     setSaving(true);setSnapshotError('');
-    const pillarScores={...current.pillarScores,'Avancement du plan':pct,'Couverture des preuves':evidencePct,'Couverture des priorités':priorityPct};
-    const{data,error}=await supabase.from('progress_snapshots').insert({company_id:companyId,diagnostic_id:current.id,score:executionScore,pillar_scores:pillarScores,actions_count:actions,proofs_count:proofs,created_by:userId}).select('id,created_at,score,pillar_scores,actions_count,proofs_count').single();
-    if(error)setSnapshotError('Le point de suivi n’a pas pu être enregistré.');
-    else if(data)setHistory(h=>[...h,data as Snapshot].slice(-12));
+    try{
+      const data=await saveProgressPoint({...cycle,diagnostic:cycle.diagnostic});
+      setHistory(h=>[...h,data as Snapshot].slice(-12));
+      refreshJourney();
+    }catch{setSnapshotError('Le point de suivi n’a pas pu être enregistré.')}
     setSaving(false);
   }
 
-  if(!loaded)return <p>Chargement de votre progression…</p>;
-  if(accessError)return <div className="modulePage"><PilotageBar eyebrow="PILOTAGE" title="Ma progression" description="Suivez l’évolution de votre cycle RSE."/><div className="pilotageNotice"><AlertCircle/>{accessError}</div></div>;
-  if(!current)return <div className="modulePage"><PilotageBar eyebrow="PILOTAGE" title="Ma progression" description="Suivez l’évolution de votre cycle RSE." actions={<Link className="pilotagePrimary" href="/diagnostic/">Lancer le diagnostic</Link>}/><div className="pilotageEmpty"><TrendingUp/><h2>Le suivi commencera après le diagnostic.</h2><p>Votre progression sera calculée uniquement à partir de vos données réelles.</p></div></div>;
-  if(priorityCount<3)return <div className="modulePage"><PilotageBar eyebrow="PILOTAGE" title="Ma progression" description="Suivez l’évolution de votre cycle RSE." actions={<Link className="pilotagePrimary" href="/diagnostic/">Recalculer mon cycle</Link>}/><div className="pilotageEmpty"><Target/><h2>Le cycle doit disposer de ses 3 priorités.</h2></div></div>;
+  if(!loaded&&!accessError)return <p>Chargement de votre progression…</p>;
+  if(accessError)return <div className="modulePage"><PilotageBar title="Mes résultats" description="Suivez l’évolution de votre cycle RSE."/><div className="pilotageNotice"><AlertCircle/>{accessError}</div></div>;
+  if(!current)return <div className="modulePage"><PilotageBar title="Mes résultats" description="Suivez l’évolution de votre cycle RSE." actions={<Link className="pilotagePrimary" href="/diagnostic/">Lancer le diagnostic</Link>}/><div className="pilotageEmpty"><TrendingUp/><h2>Le suivi commencera après le diagnostic.</h2><p>Votre progression sera calculée uniquement à partir de vos données réelles.</p></div></div>;
+  if(priorityCount<3)return <div className="modulePage"><PilotageBar title="Mes résultats" description="Suivez l’évolution de votre cycle RSE." actions={<Link className="pilotagePrimary" href="/diagnostic/">Recalculer mon cycle</Link>}/><div className="pilotageEmpty"><Target/><h2>Le cycle doit disposer de ses 3 priorités.</h2></div></div>;
 
   return <div className="modulePage">
-    <PilotageBar eyebrow="PILOTAGE" title="Ma progression" description="Mesurez l’exécution du plan, la couverture des preuves et l’évolution de votre maturité." actions={<>
+    <PilotageBar title="Mes résultats" description="Mesurez l’exécution du plan, la couverture des preuves et l’évolution de votre maturité." actions={<>
       <button className="pilotageSecondary" disabled={saving||totalActions===0} onClick={snapshot}>{saving?'Enregistrement…':'Enregistrer un point'}</button>
       <Link className="pilotagePrimary" href="/diagnostic/"><RefreshCw/> Nouveau diagnostic</Link>
     </>}/>

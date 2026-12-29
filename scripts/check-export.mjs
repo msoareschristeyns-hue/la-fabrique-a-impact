@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const html = route => readFile(new URL(`../out/${route ? route + '/' : ''}index.html`, import.meta.url), 'utf8');
 const [home, demo, login, registration, evaluation, prices, roi, ...privatePages] = (await Promise.all(
-  ['', 'demo', 'connexion', 'inscription', 'evaluation-rse', 'tarifs', 'roi', 'dashboard', 'actions', 'proofs', 'report', 'admin', 'client-requests', 'library/generateur'].map(html),
+  ['', 'demo', 'connexion', 'inscription', 'evaluation-rse', 'tarifs', 'roi', 'dashboard', 'actions', 'proofs', 'report', 'admin', 'client-requests', 'company', 'priorities', 'library/generateur'].map(html),
 )).map(page => page.replaceAll('<!-- -->', ''));
 
 assert.match(home, /href="\/demo\//);
@@ -29,7 +29,7 @@ for (const page of [home, demo, evaluation, prices, roi]) {
 }
 for (const page of [home, prices, login, demo, evaluation, roi]) assert.doesNotMatch(page, /\b90\s+jours\b/i);
 for (const page of privatePages) {
-  assert.doesNotMatch(page, /Mes 3 priorités|Déconnexion|ESPACE ENTREPRISE/);
+  assert.doesNotMatch(page, /Mes trois priorités|Mon plan d’action|Déconnexion|ESPACE ENTREPRISE/);
   assert.match(page, /Ouverture de votre espace entreprise/);
 }
 
