@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, FileText } from 'lucide-react';
+import InactivityNotice from '../../components/InactivityNotice';
 import { useActiveRseCycle } from '../../components/useActiveRseCycle';
 import { rsePillars, type ActiveRseCycle } from '../../lib/activeRseCycle';
 import { actionCatalog } from '../../lib/actionPlan';
@@ -106,6 +107,11 @@ function CycleDashboard({ cycle }: { cycle: ActiveRseCycle & { diagnostic: NonNu
         {profile && <p>{profile}</p>}
       </div>
     </header>
+
+    <InactivityNotice companyId={cycle.companyId}
+      title={nextAction ? `« ${nextAction.title} ».` : `${followUp.title}.`}
+      label={nextAction ? 'Reprendre l’action' : followUp.label}
+      href={nextAction ? `/actions/#action-${nextAction.id}` : followUp.href}/>
 
     <section className={styles.week} aria-labelledby="weekly-action">
       <div>
@@ -215,11 +221,13 @@ export default function Dashboard() {
     <Link className="button" href="/diagnostic/">Lancer mon diagnostic RSE</Link>
   </div>;
   if (cycle.priorities.length < 3) return <div className="modulePage">
+    <InactivityNotice companyId={cycle.companyId} title="actualisez votre diagnostic." label="Ouvrir le diagnostic" href="/diagnostic/"/>
     <h1>Complétez votre cycle RSE</h1>
     <p>Actualisez votre diagnostic pour générer vos trois priorités.</p>
     <Link className="button" href="/diagnostic/">Actualiser mon diagnostic</Link>
   </div>;
   if (!cycle.actions.length) return <div className="modulePage">
+    <InactivityNotice companyId={cycle.companyId} title="créez vos premières actions." label="Ouvrir le plan d’action" href="/actions/"/>
     <h1>Vos trois priorités sont prêtes</h1>
     <p>Ouvrez le plan d’action pour créer les premières actions du cycle.</p>
     <Link className="button" href="/actions/">Générer mon plan d’action</Link>
