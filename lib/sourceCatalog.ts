@@ -16,7 +16,12 @@ export type SourceCatalogItem={
 };
 
 type RawRow=readonly [string,string,string,string,string,string,number,string];
-const raw=[...part1,...part2,...part3,...part4,...part5] as ReadonlyArray<RawRow>;
+// Documents ajoutés par La Fabrique au catalogue d’origine.
+const additions=[
+  ['02-021','Présentation de la démarche à l’équipe','02 Gouvernance et strategie RSE','Guide','P1','LA FABRIQUE',0,'Selon contexte'],
+  ['12-029','Guide : qu’est-ce qu’une bonne preuve ?','12 Mesure reporting audit et amelioration','Guide','P1','LA FABRIQUE',0,'Selon contexte'],
+] as const;
+const raw=[...part1,...part2,...part3,...part4,...part5,...additions] as ReadonlyArray<RawRow>;
 
 export const sourceCatalog:SourceCatalogItem[]=raw.map(r=>({
   id:r[0],title:r[1],category:r[2],type:r[3],priority:r[4],model:r[5],refCount:r[6],legalReview:r[7]
