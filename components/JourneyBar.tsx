@@ -8,7 +8,8 @@ import styles from './Journey.module.css';
 
 export default function JourneyBar({ pathname }: { pathname: string }) {
   const state = useActiveRseCycle();
-  if (state.status !== 'ready') return null;
+  // Le module a sa propre numérotation : deux « étape 1 » côte à côte prêteraient à confusion.
+  if (state.status !== 'ready' || pathname.startsWith('/demarche')) return null;
   const { done, current, next } = journeyView(state.cycle);
   return <div className={styles.bar}>
     <small>{current ? `Étape ${current.id} sur 5` : 'Parcours terminé'}</small>
