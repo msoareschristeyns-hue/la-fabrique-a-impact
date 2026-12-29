@@ -6,11 +6,11 @@ import { getPublicRseEvaluation } from '../lib/publicRseEvaluation';
 import styles from './home.module.css';
 
 const journey = [
-  ['Comprendre', 'Sensibiliser les équipes et poser les bases.'],
-  ['Diagnostiquer', 'Évaluer votre maturité et vos enjeux.'],
-  ['Cadrer', 'Choisir trois priorités et fixer un cap.'],
-  ['Agir et prouver', 'Mettre en œuvre les actions et conserver les preuves.'],
-  ['Piloter et progresser', 'Suivre les résultats et préparer la suite.'],
+  ['Votre entreprise', 'Indiquer votre secteur et votre effectif.'],
+  ['Votre diagnostic', 'Situer votre maturité en quelques questions.'],
+  ['Vos priorités', 'Choisir une première action pour trois sujets.'],
+  ['Agir et prouver', 'Avancer action par action et garder les preuves.'],
+  ['Valoriser', 'Partager une synthèse et répondre à vos clients.'],
 ];
 
 const example = getPublicRseEvaluation([1, 1, 3, 1, 0, 2, 2, 3, 0, 3, 1, 1]);

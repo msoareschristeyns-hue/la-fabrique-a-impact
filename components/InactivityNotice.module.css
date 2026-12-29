@@ -1,0 +1,43 @@
+.notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  border: 1px solid #ecd9a8;
+  border-radius: 12px;
+  background: #fff8e6;
+  color: #5c4708;
+}
+
+.notice svg {
+  width: 20px;
+  height: 20px;
+}
+
+.notice p {
+  margin: 3px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.notice a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #5c4708;
+  font-weight: 750;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .notice {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .notice a {
+    grid-column: 2;
+  }
+}

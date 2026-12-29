@@ -2,10 +2,12 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUpRight, FileText } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, FileText } from 'lucide-react';
+import InactivityNotice from '../../components/InactivityNotice';
 import { useActiveRseCycle } from '../../components/useActiveRseCycle';
 import { rsePillars, type ActiveRseCycle } from '../../lib/activeRseCycle';
 import { actionCatalog } from '../../lib/actionPlan';
+import { journeySteps, journeyView } from '../../lib/journey';
 import { supabase } from '../../lib/supabase';
 import styles from './dashboard.module.css';
 
@@ -53,32 +55,25 @@ function useDocumentSummary(companyId: string) {
   return { summary, failed };
 }
 
-function getFollowUp(cycle: ActiveRseCycle, documents: DocumentSummary | null) {
-  if (cycle.missingProof) return {
-    title: 'Documentez une action terminée',
-    detail: cycle.missingProof.title,
-    label: 'Ajouter la preuve',
-    href: `/proofs/?action=${cycle.missingProof.id}`,
-    proof: cycle.missingProof.expected_proof,
-  };
-  if (cycle.documentedPriorities.size < cycle.priorities.length) return {
-    title: 'Documentez les priorités restantes',
-    detail: 'Associez au moins une preuve à chaque priorité du cycle.',
-    label: 'Ouvrir mes preuves',
-    href: '/proofs/',
-  };
-  if (!documents || !documents.total || documents.validation || documents.dueSoon) return {
-    title: 'Faites le point sur vos documents',
-    detail: 'Vérifiez les livrables à compléter, à valider ou à échéance.',
-    label: 'Ouvrir le plan documentaire',
-    href: '/library/plan/',
-  };
-  return {
-    title: 'Valorisez les résultats de votre cycle',
-    detail: 'Retrouvez vos actions et vos preuves dans la synthèse RSE.',
-    label: 'Ouvrir la synthèse RSE',
-    href: '/report/',
-  };
+function CurrentStep({ cycle }: { cycle: ActiveRseCycle }) {
+  const { done, doneCount, current, next } = journeyView(cycle);
+  const help = current && cycle.learning.find(item => item.journey_step === current.id);
+  return <section className={styles.week} aria-labelledby="current-step">
+    <div>
+      <span className={styles.stepLabel}>{current ? `Étape ${current.id} sur 5 · ${current.title}` : 'Parcours terminé · Votre plan continue'}</span>
+      <h2 id="current-step">{next.title}</h2>
+      <p>{next.detail}</p>
+      {next.proof && <p className={styles.expected}><FileText aria-hidden="true"/> Preuve à garder : {next.proof}</p>}
+      <Link className={styles.primary} href={next.href}>{next.label}<ArrowRight aria-hidden="true"/></Link>
+      {help && <p className={styles.help}>Pour vous aider : <Link href="/learning/">{help.title}</Link></p>}
+    </div>
+    <ol className={styles.steps} aria-label={`Votre parcours : ${doneCount} étape${doneCount > 1 ? 's' : ''} sur 5 terminée${doneCount > 1 ? 's' : ''}`}>
+      {journeySteps.map((step, index) => <li key={step.id} aria-current={step === current ? 'step' : undefined} className={done[index] ? styles.stepDone : undefined}>
+        <span aria-hidden="true">{done[index] ? <Check/> : step.id}</span>
+        <div><b>{step.title}{done[index] && <em> · Terminé</em>}</b><small>{step.description}</small></div>
+      </li>)}
+    </ol>
+  </section>;
 }
 
 function CycleDashboard({ cycle }: { cycle: ActiveRseCycle & { diagnostic: NonNullable<ActiveRseCycle['diagnostic']> } }) {
@@ -94,40 +89,9 @@ function CycleDashboard({ cycle }: { cycle: ActiveRseCycle & { diagnostic: NonNu
     { title: 'Piliers documentés', value: proofPercentage, weight: 15 },
   ];
   const score = Math.round(components.reduce((sum, item) => sum + item.value * item.weight / 100, 0));
-  const followUp = getFollowUp(cycle, documents);
-  const proof = nextAction ? nextAction.expected_proof : followUp.proof;
-  const profile = [diagnostic.sector, diagnostic.size_band && `${diagnostic.size_band} salariés`].filter(Boolean).join(' · ');
   const formatPoints = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
 
   return <>
-    <header className={styles.heading}>
-      <div>
-        <h1>Tableau de bord RSE</h1>
-        {profile && <p>{profile}</p>}
-      </div>
-    </header>
-
-    <section className={styles.week} aria-labelledby="weekly-action">
-      <div>
-        <span className="kicker">{nextAction ? 'CETTE SEMAINE' : 'PLAN D’ACTION TERMINÉ'}</span>
-        <h2 id="weekly-action">{nextAction?.title ?? followUp.title}</h2>
-        <p>{priority ? `Priorité ${priority.rank} · ${priority.pillar}` : followUp.detail}</p>
-        <Link className={styles.primary} href={nextAction ? `/actions/#action-${nextAction.id}` : followUp.href}>
-          {nextAction ? 'Ouvrir l’action' : followUp.label}<ArrowUpRight aria-hidden="true"/>
-        </Link>
-      </div>
-      {(nextAction || proof) && <div className={styles.evidence}>
-        <FileText aria-hidden="true"/>
-        <div>
-          <strong>{proof ? 'Preuve à conserver' : 'Preuve de cette action'}</strong>
-          <p>{proof || 'Précisez le document à conserver dans la fiche de l’action.'}</p>
-          {nextAction && (cycle.proofActionIds.has(nextAction.id)
-            ? <Link href="/proofs/">Voir mes preuves <ArrowUpRight aria-hidden="true"/></Link>
-            : <Link href={`/proofs/?action=${nextAction.id}`}>Ajouter la preuve <ArrowUpRight aria-hidden="true"/></Link>)}
-        </div>
-      </div>}
-    </section>
-
     <section className={styles.section} aria-labelledby="cycle-priorities">
       <div className="sectionTitle">
         <h2 id="cycle-priorities">Vos 3 priorités du cycle</h2>
@@ -139,7 +103,7 @@ function CycleDashboard({ cycle }: { cycle: ActiveRseCycle & { diagnostic: NonNu
           const completed = linkedActions.filter(action => action.status === 'done').length;
           const detail = actionCatalog[item.pillar]?.[0]?.desc;
           return <li key={item.id} className={item.id === priority?.id ? styles.currentPriority : undefined}>
-            <span className={styles.label}>Priorité {item.rank}{item.id === priority?.id && ' · Action de la semaine'}</span>
+            <span className={styles.label}>Priorité {item.rank}{item.id === priority?.id && ' · En cours'}</span>
             <h3>{item.title || item.pillar}</h3>
             {detail && <p>{detail}</p>}
             <span className={styles.priorityProgress}>{linkedActions.length ? `${completed}/${linkedActions.length} terminées` : 'Aucune action associée'}</span>
@@ -202,27 +166,18 @@ export default function Dashboard() {
 
   if (state.status === 'loading') return <p role="status">Chargement de votre tableau de bord…</p>;
   if (state.status === 'error') return <div className="modulePage">
-    <h1>Tableau de bord RSE</h1>
+    <h1>Votre démarche RSE</h1>
     <p role="alert">{state.message}</p>
     <button className="button" type="button" onClick={() => window.location.reload()}>Réessayer</button>
     {' '}<Link href="/connexion/">Se connecter</Link>
   </div>;
 
   const { cycle } = state;
-  if (!cycle.diagnostic) return <div className="modulePage">
-    <h1>Commencez votre diagnostic RSE</h1>
-    <p>Répondez à 18 questions pour identifier vos trois priorités et les premières actions à engager.</p>
-    <Link className="button" href="/diagnostic/">Lancer mon diagnostic RSE</Link>
-  </div>;
-  if (cycle.priorities.length < 3) return <div className="modulePage">
-    <h1>Complétez votre cycle RSE</h1>
-    <p>Actualisez votre diagnostic pour générer vos trois priorités.</p>
-    <Link className="button" href="/diagnostic/">Actualiser mon diagnostic</Link>
-  </div>;
-  if (!cycle.actions.length) return <div className="modulePage">
-    <h1>Vos trois priorités sont prêtes</h1>
-    <p>Ouvrez le plan d’action pour créer les premières actions du cycle.</p>
-    <Link className="button" href="/actions/">Générer mon plan d’action</Link>
-  </div>;
-  return <CycleDashboard cycle={{ ...cycle, diagnostic: cycle.diagnostic }}/>;
+  const { diagnostic } = cycle;
+  return <>
+    <h1 className={styles.heading}>Votre démarche RSE</h1>
+    <InactivityNotice companyId={cycle.companyId}/>
+    <CurrentStep cycle={cycle}/>
+    {diagnostic && cycle.priorities.length === 3 && cycle.actions.length > 0 && <CycleDashboard cycle={{ ...cycle, diagnostic }}/>}
+  </>;
 }

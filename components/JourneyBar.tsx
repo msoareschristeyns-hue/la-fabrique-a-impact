@@ -1,3 +1,23 @@
 'use client';
-import Link from'next/link';import{useEffect,useState}from'react';import{Check,ChevronRight,Route}from'lucide-react';import{journeySteps}from'../lib/journey';import{emptyJourney,loadJourneyProgress}from'../lib/journeyProgress';
-export default function JourneyBar(){const[steps,setSteps]=useState(emptyJourney);const[ready,setReady]=useState(false);useEffect(()=>{loadJourneyProgress().then(setSteps).catch(()=>{}).finally(()=>setReady(true))},[]);if(!ready)return null;const current=steps.find(x=>!x.done)||steps[steps.length-1];const def=journeySteps.find(x=>x.id===current.id)!;const overall=Math.round(steps.reduce((a,b)=>a+b.progress,0)/steps.length);return <div className="sideJourney"><div className="sideJourneyHead"><span><Route/></span><div><small>PARCOURS RSE</small><b>{overall}% des 5 étapes</b></div><Link href="/journey/" aria-label="Voir mon parcours"><ChevronRight/></Link></div><div className="sideJourneyCurrent"><div><small>ÉTAPE {current.id}/5</small><strong>{def.title}</strong></div><b title="Progression de cette étape">{current.progress}%</b></div><div className="sideJourneyTrack"><i style={{width:`${overall}%`}}/></div><div className="sideJourneySteps">{steps.map(s=><span key={s.id} className={s.done?'done':s.id===current.id?'active':''}>{s.done?<Check/>:s.id}</span>)}</div><Link className="sideJourneyLink" href="/journey/">Voir le parcours <ChevronRight/></Link><style jsx>{`.sideJourney{margin:12px 0 10px;padding:13px;border:1px solid rgba(255,255,255,.11);border-radius:12px;background:#153943;color:#fff}.sideJourneyHead{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center}.sideJourneyHead>span{width:30px;height:30px;border-radius:9px;background:rgba(100,170,134,.14);display:grid;place-items:center;color:#72c79a}.sideJourneyHead>span svg{width:16px}.sideJourneyHead small{display:block;color:#93afb1;font-size:8px;font-weight:900;letter-spacing:1px}.sideJourneyHead b{display:block;margin-top:2px;color:#fff;font-size:12px}.sideJourneyHead a{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#72c79a!important;background:rgba(255,255,255,.04)}.sideJourneyHead a svg{width:15px}.sideJourneyCurrent{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:12px}.sideJourneyCurrent>div{display:grid;gap:2px}.sideJourneyCurrent small{font-size:8px;color:#72c79a;font-weight:900;letter-spacing:.7px}.sideJourneyCurrent strong{font-size:12px;color:#fff}.sideJourneyCurrent>b{font-size:11px;color:#d8e7e5}.sideJourneyTrack{height:5px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden;margin:9px 0 10px}.sideJourneyTrack i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#64aa86,#0797d5)}.sideJourneySteps{display:flex;align-items:center;justify-content:space-between;gap:5px}.sideJourneySteps span{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.11);color:#8faeb0;font-size:9px;font-weight:900}.sideJourneySteps span svg{width:11px}.sideJourneySteps span.done{background:rgba(100,170,134,.16);color:#79c89f;border-color:rgba(100,170,134,.30)}.sideJourneySteps span.active{background:#0797d5;color:#fff;border-color:#0797d5}.sideJourneyLink{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.08);color:#9bcfbb!important;text-decoration:none!important;font-size:9px;font-weight:850}.sideJourneyLink svg{width:13px}`}</style></div>}
+
+import Link from 'next/link';
+import { Check } from 'lucide-react';
+import { isHere, journeySteps, journeyView } from '../lib/journey';
+import { useActiveRseCycle } from './useActiveRseCycle';
+import styles from './Journey.module.css';
+
+export default function JourneyBar({ pathname }: { pathname: string }) {
+  const state = useActiveRseCycle();
+  if (state.status !== 'ready') return null;
+  const { done, current, next } = journeyView(state.cycle);
+  return <div className={styles.bar}>
+    <small>{current ? `Étape ${current.id} sur 5` : 'Parcours terminé'}</small>
+    <strong>{current?.title ?? 'Votre plan continue'}</strong>
+    <div className={styles.dots} aria-hidden="true">
+      {journeySteps.map((step, index) => <span key={step.id} className={done[index] ? styles.dotDone : step === current ? styles.dotCurrent : undefined}>
+        {done[index] ? <Check/> : step.id}
+      </span>)}
+    </div>
+    {!pathname.startsWith('/dashboard') && !isHere(pathname, next) && <Link href={next.href}>Continuer</Link>}
+  </div>;
+}
