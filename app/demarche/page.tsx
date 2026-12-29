@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState, type ComponentProps } from 'react';
-import { ArrowLeft, ArrowRight, Check, ExternalLink, FileText, FolderCheck, Minus, Video } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ExternalLink, FileText, FolderCheck, Minus } from 'lucide-react';
 import { hasInitialCadrage, noteCadrageSlug } from '../../lib/noteCadrage';
 import QuickCadrage, { type Cadrage } from './QuickCadrage';
 import YoutubeCapsule, { youtubeId } from '../../components/YoutubeCapsule';
@@ -17,7 +17,7 @@ import { supabase } from '../../lib/supabase';
 import styles from './demarche.module.css';
 
 type Media = { id: string; title: string; description: string | null; resource_type: string; duration_minutes: number | null; url: string | null; journey_block: string };
-type Loaded = { progress: ProgramProgress; documents: Record<string, string>; cadrage?: Cadrage; media: Media[]; mediaFailed: boolean; admin: boolean };
+type Loaded = { progress: ProgramProgress; documents: Record<string, string>; cadrage?: Cadrage; media: Media[]; admin: boolean };
 
 const startTheme = programSteps[0].themes[0];
 
@@ -41,7 +41,7 @@ async function loadProgram(companyId: string, userId: string): Promise<Loaded> {
     progress: rows.find(row => row.resource_slug === programSlug)?.values ?? {},
     documents: Object.fromEntries(rows.map(row => [row.resource_slug, row.status])),
     // Les vidéos sont une aide : leur absence ne bloque pas le module.
-    media: (media.data ?? []) as Media[], mediaFailed: !!media.error, admin: !!admin.data,
+    media: (media.data ?? []) as Media[], admin: !!admin.data,
   };
 }
 
@@ -87,24 +87,23 @@ function DocumentItem({ item, status }: { item: ProgramDocument; status?: string
   return <li>{item.href ? <Link href={item.href}>{content}<ArrowRight aria-hidden="true"/></Link> : <div>{content}</div>}</li>;
 }
 
-function ThemeMedia({ theme, media, failed, admin }: { theme: ProgramTheme; media: Media[]; failed: boolean; admin: boolean }) {
-  return <div className={styles.media}>
-    {media.map(item => <article key={item.id}>
-      {item.resource_type === 'video' && youtubeId(item.url) ? <YoutubeCapsule title={item.title} url={item.url}/> : null}
-      <div>
-        <h5>{item.title}</h5>
-        {(item.description || item.duration_minutes) && <p>{[item.duration_minutes ? `${item.duration_minutes} min` : '', item.description].filter(Boolean).join(' · ')}</p>}
-        {!(item.resource_type === 'video' && youtubeId(item.url)) && item.url && /^https?:\/\//i.test(item.url)
-          && <a href={item.url} target="_blank" rel="noreferrer">Ouvrir le contenu<ExternalLink aria-hidden="true"/></a>}
-      </div>
-    </article>)}
-    {theme === startTheme && <div className={styles.example}>
-      <b>Un exemple dans une petite entreprise</b>
-      <p>Un client demande des preuves RSE à une PME industrielle. La direction désigne la responsable qualité comme référente et lui réserve deux heures par mois pour réunir les documents déjà disponibles. Elle commence par l’atelier et les achats, les deux activités visées par la demande du client.</p>
-    </div>}
-    {!media.length && theme !== startTheme && <div className={styles.soon}>
-      <Video aria-hidden="true"/>
-      <div><b>{failed ? 'Vidéo indisponible pour le moment' : 'Vidéo à venir'}</b><p>{theme.video}</p></div>
+function ThemeUnderstanding({ theme, media, admin }: { theme: ProgramTheme; media: Media[]; admin: boolean }) {
+  return <div className={styles.understanding}>
+    <p>{theme.understand.explanation}</p>
+    <div className={styles.example}>
+      <strong>Exemple en PME</strong>
+      <p>{theme.understand.example}</p>
+    </div>
+    {media.length > 0 && <div className={styles.media}>
+      {media.map(item => <article key={item.id}>
+        {item.resource_type === 'video' && youtubeId(item.url) ? <YoutubeCapsule title={item.title} url={item.url}/> : null}
+        <div>
+          <h5>{item.title}</h5>
+          {(item.description || item.duration_minutes) && <p>{[item.duration_minutes ? `${item.duration_minutes} min` : '', item.description].filter(Boolean).join(' · ')}</p>}
+          {!(item.resource_type === 'video' && youtubeId(item.url)) && item.url && /^https?:\/\//i.test(item.url)
+            && <a href={item.url} target="_blank" rel="noreferrer">Ouvrir le contenu<ExternalLink aria-hidden="true"/></a>}
+        </div>
+      </article>)}
     </div>}
     {admin && <Link className={styles.adminLink} href={`/admin/?bloc=${programBlock(theme)}`}>{media.length ? 'Ajouter un autre contenu' : 'Ajouter la vidéo'}</Link>}
   </div>;
@@ -204,7 +203,7 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
         <div className={styles.intro}>
           <small>Étape {step.id} sur {programSteps.length}{step.pillar && ' · Pilier RSE'}{step.pillar && pillars.includes(step.pillar) && ' · Votre priorité'}</small>
           <h2>{step.title}</h2>
-          <p className={styles.goal}>{step.goal}</p>
+          <p className={styles.goal}>{step.understand}</p>
         </div>
 
         <nav className={styles.themes} aria-label={`Thèmes de l’étape ${step.id}`}>
@@ -227,7 +226,7 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
             next={<ThemeLink theme={next} className={styles.cadrageButton}>Continuer vers « Écouter son entourage »<ArrowRight aria-hidden="true"/></ThemeLink>}/>}
 
           <section aria-labelledby="comprendre"><h4 id="comprendre">Comprendre</h4>
-            <ThemeMedia theme={theme} media={data.media.filter(item => item.journey_block === programBlock(theme))} failed={data.mediaFailed} admin={data.admin}/>
+            <ThemeUnderstanding theme={theme} media={data.media.filter(item => item.journey_block === programBlock(theme))} admin={data.admin}/>
           </section>
 
           <section aria-labelledby="agir"><h4 id="agir">Agir</h4>
