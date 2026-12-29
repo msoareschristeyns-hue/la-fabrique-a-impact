@@ -21,6 +21,102 @@ export type WrittenDocument = {
  */
 export const writtenDocuments: WrittenDocument[] = [
   {
+    id: '02-002',
+    description: 'Les engagements de l’entreprise sur six sujets, en phrases courtes, à partager avec l’équipe, les clients et les partenaires.',
+    frequency: 'Tous les deux ans',
+    layout: 'POLICY',
+    tips: [
+      'La charte dit ce que vous promettez à tous. La politique RSE, plus détaillée, dit comment vous vous organisez.',
+      'Relisez chaque engagement : gardez ceux que vous tenez déjà ou que vous pouvez tenir bientôt, et réécrivez les autres.',
+      'Ajoutez pour chaque sujet un exemple concret propre à votre entreprise : c’est ce qui rend la charte crédible.',
+      'Faites relire la charte à deux ou trois collègues avant de la signer.',
+    ],
+    fields: {
+      activite: ['Notre activité en une phrase', '', 'Ex. nous fabriquons des meubles en bois pour les bureaux'],
+      perimetre: ['À qui s’applique la charte', 'Toute l’entreprise, sur tous ses sites'],
+      gouvernance: ['Engagement : décisions et éthique', 'Décider en tenant compte des effets de nos choix, refuser la corruption et les conflits d’intérêts cachés.'],
+      exemple_gouvernance: ['Exemple concret : décisions et éthique', '', 'Ex. un point RSE avec la direction chaque trimestre'],
+      environnement: ['Engagement : environnement', 'Mesurer nos principales consommations, éviter le gaspillage et réduire nos déchets.'],
+      exemple_environnement: ['Exemple concret : environnement', '', 'Ex. tri du carton et du bois à l’atelier'],
+      social: ['Engagement : équipe', 'Protéger la santé et la sécurité, traiter chacun avec respect et sans discrimination, favoriser la formation et le dialogue.'],
+      exemple_social: ['Exemple concret : équipe', '', 'Ex. un entretien individuel par an pour chaque salarié'],
+      achats: ['Engagement : achats', 'Choisir nos fournisseurs sur des critères clairs, qui ne se limitent pas au prix, et respecter les délais de paiement.'],
+      exemple_achats: ['Exemple concret : achats', '', 'Ex. deux questions RSE dans chaque demande de devis'],
+      territoire: ['Engagement : territoire', 'Contribuer à la vie locale par nos achats, nos recrutements ou nos partenariats, à la mesure de nos moyens.'],
+      exemple_territoire: ['Exemple concret : territoire', '', 'Ex. accueil de deux stagiaires par an'],
+      clients: ['Engagement : clients', 'Donner une information honnête sur nos produits et services, protéger les données confiées et répondre aux réclamations.'],
+      exemple_clients: ['Exemple concret : clients', '', 'Ex. réponse à toute réclamation sous cinq jours'],
+      contact: ['Contact pour une question ou un signalement', '', 'Nom, fonction et adresse professionnelle'],
+      diffusion: ['Où trouver la charte', '', 'Ex. affichage dans les locaux et site internet'],
+      revue: ['Date de la prochaine revue', '', 'Ex. janvier 2029'],
+      signataire: ['Nom et fonction du signataire', '', 'Prénom, nom et fonction'],
+      lieu_date: ['Lieu et date de signature', '', 'À remplir le jour de la signature'],
+    },
+    markdown: `# Charte RSE
+
+**Entreprise :** {{nom_entreprise}}
+
+## Notre démarche
+{{activite}}
+
+Notre activité a des effets sur les personnes, l’environnement et le territoire. Par cette charte, nous disons ce à quoi nous nous engageons et comment chacun peut y contribuer.
+
+**À qui elle s’applique :** {{perimetre}}
+
+## Nos six engagements
+### 1. Décider de façon responsable
+{{gouvernance}}
+
+**Concrètement :** {{exemple_gouvernance}}
+
+### 2. Réduire nos effets sur l’environnement
+{{environnement}}
+
+**Concrètement :** {{exemple_environnement}}
+
+### 3. Prendre soin de l’équipe
+{{social}}
+
+**Concrètement :** {{exemple_social}}
+
+### 4. Acheter de façon responsable
+{{achats}}
+
+**Concrètement :** {{exemple_achats}}
+
+### 5. Agir sur notre territoire
+{{territoire}}
+
+**Concrètement :** {{exemple_territoire}}
+
+### 6. Être fiables pour nos clients
+{{clients}}
+
+**Concrètement :** {{exemple_clients}}
+
+## Le rôle de chacun
+- **La direction** montre l’exemple, donne les moyens et rend compte des résultats.
+- **Les responsables d’équipe** expliquent la charte et aident à l’appliquer.
+- **Chaque salarié** la fait vivre dans son travail et propose des améliorations.
+- **Nos partenaires** sont invités à partager ces principes et à nous dire ce qui peut progresser.
+
+## Une question, un doute, un problème
+Chacun peut signaler une situation contraire à cette charte. Nous examinons chaque signalement avec discrétion. Personne ne doit subir de représailles pour un signalement fait de bonne foi.
+
+**Contact :** {{contact}}
+
+## Tenir parole
+Chaque année, nous vérifions si ces engagements sont tenus et nous disons à l’équipe ce qui avance et ce qui reste à faire. Cette charte exprime une intention : ce sont nos actions et leurs preuves qui montrent son application.
+
+- **Où la trouver :** {{diffusion}}
+- **Prochaine revue de la charte :** {{revue}}
+
+## Signature
+| Nom et fonction | Lieu et date | Signature |
+|---|---|---|
+| {{signataire}} | {{lieu_date}} | |`,
+  },
+  {
     id: '02-007',
     description: 'Une page signée par la direction : pourquoi l’entreprise se lance, ce qu’elle promet et les moyens qu’elle accorde.',
     frequency: 'Annuelle',
