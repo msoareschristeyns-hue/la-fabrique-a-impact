@@ -5,7 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { refreshJourney, useActiveRseCycle } from '../../components/useActiveRseCycle';
 import { actionCatalog } from '../../lib/actionPlan';
-import type { ActiveRseCycle } from '../../lib/activeRseCycle';
+import type { ActiveRseCycle, CarryOverAction } from '../../lib/activeRseCycle';
 import { publicRankingVersion } from '../../lib/importPublicEvaluation';
 import { isActionReady } from '../../lib/journey';
 import { supabase } from '../../lib/supabase';
@@ -30,8 +30,47 @@ function inThirtyDays() {
   return date.toLocaleDateString('sv-SE');
 }
 
+const actionDetails = (action: { owner_name: string | null; due_date: string | null }) => [
+  action.owner_name, action.due_date && new Date(`${action.due_date}T00:00:00`).toLocaleDateString('fr-FR'),
+].filter(Boolean).join(' · ');
+
+/** Rattache au cycle actuel des actions déjà prévues, sans les recréer. */
+function ResumeForm({ cycle, priority, items }: { cycle: ActiveRseCycle; priority: Priority; items: CarryOverAction[] }) {
+  // Une action transverse a été laissée hors priorité par choix : elle n'est pas cochée d'office.
+  const [picked, setPicked] = useState(() => items.filter(item => item.priority_id).map(item => item.id));
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    if (saving) return;
+    if (!picked.length) return setError('Cochez au moins une action.');
+    setSaving(true); setError('');
+    const { data, error: saveError } = await supabase.from('actions')
+      .update({ priority_id: priority.id, updated_at: new Date().toISOString() })
+      .eq('company_id', cycle.companyId).in('id', picked).select('id');
+    setSaving(false);
+    if (saveError || !data?.length) return setError('Vos actions n’ont pas pu être reprises. Réessayez.');
+    refreshJourney();
+  }
+
+  return <form className={styles.form} onSubmit={save}>
+    <fieldset>
+      <legend>Déjà dans votre plan sur ce sujet</legend>
+      {items.map(item => <label key={item.id} className={styles.choice}>
+        <input type="checkbox" checked={picked.includes(item.id)} onChange={event => setPicked(list => event.target.checked ? [...list, item.id] : list.filter(id => id !== item.id))}/>
+        <span><b>{item.title}</b><small>{actionDetails(item) || 'Responsable et date à compléter'}</small></span>
+      </label>)}
+    </fieldset>
+    {error && <p role="alert" className={styles.error}>{error}</p>}
+    <div className={styles.submit}><button disabled={saving}>{saving ? 'Enregistrement…' : picked.length > 1 ? `Reprendre ces ${picked.length} actions` : 'Reprendre cette action'}</button></div>
+  </form>;
+}
+
 function ActionForm({ cycle, priority, incomplete }: { cycle: ActiveRseCycle; priority: Priority; incomplete?: Action }) {
-  const ideas = actionCatalog[priority.pillar] ?? [];
+  // Une idée déjà présente dans le plan se reprend, elle ne se recrée pas.
+  const planned = new Set(cycle.carryOver.map(action => action.title));
+  const ideas = (actionCatalog[priority.pillar] ?? []).filter(item => !planned.has(item.title));
   const [choice, setChoice] = useState(0);
   const [own, setOwn] = useState('');
   const [owner, setOwner] = useState(incomplete?.owner_name ?? ideas[0]?.owner ?? '');
@@ -107,12 +146,14 @@ export default function Priorities() {
 
   return <div className="modulePage">
     <h1>Mes trois priorités</h1>
-    <p className={styles.lead}>Votre diagnostic donne {diagnostic.score}/100. Voici les trois sujets à traiter en premier. Pour chacun, choisissez une seule action de départ.</p>
+    <p className={styles.lead}>Votre diagnostic donne {diagnostic.score}/100. Voici les trois sujets à traiter en premier. {cycle.carryOver.length ? 'Reprenez les actions déjà prévues ou choisissez-en une nouvelle.' : 'Pour chacun, choisissez une seule action de départ.'}</p>
     {fromPublic && !actions.length && <p className={styles.note}>Ces priorités viennent de votre diagnostic gratuit. Pour les affiner, <Link href="/diagnostic/">répondez aux 18 questions</Link> avant de choisir vos actions.</p>}
     <ol className={styles.list}>
       {priorities.map(priority => {
         const linked = actions.filter(action => action.priority_id === priority.id);
         const ready = linked.filter(isActionReady);
+        const resumable = cycle.carryOver.filter(action => action.pillar === priority.pillar);
+        const resumeKey = resumable.map(action => action.id).join();
         const reason = reasons[priority.pillar];
         return <li key={priority.id}>
           <span className={styles.rank}>Priorité {priority.rank} · {priority.pillar}</span>
@@ -121,8 +162,18 @@ export default function Priorities() {
           {fromPublic && priority.rationale && <p><b>Premier pas :</b> {priority.rationale}</p>}
           {ready.length ? <>
             <ul className={styles.ready}>{ready.slice(0, 3).map(action => <li key={action.id}><CheckCircle2 aria-hidden="true"/>
-              <span><b>{action.title}</b> {[action.owner_name, action.due_date && new Date(`${action.due_date}T00:00:00`).toLocaleDateString('fr-FR')].filter(Boolean).join(' · ')}</span></li>)}</ul>
+              <span><b>{action.title}</b> {actionDetails(action)}</span></li>)}</ul>
             <Link className={styles.more} href="/actions/">{linked.length > 1 ? `Voir les ${linked.length} actions de cette priorité` : 'Voir ou ajouter des actions'}</Link>
+            {resumable.length > 0 && <details className={styles.other}>
+              <summary>{resumable.length > 1 ? `Reprendre aussi ${resumable.length} autres actions de votre plan` : 'Reprendre aussi une autre action de votre plan'}</summary>
+              <ResumeForm key={resumeKey} cycle={cycle} priority={priority} items={resumable}/>
+            </details>}
+          </> : resumable.length && !linked.length ? <>
+            <ResumeForm key={resumeKey} cycle={cycle} priority={priority} items={resumable}/>
+            <details className={styles.other}>
+              <summary>Choisir plutôt une nouvelle action</summary>
+              <ActionForm cycle={cycle} priority={priority}/>
+            </details>
           </> : <ActionForm key={linked[0]?.id ?? 'new'} cycle={cycle} priority={priority} incomplete={linked[0]}/>}
         </li>;
       })}

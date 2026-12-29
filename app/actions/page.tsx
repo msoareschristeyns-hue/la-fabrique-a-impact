@@ -192,8 +192,10 @@ export default function Actions(){
     setSaving(true);setError('');setNotice('');
     try{
       const existingKeys=new Set(rows.map(a=>(a.priority_id||'')+'|'+a.title));
+      // Une action non terminée d’un diagnostic précédent se reprend dans « Mes priorités » : on ne la double pas.
+      const openKeys=new Set(rows.filter(a=>a.status!=='done').map(a=>(a.pillar||'')+'|'+a.title));
       const suggested=buildActionRows(companyId,userId,priorities)
-        .filter(a=>!existingKeys.has((a.priority_id||'')+'|'+a.title))
+        .filter(a=>!existingKeys.has((a.priority_id||'')+'|'+a.title)&&!openKeys.has(a.pillar+'|'+a.title))
         .map(a=>{const phase=normalizePhase(a.phase);const p=phases.find(x=>x.value===phase)||phases[2];return{...a,phase,due_date:addDaysISO(p.day)}});
       if(!suggested.length){setNotice('Les actions suggérées sont déjà présentes dans votre plan.');return}
       const{data,error:insertError}=await supabase.from('actions').insert(suggested).select(actionColumns);
