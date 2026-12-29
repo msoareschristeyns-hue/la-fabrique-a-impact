@@ -124,6 +124,19 @@
   line-height: 1.45;
 }
 
+.other {
+  margin-top: 8px;
+}
+
+.other summary {
+  display: list-item;
+  width: fit-content;
+  padding: 11px 0;
+  color: #136279;
+  font-weight: 650;
+  cursor: pointer;
+}
+
 .fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

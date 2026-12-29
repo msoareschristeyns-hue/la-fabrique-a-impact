@@ -21,6 +21,8 @@ type CycleAction = {
   owner_name: string | null;
   due_date: string | null;
 };
+/** Action non terminée du plan, sur le sujet d'une priorité actuelle mais pas encore rattachée à elle. */
+export type CarryOverAction = Omit<CycleAction, 'priority_id'> & { priority_id: string | null; pillar: string };
 type CycleProof = { action_id: string; pillar: string | null; storage_path: string | null; validated_at: string | null };
 type Diagnostic = {
   id: string;
@@ -68,6 +70,16 @@ export async function loadActiveRseCycle() {
     actions = priorities.flatMap(priority => rows.filter(action => action.priority_id === priority.id));
   }
 
+  let carryOver: CarryOverAction[] = [];
+  if (priorities.length) {
+    const { data, error } = await supabase.from('actions')
+      .select('id,priority_id,pillar,title,expected_proof,status,owner_name,due_date').eq('company_id', companyId)
+      .neq('status', 'done').in('pillar', priorities.map(priority => priority.pillar)).order('due_date').order('created_at').order('id');
+    if (error) throw error;
+    const current = new Set(priorities.map(priority => priority.id));
+    carryOver = ((data ?? []) as CarryOverAction[]).filter(action => !action.priority_id || !current.has(action.priority_id));
+  }
+
   let proofs: CycleProof[] = [];
   if (actions.length) {
     const { data, error } = await supabase.from('proofs').select('action_id,pillar,storage_path,validated_at')
@@ -95,7 +107,7 @@ export async function loadActiveRseCycle() {
     ?? actions.find(action => action.expected_proof && !proofActionIds.has(action.id));
 
   return {
-    userId: user.id as string, companyId, company, lastSnapshotAt, learning: (learning ?? []) as LearningItem[], diagnostic, priorities, actions, proofs, proofActionIds, documentedPriorities, coveredPillars,
+    userId: user.id as string, companyId, company, lastSnapshotAt, learning: (learning ?? []) as LearningItem[], diagnostic, priorities, actions, carryOver, proofs, proofActionIds, documentedPriorities, coveredPillars,
     nextAction, missingProof,
     completedActions: actions.filter(action => action.status === 'done').length,
   };
@@ -107,7 +119,9 @@ export function answerAboutCycle(cycle: ActiveRseCycle, question: string) {
   const { diagnostic, priorities, actions, nextAction, missingProof, completedActions, proofs, proofActionIds } = cycle;
   if (!diagnostic) return 'Réalisez votre diagnostic RSE pour déterminer vos priorités.';
   if (priorities.length < 3) return 'Votre diagnostic existe. Actualisez-le pour obtenir les trois priorités de votre cycle.';
-  if (!actions.length) return 'Choisissez une première action pour chaque priorité dans « Mes priorités ».';
+  if (!actions.length) return cycle.carryOver.length
+    ? 'Votre plan contient déjà des actions sur ces sujets. Reprenez-les dans « Mes priorités ».'
+    : 'Choisissez une première action pour chaque priorité dans « Mes priorités ».';
 
   const query = question.toLowerCase();
   if (query.includes('preuve') || query.includes('client')) {

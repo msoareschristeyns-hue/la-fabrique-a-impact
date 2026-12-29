@@ -47,6 +47,8 @@ export function journeyView(cycle: ActiveRseCycle): JourneyView {
   const validated = new Set(proofs.filter(proof => proof.validated_at).map(proof => proof.action_id));
   const toFrame = priorities.find(priority => !actions.some(action => action.priority_id === priority.id && isActionReady(action)));
 
+  const toResume = toFrame ? cycle.carryOver.filter(action => action.pillar === toFrame.pillar).length : 0;
+
   const done = [
     // Un diagnostic déjà rempli contient ces deux informations : on ne les redemande pas.
     described(company.sector, company.employee_count ?? company.size_band) || described(diagnostic?.sector, diagnostic?.size_band),
@@ -60,7 +62,8 @@ export function journeyView(cycle: ActiveRseCycle): JourneyView {
   const opening: Record<number, JourneyNext> = {
     1: { title: 'Présentez votre entreprise', detail: 'Deux réponses suffisent : votre secteur et votre effectif.', label: 'Commencer', href: '/company/' },
     2: { title: 'Faites votre diagnostic', detail: '18 questions pour obtenir votre score et vos trois priorités.', label: 'Répondre aux questions', href: '/diagnostic/' },
-    3: { title: toFrame ? `Choisissez une action pour « ${toFrame.pillar} »` : 'Choisissez vos premières actions', detail: 'Une action, un responsable et une date suffisent pour démarrer.', label: 'Choisir mes actions', href: '/priorities/' },
+    3: toFrame && toResume ? { title: `Reprenez vos actions pour « ${toFrame.pillar} »`, detail: toResume > 1 ? `${toResume} actions non terminées sont déjà dans votre plan.` : 'Une action non terminée est déjà dans votre plan.', label: 'Reprendre mes actions', href: '/priorities/' }
+      : { title: toFrame ? `Choisissez une action pour « ${toFrame.pillar} »` : 'Choisissez vos premières actions', detail: 'Une action, un responsable et une date suffisent pour démarrer.', label: 'Choisir mes actions', href: '/priorities/' },
     5: { title: 'Produisez votre première synthèse', detail: 'Vous avez une action prouvée : montrez-la à vos clients et partenaires.', label: 'Ouvrir ma synthèse', href: '/report/' },
   };
   const restart: JourneyNext = { title: 'Préparez le cycle suivant', detail: 'Votre plan est terminé et prouvé. Un nouveau diagnostic mesurera vos progrès.', label: 'Refaire le diagnostic', href: '/diagnostic/' };
