@@ -700,6 +700,652 @@ Un dossier solide réunit les trois. Une charte seule ne prouve pas qu’elle es
 
 Si une preuve manque, notez-le. Un manque reconnu, avec une date de correction, vaut mieux qu’une affirmation impossible à justifier.`,
   },
+  {
+    id: '07-003',
+    description: 'Les mesures décidées après l’évaluation des risques : qui fait quoi, pour quand, et comment vérifier que le risque a baissé.',
+    frequency: 'À chaque mise à jour du document unique',
+    layout: 'ACTION_PLAN',
+    tips: [
+      'Partez du document unique : chaque risque important doit mener à une action ou à une explication.',
+      'Moins de 50 salariés : la liste d’actions se range dans le document unique. À partir de 50 : un programme annuel plus détaillé est demandé, complétez aussi la partie 5.',
+      'Construisez la liste avec les personnes qui font le travail : elles savent ce qui tiendra dans la durée.',
+      'N’écrivez aucune information de santé sur une personne. Parlez du poste, pas du salarié.',
+    ],
+    fields: {
+      periode: ['Période couverte', '', 'Ex. année 2027'],
+      date_duerp: ['Date du document unique utilisé', '', 'Ex. 15 janvier 2027'],
+      pilote: ['Personne qui suit les actions', '', 'Nom ou fonction'],
+      participants: ['Personnes associées', '', 'Ex. deux salariés de l’atelier, le CSE s’il existe'],
+      risque_1: ['Risque 1 et poste concerné', '', 'Ex. chute de plain-pied, réserve'],
+      action_1: ['Action 1', '', 'Ex. dégager l’allée et refaire l’éclairage'],
+      qui_1: ['Responsable 1', '', 'Nom ou fonction'],
+      quand_1: ['Échéance 1', '', 'Ex. 28 février'],
+      controle_1: ['Vérification 1', '', 'Ex. visite de la réserve chaque mois'],
+      risque_2: ['Risque 2 et poste concerné', '', 'Ex. port de charges, livraison'],
+      action_2: ['Action 2', '', 'Ex. acheter un diable et limiter le poids des colis'],
+      qui_2: ['Responsable 2', '', 'Nom ou fonction'],
+      quand_2: ['Échéance 2', '', 'Ex. 31 mars'],
+      controle_2: ['Vérification 2', '', 'Ex. avis des livreurs après un mois'],
+      risque_3: ['Risque 3 et poste concerné', '', 'Ex. surcharge en fin de mois, bureau'],
+      action_3: ['Action 3', '', 'Ex. répartir les clôtures sur deux semaines'],
+      qui_3: ['Responsable 3', '', 'Nom ou fonction'],
+      quand_3: ['Échéance 3', '', 'Ex. 30 avril'],
+      controle_3: ['Vérification 3', '', 'Ex. point avec l’équipe chaque mois'],
+      immediat: ['Mesures prises tout de suite', '', 'Ex. machine arrêtée en attendant la réparation, ou aucune'],
+      non_retenu: ['Risques sans action pour l’instant, et pourquoi', '', 'Ex. bruit : mesure prévue en mai avant de décider'],
+      prochain_point: ['Prochain point de suivi', '', 'Ex. 15 avril 2027'],
+      validation: ['Validé par, le', '', 'Nom, fonction et date'],
+    },
+    markdown: `# Plan d’actions de prévention
+
+**Entreprise :** {{nom_entreprise}}
+**Période :** {{periode}}
+**Document unique du :** {{date_duerp}}
+**Suivi par :** {{pilote}}
+**Personnes associées :** {{participants}}
+
+## 1. Choisir les bonnes actions
+Avant de fournir un équipement de protection, cherchez à supprimer le risque. Suivez cet ordre :
+
+- **Supprimer** le danger, si c’est possible.
+- **Remplacer** ce qui est dangereux par ce qui l’est moins.
+- **Protéger tout le monde** : barrière, aspiration, organisation du travail.
+- **Protéger chaque personne** : gants, casque, chaussures.
+- **Former et informer**, en plus des mesures précédentes et non à leur place.
+
+## 2. Mesures immédiates
+{{immediat}}
+
+En cas de danger grave et immédiat, on arrête l’activité concernée et on met les personnes à l’abri, sans attendre ce plan.
+
+## 3. Actions prévues
+| Risque et poste | Action | Responsable | Échéance | Comment on vérifie |
+|---|---|---|---|---|
+| {{risque_1}} | {{action_1}} | {{qui_1}} | {{quand_1}} | {{controle_1}} |
+| {{risque_2}} | {{action_2}} | {{qui_2}} | {{quand_2}} | {{controle_2}} |
+| {{risque_3}} | {{action_3}} | {{qui_3}} | {{quand_3}} | {{controle_3}} |
+| | | | | |
+| | | | | |
+
+Les lignes vides servent à ajouter les autres actions du document unique.
+
+## 4. Risques sans action pour l’instant
+{{non_retenu}}
+
+## 5. À compléter à partir de 50 salariés
+Le programme annuel précise aussi, pour chaque mesure, ses conditions de réalisation, un indicateur de résultat et son coût estimé. Il indique les ressources disponibles et le calendrier.
+
+| Mesure | Conditions de réalisation | Indicateur de résultat | Coût estimé | Ressources |
+|---|---|---|---|---|
+| | | | | |
+| | | | | |
+| | | | | |
+
+## 6. Suivi
+**Prochain point :** {{prochain_point}}
+
+| Date | Action vérifiée | Résultat constaté | Suite à donner |
+|---|---|---|---|
+| | | | |
+| | | | |
+
+Une action est terminée quand le risque a été réévalué sur place, pas seulement quand l’achat ou les travaux sont faits. Le document unique est alors mis à jour.
+
+## Validation
+{{validation}}`,
+  },
+  {
+    id: '08-029',
+    description: 'Les postes exposés, les mesures à prendre selon la vigilance météo et la conduite à tenir en cas de malaise.',
+    frequency: 'Chaque année, avant l’été',
+    layout: 'ACTION_PLAN',
+    tips: [
+      'Préparez cette fiche au printemps. Pendant l’alerte, il est trop tard pour commander des ventilateurs.',
+      'Évaluer le risque de chaleur est obligatoire. Cette fiche vous y aide, mais le résultat doit être repris dans le document unique.',
+      'Pensez aux bureaux sous les toits, aux véhicules, aux ateliers et aux personnes qui travaillent seules.',
+      'Ne notez jamais l’état de santé d’une personne. Proposez à chacun d’en parler au médecin du travail.',
+    ],
+    fields: {
+      annee: ['Année', '', 'Ex. 2027'],
+      pilote: ['Personne qui suit la météo et déclenche les mesures', '', 'Nom ou fonction'],
+      remplacant: ['Personne qui la remplace', '', 'Nom ou fonction'],
+      poste_1: ['Poste exposé 1', '', 'Ex. livraison'],
+      exposition_1: ['Pourquoi il est exposé (1)', '', 'Ex. véhicule sans climatisation, port de charges'],
+      mesure_1: ['Mesure prévue (1)', '', 'Ex. tournées avant 11 h, glacière dans le véhicule'],
+      poste_2: ['Poste exposé 2', '', 'Ex. bureau du premier étage'],
+      exposition_2: ['Pourquoi il est exposé (2)', '', 'Ex. sous les toits, plein sud'],
+      mesure_2: ['Mesure prévue (2)', '', 'Ex. stores extérieurs, télétravail ou salle du bas'],
+      eau: ['Eau fraîche : où et comment', '', 'Ex. fontaine au rez-de-chaussée, bouteilles dans deux glacières'],
+      lieu_frais: ['Lieu frais pour les pauses', '', 'Ex. salle de réunion climatisée'],
+      horaires: ['Horaires aménagés', '', 'Ex. 6 h 30 à 13 h 30, après échange avec l’équipe'],
+      isoles: ['Personnes seules ou éloignées : façon de garder le contact', '', 'Ex. appel toutes les deux heures'],
+      signalement: ['Qui prévenir en cas de signe inquiétant', '', 'Nom ou fonction, et numéro'],
+      secouristes: ['Secouristes', '', 'Ex. deux personnes, noms affichés à l’accueil'],
+      autres_risques: ['Autres risques climatiques de votre site', '', 'Ex. rue inondable, vent fort sur le chantier'],
+      protection: ['Mesures pour ces risques', '', 'Ex. stock surélevé, sauvegarde hors du site'],
+      validation: ['Validé par, le', '', 'Nom, fonction et date'],
+    },
+    markdown: `# Fiche fortes chaleurs et risques climatiques
+
+**Entreprise :** {{nom_entreprise}}
+**Année :** {{annee}}
+**Suivi de la météo et déclenchement :** {{pilote}}
+**En son absence :** {{remplacant}}
+
+## 1. Les postes exposés
+| Poste | Pourquoi | Mesure prévue |
+|---|---|---|
+| {{poste_1}} | {{exposition_1}} | {{mesure_1}} |
+| {{poste_2}} | {{exposition_2}} | {{mesure_2}} |
+| | | |
+| | | |
+
+Ces informations sont reprises dans le document unique.
+
+## 2. Ce que nous préparons avant l’été
+- ☐ Vérifier les stores, les ventilateurs et l’aération.
+- ☐ Repérer les tâches physiques à déplacer, à alléger ou à reporter.
+- ☐ Prévoir les vêtements et protections adaptés au soleil et à la chaleur.
+- ☐ Expliquer les consignes à toute l’équipe, y compris aux intérimaires et aux nouveaux.
+- ☐ Transmettre les consignes de secours au service de prévention et de santé au travail.
+
+**Eau fraîche :** {{eau}}
+**Lieu frais :** {{lieu_frais}}
+**Horaires aménagés :** {{horaires}}
+
+L’eau reste fraîche toute la journée et proche des postes. Sans eau courante, prévoyez au moins trois litres par personne et par jour.
+
+## 3. Ce que nous faisons selon la vigilance canicule
+Les niveaux sont publiés par Météo-France. Les mesures de la partie 2 s’appliquent dès le niveau jaune.
+
+| Vigilance | Ce que nous faisons |
+|---|---|
+| Verte | Veille habituelle pendant l’été |
+| Jaune | Rappeler les consignes, rapprocher l’eau, ajouter des pauses au frais |
+| Orange | Appliquer les horaires aménagés, reporter les tâches les plus physiques, éviter le travail isolé |
+| Rouge | Réévaluer les risques chaque jour, poste par poste, et arrêter les travaux qui ne peuvent pas être faits en sécurité |
+
+Une forte chaleur dans un local peut exister sans alerte météo. Dans ce cas, les mesures s’appliquent aussi.
+
+## 4. Personnes plus fragiles
+L’âge, une grossesse, une maladie ou un traitement peuvent augmenter le risque. Chacun peut demander un aménagement ou contacter le médecin du travail, sans avoir à expliquer son état de santé à ses collègues ni à son responsable.
+
+**Contact avec les personnes seules :** {{isoles}}
+
+## 5. En cas de signe inquiétant
+**Signes à prendre au sérieux :** fatigue inhabituelle, maux de tête, vertiges, nausées, crampes, propos confus, peau très chaude.
+
+- **Arrêter** le travail et amener la personne au frais.
+- **Prévenir** immédiatement : {{signalement}}
+- **Rafraîchir** : enlever les vêtements en trop, mouiller la peau, ventiler.
+- **Faire boire** par petites gorgées, seulement si la personne est bien consciente.
+- **Ne jamais la laisser seule.**
+
+**Propos confus, perte de connaissance, convulsions ou état qui s’aggrave : appelez le 15 ou le 112 sans attendre.**
+
+**Secouristes :** {{secouristes}}
+
+## 6. Autres risques climatiques
+**Risques de notre site :** {{autres_risques}}
+**Mesures prévues :** {{protection}}
+
+## 7. Bilan après l’été
+| Ce qui a marché | Ce qui a manqué | À changer l’an prochain |
+|---|---|---|
+| | | |
+| | | |
+
+## Validation
+{{validation}}`,
+  },
+  {
+    id: '06-034',
+    description: 'Une trame à imprimer pour l’entretien prévu la première année, puis tous les quatre ans, avec l’état des lieux des huit ans.',
+    frequency: 'Première année, puis tous les quatre ans',
+    layout: 'ASSESSMENT',
+    tips: [
+      'Remplissez ici seulement l’organisation générale, puis imprimez un exemplaire par personne. Les réponses d’un salarié ne doivent pas être saisies dans cet espace partagé.',
+      'Cet entretien parle d’avenir. Il ne sert pas à évaluer le travail : gardez l’entretien annuel pour un autre moment.',
+      'Prévenez la personne au moins une semaine avant et donnez-lui les questions de la partie 1.',
+      'Un accord de branche ou d’entreprise peut prévoir d’autres règles : vérifiez votre convention collective.',
+    ],
+    fields: {
+      responsable: ['Personne qui organise les entretiens', '', 'Nom ou fonction'],
+      duree: ['Durée prévue', 'Environ une heure, sur le temps de travail'],
+      lieu: ['Lieu', '', 'Ex. un bureau fermé, au calme'],
+      opco: ['Votre opérateur de compétences (OPCO)', '', 'Ex. Opco EP, Akto, Atlas'],
+      cep: ['Contact pour le conseil en évolution professionnelle', 'mon-cep.org'],
+      classement: ['Où l’original est conservé', '', 'Ex. dossier du personnel, armoire fermée'],
+      evolutions: ['Évolutions prévues dans l’entreprise', '', 'Ex. nouveau logiciel, départ en retraite, nouveau service'],
+    },
+    markdown: `# Trame d’entretien de parcours professionnel
+
+**Entreprise :** {{nom_entreprise}}
+**Organisation :** {{responsable}}
+**Durée :** {{duree}}
+**Lieu :** {{lieu}}
+
+| À remplir à la main | |
+|---|---|
+| Nom et prénom du salarié | |
+| Poste et date d’entrée | |
+| Entretien mené par | |
+| Date de l’entretien | |
+| Date du précédent entretien | |
+
+**Motif de l’entretien**
+- ☐ Première année dans l’entreprise
+- ☐ Entretien des quatre ans
+- ☐ Retour après une longue absence (congé maternité, parental, longue maladie…)
+- ☐ Suite à la visite médicale de mi-carrière
+- ☐ Préparation de la fin de carrière
+- ☐ État des lieux des huit ans : remplir aussi la partie 7
+
+## 1. Questions à donner avant l’entretien
+- Qu’est-ce que vous savez faire aujourd’hui et que vous ne saviez pas faire il y a quatre ans ?
+- Quelles tâches voulez-vous garder, développer ou quitter ?
+- De quoi auriez-vous besoin pour travailler plus facilement ?
+- Où vous voyez-vous dans quelques années, ici ou ailleurs ?
+
+Pour vous préparer, vous pouvez rencontrer gratuitement un conseiller en évolution professionnelle : {{cep}}.
+
+## 2. Compétences et métier
+**Ce qui va changer dans l’entreprise :** {{evolutions}}
+
+| Sujet | Notes |
+|---|---|
+| Compétences et qualifications utilisées aujourd’hui | |
+| Compétences peu ou pas utilisées | |
+| Ce qui va évoluer dans le poste | |
+
+## 3. Situation et parcours
+| Sujet | Notes |
+|---|---|
+| Étapes importantes depuis le dernier entretien | |
+| Perspectives possibles dans l’entreprise | |
+
+## 4. Besoins de formation
+| Besoin | Pour le poste, une évolution ou un projet personnel | Échéance souhaitée |
+|---|---|---|
+| | | |
+| | | |
+| | | |
+
+## 5. Souhaits d’évolution
+| Sujet | Notes |
+|---|---|
+| Évolution, mobilité ou reconversion souhaitée | |
+| Bilan de compétences ou validation des acquis (VAE) | |
+
+**Informations à donner à la personne**
+- ☐ Son compte personnel de formation (CPF) et la façon de l’activer.
+- ☐ Les compléments que l’entreprise peut apporter à ce compte.
+- ☐ Le conseil en évolution professionnelle.
+
+## 6. Sujets à ajouter selon la situation
+- ☐ **Après la visite de mi-carrière :** adaptation du poste, prévention de l’usure, propositions du médecin du travail. L’entretien se tient dans les deux mois. L’employeur n’a pas accès aux données de santé.
+- ☐ **Dans les deux ans avant 60 ans, au premier entretien :** maintien dans l’emploi, temps partiel, retraite progressive.
+
+| Notes sur ces sujets | |
+|---|---|
+| | |
+
+## 7. État des lieux des huit ans
+| Au cours des huit dernières années | Oui ou non | Précisions |
+|---|---|---|
+| Les entretiens prévus ont eu lieu | | |
+| Au moins une formation a été suivie | | |
+| Une certification, même partielle, a été obtenue | | |
+| Le salaire ou le poste a progressé | | |
+
+À partir de 50 salariés, l’absence d’entretiens et de formation peut obliger l’employeur à verser un complément sur le CPF.
+
+## 8. Ce que nous décidons
+| Décision | Qui s’en occupe | Pour quand |
+|---|---|---|
+| | | |
+| | | |
+| | | |
+
+Une demande qui n’est pas retenue reçoit une réponse expliquée.
+
+## Signatures
+| Pour l’entreprise | Le salarié |
+|---|---|
+| Nom, date et signature | Nom, date et signature |
+| | |
+
+La signature du salarié confirme que l’entretien a eu lieu. Une copie lui est remise.
+
+**Conservation :** {{classement}}
+**Aide pour l’employeur :** {{opco}}`,
+  },
+  {
+    id: '06-023',
+    description: 'Les règles, les personnes à contacter et le traitement d’un signalement, en mots simples, pour prévenir et arrêter le harcèlement.',
+    frequency: 'Annuelle, et à chaque changement de contact',
+    layout: 'POLICY',
+    tips: [
+      'N’écrivez ici aucun nom de victime, de témoin ou de personne mise en cause. Un signalement se traite dans un dossier séparé et protégé.',
+      'Proposez deux contacts, si possible une femme et un homme, dont un hors de la direction.',
+      'Cette politique ne remplace pas l’information obligatoire : textes du code pénal, recours et coordonnées des services. Le site code.travail.gouv.fr propose un modèle d’affichage.',
+      'Faites relire ce texte par un spécialiste du droit du travail avant de le diffuser. S’il crée des règles de discipline, une procédure particulière peut s’appliquer.',
+    ],
+    fields: {
+      contact_1: ['Premier contact dans l’entreprise', '', 'Nom, fonction et téléphone'],
+      contact_2: ['Deuxième contact', '', 'Nom, fonction et téléphone'],
+      referent: ['Référent harcèlement, si l’entreprise en a un', '', 'Ex. référent du CSE, ou sans objet'],
+      medecin: ['Médecin du travail ou service de santé au travail', '', 'Nom, adresse et téléphone'],
+      inspection: ['Inspection du travail', '', 'Nom de l’agent, adresse et téléphone'],
+      defenseur: ['Défenseur des droits', '', 'Adresse et téléphone, à relever sur defenseurdesdroits.fr'],
+      delai_accuse: ['Délai de première réponse', 'deux jours ouvrés', 'Gardez un délai que vous pouvez tenir'],
+      delai_traitement: ['Délai visé pour terminer l’enquête', '', 'Ex. un mois, selon la situation'],
+      formation: ['Information de l’équipe', '', 'Ex. à l’embauche, puis une réunion chaque année'],
+      signataire: ['Signé par', '', 'Nom et fonction'],
+      lieu_date: ['Lieu et date', '', 'Ex. Paris, le 12 février 2027'],
+    },
+    markdown: `# Politique de lutte contre le harcèlement
+
+**Entreprise :** {{nom_entreprise}}
+
+## Notre règle
+Aucun harcèlement n’est accepté dans l’entreprise. Cette règle vaut pour tous : direction, salariés, intérimaires, stagiaires, clients et fournisseurs. Elle s’applique au bureau, en déplacement, dans les messages et pendant les moments conviviaux liés au travail.
+
+## De quoi parle-t-on ?
+| Situation | En mots simples | Exemples |
+|---|---|---|
+| Harcèlement moral | Des agissements répétés qui dégradent les conditions de travail et peuvent atteindre la dignité, la santé ou l’avenir professionnel | Humiliations, mise à l’écart, critiques incessantes, tâches retirées sans raison |
+| Harcèlement sexuel | Des propos ou comportements répétés, à connotation sexuelle ou sexiste, qui humilient ou créent une situation hostile | Remarques sur le corps, blagues sexuelles répétées, messages insistants |
+| Pression grave | Une pression, même unique, pour obtenir un acte sexuel | Promesse ou menace liée à un emploi, une prime ou un contrat |
+| Agissement sexiste | Un comportement lié au sexe d’une personne, qui porte atteinte à sa dignité | Mépris ou surnom lié au fait d’être une femme ou un homme |
+
+Une agression physique ou sexuelle est encore plus grave. Elle doit être signalée tout de suite, même si elle n’arrive qu’une fois. L’intention de « plaisanter » n’excuse pas les faits.
+
+Un désaccord ou une consigne de travail donnée avec respect n’est pas du harcèlement. En cas de doute, parlez-en.
+
+## Vous êtes concerné ou témoin
+- **En danger immédiat :** mettez-vous à l’abri et appelez le 17 ou le 112.
+- **Parlez-en** à la personne de votre choix, à l’oral ou par écrit.
+- **Notez** les dates, les lieux, les mots utilisés et les témoins éventuels.
+- **Gardez** les messages, sans les modifier.
+
+Vous n’avez pas à prouver les faits avant de demander de l’aide.
+
+## Les personnes à contacter
+| Contact | Coordonnées |
+|---|---|
+| Dans l’entreprise | {{contact_1}} |
+| Dans l’entreprise | {{contact_2}} |
+| Référent harcèlement | {{referent}} |
+| Médecin du travail | {{medecin}} |
+| Inspection du travail | {{inspection}} |
+| Défenseur des droits | {{defenseur}} |
+
+Si un contact est mis en cause, adressez-vous à un autre. Vous pouvez aussi saisir directement un service extérieur, le conseil de prud’hommes ou déposer plainte.
+
+## Ce que fait l’entreprise après un signalement
+- **Répondre :** la personne reçoit une première réponse sous {{delai_accuse}}.
+- **Protéger :** des mesures sont prises rapidement pour éviter tout nouveau contact difficile, sans pénaliser la personne qui signale.
+- **Vérifier :** chaque personne utile est entendue séparément, par des personnes qui ne sont pas impliquées. Une aide extérieure est demandée si nécessaire.
+- **Décider :** l’entreprise fait cesser les faits et sanctionne s’il y a lieu.
+- **Suivre :** la situation est revue ensuite avec la personne concernée.
+
+**Délai visé pour l’enquête :** {{delai_traitement}}
+
+## Nos garanties
+- **Discrétion :** seules les personnes qui doivent agir connaissent les informations. Le secret absolu ne peut pas être promis, car il faut parfois agir ou saisir la justice.
+- **Protection :** personne n’est sanctionné pour avoir subi, refusé, signalé ou raconté des faits de bonne foi.
+- **Équité :** la personne mise en cause est entendue, et aucune conclusion n’est tirée avant les vérifications.
+
+## Prévenir
+- Informer chaque nouvelle personne de cette politique.
+- Intervenir dès les premiers propos déplacés.
+- Prendre en compte ces risques dans le document unique.
+- Tenir à jour les contacts et l’affichage obligatoire.
+
+**Information de l’équipe :** {{formation}}
+
+## Signature
+| Nom et fonction | Lieu et date | Signature |
+|---|---|---|
+| {{signataire}} | {{lieu_date}} | |`,
+  },
+  {
+    id: '11-004',
+    description: 'Cinq fiches déjà commencées pour les fichiers les plus courants, avec les durées, les accès et les protections à vérifier.',
+    frequency: 'Annuelle, et à chaque nouvel usage',
+    layout: 'REGISTER',
+    tips: [
+      'Décrivez les fichiers, jamais leur contenu : aucun nom de client, de salarié ou de candidat dans ce registre.',
+      'Partez de l’usage (« gérer la paie »), pas du logiciel.',
+      'Les textes et les durées proposés sont des points de départ. Vérifiez-les, puis supprimez les fiches qui ne vous concernent pas.',
+      'La CNIL propose un modèle gratuit et des guides par sujet sur cnil.fr. Demandez de l’aide si vous traitez des données de santé ou surveillez des personnes.',
+    ],
+    fields: {
+      responsable: ['Responsable du traitement', '{entreprise}, représentée par sa direction'],
+      contact: ['Contact pour les données personnelles', '', 'Fonction, adresse e-mail et téléphone'],
+      dpo: ['Délégué à la protection des données (DPO)', '', 'Nom et contact, ou non désigné'],
+      date_maj: ['Date de mise à jour', '', 'Ex. 15 janvier 2027'],
+      clients_outil: ['Clients : où sont les données', '', 'Ex. logiciel de facturation, messagerie'],
+      clients_acces: ['Clients : qui y accède', '', 'Ex. direction, commercial, comptable'],
+      clients_duree: ['Clients : durée de conservation', 'Durée de la relation, puis archives. Factures : dix ans', 'À vérifier selon vos documents'],
+      prospects_outil: ['Prospects : où sont les données', '', 'Ex. outil d’envoi de lettres d’information'],
+      prospects_acces: ['Prospects : qui y accède', '', 'Ex. commercial'],
+      prospects_duree: ['Prospects : durée de conservation', 'Trois ans après le dernier contact', 'À vérifier selon vos pratiques'],
+      paie_outil: ['Personnel : où sont les données', '', 'Ex. logiciel de paie, armoire fermée'],
+      paie_acces: ['Personnel : qui y accède', '', 'Ex. direction, cabinet comptable'],
+      paie_duree: ['Personnel : durée de conservation', '', 'Durée du contrat, puis durées légales selon le document'],
+      candidats_outil: ['Candidats : où sont les données', '', 'Ex. boîte e-mail dédiée'],
+      candidats_acces: ['Candidats : qui y accède', '', 'Ex. direction, responsable du poste'],
+      candidats_duree: ['Candidats : durée de conservation', 'Deux ans au plus après le dernier contact, sauf demande contraire', 'À vérifier'],
+      fournisseurs_outil: ['Fournisseurs : où sont les données', '', 'Ex. logiciel de comptabilité'],
+      fournisseurs_acces: ['Fournisseurs : qui y accède', '', 'Ex. achats, comptabilité'],
+      fournisseurs_duree: ['Fournisseurs : durée de conservation', 'Durée de la relation, puis archives. Factures : dix ans', 'À vérifier selon vos documents'],
+      hors_ue: ['Données envoyées hors de l’Union européenne', '', 'Ex. outil américain, avec la garantie prévue, ou aucune'],
+      securite: ['Protections communes', '', 'Ex. mots de passe uniques, double vérification, sauvegarde chiffrée'],
+      prochaine_revue: ['Prochaine revue', '', 'Ex. janvier 2028'],
+    },
+    markdown: `# Registre des traitements de données personnelles
+
+**Entreprise :** {{nom_entreprise}}
+**Responsable du traitement :** {{responsable}}
+**Contact :** {{contact}}
+**Délégué à la protection des données :** {{dpo}}
+**Mis à jour le :** {{date_maj}}
+
+## À quoi sert ce registre
+Il liste les usages de données personnelles dans l’entreprise. Une donnée personnelle permet d’identifier quelqu’un : nom, e-mail professionnel nominatif, téléphone, photo, numéro de client.
+
+## Vue d’ensemble
+| N° | Usage | Personnes concernées |
+|---|---|---|
+| 1 | Gérer les clients et la facturation | Clients et leurs contacts |
+| 2 | Prospecter et envoyer des informations | Prospects et abonnés |
+| 3 | Gérer le personnel et la paie | Salariés, stagiaires |
+| 4 | Recruter | Candidats |
+| 5 | Gérer les fournisseurs | Contacts chez les fournisseurs |
+| 6 | | |
+| 7 | | |
+
+Autres usages à vérifier : site internet et mesure d’audience, vidéosurveillance, contrôle des accès, géolocalisation, jeux ou enquêtes.
+
+## 1. Gérer les clients et la facturation
+| Rubrique | Notre situation |
+|---|---|
+| Données | Identité, coordonnées professionnelles, commandes, factures, échanges |
+| Raison qui l’autorise | Contrat et obligations comptables |
+| Où | {{clients_outil}} |
+| Qui y accède ou les reçoit | {{clients_acces}} |
+| Conservation | {{clients_duree}} |
+
+## 2. Prospecter et envoyer des informations
+| Rubrique | Notre situation |
+|---|---|
+| Données | Identité, coordonnées, centres d’intérêt utiles, refus de recevoir des messages |
+| Raison qui l’autorise | Accord de la personne ou intérêt légitime, selon le cas |
+| Où | {{prospects_outil}} |
+| Qui y accède ou les reçoit | {{prospects_acces}} |
+| Conservation | {{prospects_duree}} |
+
+## 3. Gérer le personnel et la paie
+| Rubrique | Notre situation |
+|---|---|
+| Données | Identité, contrat, salaire, absences, coordonnées bancaires, numéro de sécurité sociale pour la paie |
+| Raison qui l’autorise | Contrat de travail et obligations légales |
+| Où | {{paie_outil}} |
+| Qui y accède ou les reçoit | Organismes sociaux et fiscaux, et : {{paie_acces}} |
+| Conservation | {{paie_duree}} |
+
+## 4. Recruter
+| Rubrique | Notre situation |
+|---|---|
+| Données | CV, lettre, notes d’entretien liées au poste |
+| Raison qui l’autorise | Démarches avant un contrat, intérêt légitime |
+| Où | {{candidats_outil}} |
+| Qui y accède ou les reçoit | {{candidats_acces}} |
+| Conservation | {{candidats_duree}} |
+
+## 5. Gérer les fournisseurs
+| Rubrique | Notre situation |
+|---|---|
+| Données | Identité et coordonnées des contacts, commandes, factures |
+| Raison qui l’autorise | Contrat et obligations comptables |
+| Où | {{fournisseurs_outil}} |
+| Qui y accède ou les reçoit | {{fournisseurs_acces}} |
+| Conservation | {{fournisseurs_duree}} |
+
+## Fiche à copier pour un autre usage
+| Rubrique | Notre situation |
+|---|---|
+| Usage et personnes concernées | |
+| Données, dont données sensibles | |
+| Raison qui l’autorise | |
+| Où, et avec quel prestataire | |
+| Qui y accède ou les reçoit | |
+| Conservation | |
+| Protections particulières | |
+
+## Règles communes
+**Transferts hors de l’Union européenne :** {{hors_ue}}
+**Protections :** {{securite}}
+
+- ☐ Chaque donnée demandée est vraiment utile.
+- ☐ Les personnes savent pourquoi leurs données sont utilisées et comment exercer leurs droits.
+- ☐ Les accès sont retirés quand une personne quitte l’entreprise.
+- ☐ Les contrats avec les prestataires prévoient la protection des données.
+- ☐ Les données trop anciennes sont supprimées.
+
+## En cas de perte, de vol ou d’envoi par erreur
+- **Agir :** limiter l’incident et prévenir le contact indiqué en haut de ce registre.
+- **Noter :** la nature de l’incident, les données et le nombre de personnes concernées, les conséquences et les mesures prises.
+- **Évaluer :** s’il existe un risque pour les personnes, prévenir la CNIL dans les meilleurs délais, si possible sous 72 heures.
+- **Informer :** si le risque est élevé, prévenir aussi les personnes concernées.
+
+## Suivi
+**Prochaine revue :** {{prochaine_revue}}
+
+| Date | Modification | Par |
+|---|---|---|
+| | | |
+| | | |`,
+  },
+  {
+    id: '11-020',
+    description: 'Dix réflexes à appliquer au quotidien et la marche à suivre dans la première heure d’une attaque, sur une fiche à afficher.',
+    frequency: 'Annuelle, et à chaque changement de contact',
+    layout: 'REPORT',
+    tips: [
+      'Imprimez cette fiche : en cas d’attaque, les ordinateurs ne seront peut-être plus accessibles.',
+      'N’écrivez jamais un mot de passe ni un code de secours dans ce document.',
+      'Commencez par deux réflexes : la double vérification sur la messagerie et une sauvegarde testée.',
+      'Une personne qui signale vite une erreur protège tout le monde. Remerciez-la, ne la sanctionnez pas.',
+    ],
+    fields: {
+      responsable: ['Personne à prévenir en premier', '', 'Nom et téléphone'],
+      remplacant: ['En son absence', '', 'Nom et téléphone'],
+      prestataire: ['Prestataire informatique', '', 'Nom et téléphone d’urgence'],
+      assurance: ['Assurance', '', 'Nom, téléphone et numéro du contrat'],
+      banque: ['Banque', '', 'Numéro d’urgence'],
+      sauvegarde: ['Ce qui est sauvegardé, et à quel rythme', '', 'Ex. devis, factures et clients, chaque nuit'],
+      copie: ['Où se trouve la copie déconnectée', '', 'Ex. disque rangé hors du bureau'],
+      dernier_test: ['Dernier test de restauration', '', 'Date et résultat'],
+      prochain_test: ['Prochain test', '', 'Ex. juin 2027'],
+      virement: ['Règle pour les virements et les changements de RIB', 'Rappeler la personne sur un numéro déjà connu, puis faire valider par une deuxième personne'],
+      sans_informatique: ['Comment travailler sans informatique', '', 'Ex. carnet de commandes papier, liste des clients imprimée et rangée'],
+    },
+    markdown: `# Fiche des réflexes de cybersécurité
+
+**Entreprise :** {{nom_entreprise}}
+**Personne à prévenir :** {{responsable}}
+**En son absence :** {{remplacant}}
+
+## Les dix réflexes
+- ☐ **Mots de passe :** un mot de passe long et différent pour chaque service, rangé dans un gestionnaire de mots de passe.
+- ☐ **Double vérification :** activée d’abord sur la messagerie, la banque et les comptes d’administration.
+- ☐ **Mises à jour :** installées sans attendre sur les ordinateurs, les téléphones et le site internet.
+- ☐ **Sauvegardes :** automatiques, avec une copie déconnectée du réseau.
+- ☐ **Messages :** on ne clique pas dans l’urgence. En cas de doute, on demande.
+- ☐ **Virements :** toute demande inhabituelle est vérifiée par un autre moyen.
+- ☐ **Accès :** chacun a son compte et seulement les accès utiles. Les accès sont coupés le jour d’un départ.
+- ☐ **Appareils :** verrouillage automatique, antivirus actif, disque chiffré sur les portables.
+- ☐ **Déplacements :** pas de document sensible sur un wifi public, ni de clé USB inconnue.
+- ☐ **Usages séparés :** les comptes personnels et professionnels ne sont pas mélangés.
+
+## Reconnaître un message suspect
+| Signe | Exemple |
+|---|---|
+| Urgence ou menace | « Votre compte sera fermé dans une heure » |
+| Demande inhabituelle | Un responsable réclame un virement secret |
+| Adresse étrange | Une lettre change dans le nom de l’expéditeur |
+| Lien ou pièce jointe inattendus | Une facture d’un fournisseur inconnu |
+| Demande de code ou de mot de passe | Une banque sérieuse ne le demande jamais |
+
+Un message bien écrit peut aussi être un piège. Même une voix connue peut être imitée.
+
+**Notre règle pour les virements :** {{virement}}
+
+## Nos sauvegardes
+| Sujet | Notre organisation |
+|---|---|
+| Données et rythme | {{sauvegarde}} |
+| Copie déconnectée | {{copie}} |
+| Dernier test de restauration | {{dernier_test}} |
+| Prochain test | {{prochain_test}} |
+
+Tester veut dire récupérer vraiment un fichier et l’ouvrir, pas seulement voir un message « sauvegarde réussie ».
+
+## En cas d’attaque : la première heure
+- **Isoler :** débrancher le câble réseau et couper le wifi de l’appareil. Ne pas l’éteindre, sauf consigne d’un spécialiste.
+- **Prévenir :** appeler la personne indiquée en haut, sans utiliser la messagerie touchée.
+- **Protéger :** débrancher les sauvegardes encore saines et changer les mots de passe depuis un autre appareil.
+- **Garder les preuves :** photographier l’écran, noter l’heure et ce qui s’est passé, ne rien effacer.
+- **Ne pas payer la rançon :** payer ne garantit pas de récupérer les données.
+- **Se faire aider :** faire le diagnostic sur 17cyber.gouv.fr, depuis un appareil sain.
+
+En cas de faux virement, appelez la banque immédiatement.
+
+## Les contacts utiles
+| Contact | Coordonnées |
+|---|---|
+| Prestataire informatique | {{prestataire}} |
+| Banque | {{banque}} |
+| Assurance | {{assurance}} |
+| Aide aux victimes | 17cyber.gouv.fr |
+
+## Les démarches
+- **Plainte :** la déposer rapidement. Pour être indemnisé par une assurance contre les cyberattaques, elle doit être déposée dans les 72 heures après la découverte de l’attaque.
+- **Données personnelles :** s’il existe un risque pour les personnes, prévenir la CNIL dans les meilleurs délais, si possible sous 72 heures.
+- **Clients et partenaires :** les prévenir s’ils peuvent être touchés, avec des faits vérifiés.
+
+## Continuer à travailler
+{{sans_informatique}}
+
+## Après l’incident
+| Ce qui s’est passé | Ce qui a manqué | Ce que nous changeons |
+|---|---|---|
+| | | |
+| | | |`,
+  },
 ];
 
 const byId = new Map(writtenDocuments.map(item => [item.id, item]));

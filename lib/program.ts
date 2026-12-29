@@ -169,7 +169,7 @@ export const programSteps: ProgramStep[] = [
         id: 'climat', title: 'Chaleur et climat', video: 'Fortes chaleurs : protéger l’équipe et l’activité',
         why: 'Les épisodes de chaleur touchent aussi les bureaux, les ateliers et les livraisons.',
         tasks: ['Évaluer le risque de chaleur pour chaque poste', 'Prévoir l’eau, les pauses et l’adaptation des horaires', 'Reporter ces mesures dans le document unique'],
-        documents: [soon('Fiche fortes chaleurs et risques climatiques', duty('Risque à évaluer dans le document unique'))],
+        documents: [written('08-029', 'Fiche fortes chaleurs et risques climatiques', duty('Risque à évaluer dans le document unique'))],
         proof: 'Le risque évalué et les mesures affichées.', indicator: 'Part de postes exposés équipés',
       },
       {
@@ -202,7 +202,7 @@ export const programSteps: ProgramStep[] = [
         id: 'securite', title: 'Santé et sécurité', video: 'Le document unique : un outil utile, pas un classeur',
         why: 'Les personnes qui font le travail connaissent les risques. Partez de leur quotidien.',
         tasks: ['Observer chaque poste avec la personne concernée', 'Noter les risques et les mesures dans le document unique', 'Choisir les premières actions et les dater'],
-        documents: [word('12', 'Trame DUERP', always), outline('07-003', 'Liste d’actions de prévention', duty('Obligatoire dès le premier salarié, programme annuel dès 50')), outline('07-007', 'Registre incidents et presqu’accidents'), outline('07-008', 'Fiche d’analyse d’accident')],
+        documents: [word('12', 'Trame DUERP', always), written('07-003', 'Plan d’actions de prévention', duty('Obligatoire dès le premier salarié, programme annuel dès 50')), outline('07-007', 'Registre incidents et presqu’accidents'), outline('07-008', 'Fiche d’analyse d’accident')],
         proof: 'Le document unique daté.', indicator: 'Nombre d’accidents et de jours d’arrêt',
       },
       {
@@ -223,14 +223,14 @@ export const programSteps: ProgramStep[] = [
         id: 'respect', title: 'Respect au travail', video: 'Harcèlement : reconnaître, réagir, protéger',
         why: 'Chacun doit savoir ce qui est interdit et à qui parler, avant qu’un problème arrive.',
         tasks: ['Afficher les règles et les contacts utiles', 'Désigner une personne à qui parler', 'Expliquer à l’équipe comment un signalement est traité'],
-        documents: [outline('06-023', 'Politique de lutte contre le harcèlement', essential), outline('06-024', 'Procédure de signalement du harcèlement')],
+        documents: [written('06-023', 'Politique de lutte contre le harcèlement', essential), outline('06-024', 'Procédure de signalement du harcèlement')],
         proof: 'L’information affichée.', indicator: 'Part de l’équipe informée',
       },
       {
         id: 'competences', title: 'Compétences', video: 'Préparer les métiers de demain dans une petite équipe',
         why: 'Si une seule personne sait faire, l’entreprise est fragile.',
         tasks: ['Lister les savoir-faire indispensables', 'Prévoir les entretiens de parcours professionnel', 'Choisir les formations de l’année'],
-        documents: [outline('06-034', 'Trame d’entretien de parcours professionnel', always), outline('06-032', 'Matrice de compétences'), outline('06-031', 'Plan de formation')],
+        documents: [written('06-034', 'Trame d’entretien de parcours professionnel', always), outline('06-032', 'Matrice de compétences'), outline('06-031', 'Plan de formation')],
         proof: 'Les entretiens signés : la première année, puis tous les quatre ans.', indicator: 'Heures de formation par salarié',
       },
       {
@@ -378,14 +378,14 @@ export const programSteps: ProgramStep[] = [
         id: 'donnees', title: 'Protéger les données', video: 'RGPD : les réflexes d’une petite entreprise',
         why: 'Fichiers clients, paie ou candidatures : toutes les entreprises gèrent des données personnelles.',
         tasks: ['Lister les fichiers qui contiennent des données personnelles', 'Supprimer ce qui n’est plus utile', 'Vérifier qui peut y accéder'],
-        documents: [outline('11-004', 'Registre des traitements RGPD', always), outline('11-001', 'Politique de protection des données personnelles'), outline('11-005', 'Procédure de violation de données')],
+        documents: [written('11-004', 'Registre des traitements RGPD', always), outline('11-001', 'Politique de protection des données personnelles'), outline('11-005', 'Procédure de violation de données')],
         proof: 'Le registre à jour.', indicator: 'Part de traitements vérifiés',
       },
       {
         id: 'cyber', title: 'Cybersécurité', video: 'Un clic de trop : éviter la panne et le vol de données',
         why: 'Une sauvegarde qui n’a jamais été testée peut manquer le jour où vous en avez besoin.',
         tasks: ['Activer la double vérification sur les comptes importants', 'Tester la restauration d’une sauvegarde', 'Expliquer à l’équipe comment repérer un message suspect'],
-        documents: [soon('Fiche des réflexes de cybersécurité', essential), outline('11-009', 'Plan de continuité informatique')],
+        documents: [written('11-020', 'Fiche des réflexes de cybersécurité', essential), outline('11-009', 'Plan de continuité informatique')],
         proof: 'Le compte rendu du test de sauvegarde.', indicator: 'Nombre de tests de restauration par an',
       },
       {

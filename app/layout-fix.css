@@ -71,3 +71,12 @@
   .button,.btn{width:100%}
   .mobileBar>a img{width:150px!important}
 }
+
+/* À l’impression, la page A4 est assez étroite pour déclencher l’affichage mobile :
+   la barre du menu se répétait sur chaque page et masquait des lignes. */
+@media print {
+  .mobileBar, .mobileAsideHead, .menuBackdrop { display: none !important; }
+  main.dash, main.dash > .dashMain, .dashMain .appCanvas, .dashMain .modulePage { background: #fff !important; padding: 0 !important; margin: 0 !important; min-height: 0 !important; }
+  /* Couverture des modèles : ses marges négatives la faisaient couper à gauche et en haut. */
+  .brandDocument .brandDocumentHeader { margin: 0 !important; padding: 14mm 10mm 24mm !important; }
+}
