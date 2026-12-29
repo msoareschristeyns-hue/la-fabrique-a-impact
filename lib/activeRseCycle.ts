@@ -1,3 +1,4 @@
+import { isProgramBlock } from './program';
 import { supabase } from './supabase';
 
 export const rsePillars = [
@@ -97,7 +98,7 @@ export async function loadActiveRseCycle() {
   }
 
   // Aide facultative : son absence ne doit jamais bloquer le parcours.
-  const { data: learning } = await supabase.from('learning_resources').select('id,title,journey_step').eq('is_published', true).order('sort_order');
+  const { data: learning } = await supabase.from('learning_resources').select('id,title,journey_step,journey_block').eq('is_published', true).order('sort_order');
 
   const proofActionIds = new Set(proofs.map(proof => proof.action_id));
   const documentedPriorities = new Set(actions.filter(action => proofActionIds.has(action.id)).map(action => action.priority_id));
@@ -107,7 +108,7 @@ export async function loadActiveRseCycle() {
     ?? actions.find(action => action.expected_proof && !proofActionIds.has(action.id));
 
   return {
-    userId: user.id as string, companyId, company, lastSnapshotAt, learning: (learning ?? []) as LearningItem[], diagnostic, priorities, actions, carryOver, proofs, proofActionIds, documentedPriorities, coveredPillars,
+    userId: user.id as string, companyId, company, lastSnapshotAt, learning: ((learning ?? []) as (LearningItem & { journey_block: string })[]).filter(item => !isProgramBlock(item.journey_block)), diagnostic, priorities, actions, carryOver, proofs, proofActionIds, documentedPriorities, coveredPillars,
     nextAction, missingProof,
     completedActions: actions.filter(action => action.status === 'done').length,
   };
