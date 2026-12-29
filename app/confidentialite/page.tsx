@@ -18,7 +18,8 @@ export default function Confidentialite() {
       <thead><tr><th scope="col">Données</th><th scope="col">Pourquoi</th><th scope="col">Base légale</th></tr></thead>
       <tbody>
         <tr><td>Nom, prénom, e-mail, entreprise, mot de passe chiffré</td><td>Créer votre compte et vous connecter</td><td>Exécution du contrat</td></tr>
-        <tr><td>Diagnostic, priorités, actions, responsables, mesures et documents</td><td>Fournir votre espace RSE</td><td>Exécution du contrat</td></tr>
+        <tr><td>Secteur, effectif et, si vous l’indiquez, SIRET de l’entreprise</td><td>Adapter votre parcours et vos documents</td><td>Exécution du contrat</td></tr>
+        <tr><td>Diagnostic, priorités, actions, responsables, coûts, gains, mesures et documents</td><td>Fournir votre espace RSE</td><td>Exécution du contrat</td></tr>
         <tr><td>Preuves que vous déposez</td><td>Les conserver et les relier à vos actions</td><td>Exécution du contrat</td></tr>
         <tr><td>Données techniques de connexion</td><td>Protéger le service</td><td>Intérêt légitime de sécurité</td></tr>
       </tbody>

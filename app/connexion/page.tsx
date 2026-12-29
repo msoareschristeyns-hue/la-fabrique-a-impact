@@ -26,7 +26,17 @@ export default function ConnexionPage() {
         const { data, error: sessionError } = await supabase.auth.getSession();
         if (!active) return;
         if (data.session && !sessionError) {
-          router.replace('/dashboard/');
+          // The stored session may belong to a deleted account: ask the server before
+          // redirecting, otherwise the private space would send the visitor straight back here.
+          const { data: { user }, error: userError } = await supabase.auth.getUser();
+          if (!active) return;
+          const refused = userError?.name === 'AuthSessionMissingError' || userError?.status === 401 || userError?.status === 403;
+          if (user || !refused) {
+            router.replace('/dashboard/');
+            return;
+          }
+          await supabase.auth.signOut({ scope: 'local' });
+          if (active) setError('Votre session n’est plus valable. Reconnectez-vous.');
           return;
         }
         if (returnedWithError || returnedWithCode) {
