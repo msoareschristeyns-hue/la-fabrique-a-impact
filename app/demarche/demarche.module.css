@@ -39,6 +39,7 @@
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .step section { margin-top: 28px; }
 
+.understanding { display: grid; gap: 14px; max-width: 72ch; }
 .media { display: grid; gap: 14px; max-width: 620px; }
 .media article { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; }
 .media article > div:last-child { padding: 14px 16px; }
@@ -46,8 +47,6 @@
 .media p { margin-top: 4px; color: #47656d; font-size: 15px; }
 .media article a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 .media article a svg { width: 15px; }
-.soon { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border: 1px dashed #a9c2bb; border-radius: 12px; background: #f6faf8; }
-.soon svg { flex: none; width: 24px; color: #24705e; }
 .adminLink { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: #136279; font-weight: 700; }
 
 .priorities { margin-bottom: 14px; padding: 12px 16px; border-radius: 10px; background: #edf7f2; font-size: 15px; }
@@ -141,6 +140,7 @@
 .cadrageStatus { display: flex; align-items: center; gap: 8px; color: #1f614f; font-weight: 700; }
 .cadrageError { color: #9a2c28; }
 .example { padding: 14px 16px; border-left: 3px solid #3f8a6c; border-radius: 6px; background: #f6faf8; }
+.example p { margin-top: 4px; color: #47656d; }
 
 @media (max-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
