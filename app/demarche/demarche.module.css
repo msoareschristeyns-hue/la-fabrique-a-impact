@@ -90,6 +90,58 @@
 .moves svg { flex: none; width: 17px; }
 .moves .next { padding: 10px 18px; border-radius: 8px; background: #164b42; color: #fff; }
 
+
+.step .cadrage {
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid #c9e2d7;
+  border-radius: 12px;
+  background: #f1f8f4;
+}
+.cadrage p { max-width: 62ch; }
+.cadrageActions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cadrage > .cadrageActions { margin-top: 12px; }
+.cadrageButton, .cadrageSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #164b42;
+  border-radius: 8px;
+  background: #164b42;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.cadrageSecondary { border-color: #9ebeb2; background: #fff; color: #164b42; }
+.cadrageButton[hidden], .cadrageSecondary[hidden] { display: none; }
+.cadrageButton:hover { background: #103c35; color: #fff; }
+.cadrageSecondary:hover { background: #e4f2eb; }
+.cadrageButton:disabled, .cadrageSecondary:disabled { opacity: .65; cursor: wait; }
+.cadrageButton svg, .cadrageSecondary svg, .cadrageStatus svg { flex: none; width: 18px; }
+.cadrageForm { display: grid; gap: 16px; max-width: 650px; margin-top: 16px; }
+.cadrageForm label { display: grid; gap: 6px; font-size: 15px; }
+.cadrageForm textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #9ebeb2;
+  border-radius: 8px;
+  background: #fff;
+  color: #173f47;
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+.cadrageForm small { color: #47656d; font-weight: 400; }
+.cadrageStatus { display: flex; align-items: center; gap: 8px; color: #1f614f; font-weight: 700; }
+.cadrageError { color: #9a2c28; }
+.example { padding: 14px 16px; border-left: 3px solid #3f8a6c; border-radius: 6px; background: #f6faf8; }
+
 @media (max-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .steps ol { display: flex; flex-wrap: wrap; gap: 4px; }

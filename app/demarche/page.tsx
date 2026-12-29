@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState, type ComponentProps } from 'react';
 import { ArrowLeft, ArrowRight, Check, ExternalLink, FileText, FolderCheck, Minus, Video } from 'lucide-react';
+import { hasInitialCadrage, noteCadrageSlug } from '../../lib/noteCadrage';
+import QuickCadrage, { type Cadrage } from './QuickCadrage';
 import YoutubeCapsule, { youtubeId } from '../../components/YoutubeCapsule';
 import { useActiveRseCycle } from '../../components/useActiveRseCycle';
 import {
@@ -15,7 +17,14 @@ import { supabase } from '../../lib/supabase';
 import styles from './demarche.module.css';
 
 type Media = { id: string; title: string; description: string | null; resource_type: string; duration_minutes: number | null; url: string | null; journey_block: string };
-type Loaded = { progress: ProgramProgress; documents: Record<string, string>; media: Media[]; mediaFailed: boolean; admin: boolean };
+type Loaded = { progress: ProgramProgress; documents: Record<string, string>; cadrage?: Cadrage; media: Media[]; mediaFailed: boolean; admin: boolean };
+
+const startTheme = programSteps[0].themes[0];
+
+function progressWithCadrage(progress: ProgramProgress, cadrage?: Cadrage): ProgramProgress {
+  if (!cadrage || (cadrage.status !== 'completed' && !hasInitialCadrage(cadrage.values))) return progress;
+  return { ...progress, [taskKey(startTheme, 1)]: 'cadrage', [taskKey(startTheme, 2)]: 'cadrage' };
+}
 
 async function loadProgram(companyId: string, userId: string): Promise<Loaded> {
   const [saved, media, admin] = await Promise.all([
@@ -26,7 +35,9 @@ async function loadProgram(companyId: string, userId: string): Promise<Loaded> {
   ]);
   if (saved.error) throw saved.error;
   const rows = saved.data as { resource_slug: string; status: string; values: ProgramProgress | null }[];
+  const note = rows.find(row => row.resource_slug === noteCadrageSlug);
   return {
+    cadrage: note && { status: note.status, values: note.values ?? {} },
     progress: rows.find(row => row.resource_slug === programSlug)?.values ?? {},
     documents: Object.fromEntries(rows.map(row => [row.resource_slug, row.status])),
     // Les vidéos sont une aide : leur absence ne bloque pas le module.
@@ -36,12 +47,14 @@ async function loadProgram(companyId: string, userId: string): Promise<Loaded> {
 
 /** Relit l'avancement avant d'écrire, pour garder ce qu'un collègue vient de cocher. */
 async function saveTask(companyId: string, userId: string, key: string, checked: boolean): Promise<ProgramProgress> {
-  const { data, error } = await supabase.from('template_workspaces').select('values')
-    .eq('company_id', companyId).eq('resource_slug', programSlug).maybeSingle();
+  const { data, error } = await supabase.from('template_workspaces').select('resource_slug,values,status')
+    .eq('company_id', companyId).in('resource_slug', [programSlug, noteCadrageSlug]);
   if (error) throw error;
-  const values: ProgramProgress = { ...(data?.values as ProgramProgress | undefined) };
+  const values: ProgramProgress = { ...data.find(row => row.resource_slug === programSlug)?.values };
   if (checked) values[key] = new Date().toISOString(); else delete values[key];
-  const finished = programSteps.every(step => isStepDone(step, values));
+  const note = data.find(row => row.resource_slug === noteCadrageSlug);
+  const overall = progressWithCadrage(values, note && { status: note.status, values: note.values ?? {} });
+  const finished = programSteps.every(step => isStepDone(step, overall));
   const now = new Date().toISOString();
   const { error: saveError } = await supabase.from('template_workspaces').upsert({
     company_id: companyId, resource_slug: programSlug, template_title: programTitle, values,
@@ -85,7 +98,11 @@ function ThemeMedia({ theme, media, failed, admin }: { theme: ProgramTheme; medi
           && <a href={item.url} target="_blank" rel="noreferrer">Ouvrir le contenu<ExternalLink aria-hidden="true"/></a>}
       </div>
     </article>)}
-    {!media.length && <div className={styles.soon}>
+    {theme === startTheme && <div className={styles.example}>
+      <b>Un exemple dans une petite entreprise</b>
+      <p>Un client demande des preuves RSE à une PME industrielle. La direction désigne la responsable qualité comme référente et lui réserve deux heures par mois pour réunir les documents déjà disponibles. Elle commence par l’atelier et les achats, les deux activités visées par la demande du client.</p>
+    </div>}
+    {!media.length && theme !== startTheme && <div className={styles.soon}>
       <Video aria-hidden="true"/>
       <div><b>{failed ? 'Vidéo indisponible pour le moment' : 'Vidéo à venir'}</b><p>{theme.video}</p></div>
     </div>}
@@ -111,7 +128,7 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
     loadProgram(companyId, userId).then(loaded => {
       if (!current) return;
       setData(loaded);
-      setOpening(suggestedSteps(pillars).flatMap(step => step.themes).find(theme => !isThemeDone(theme, loaded.progress)) ?? programThemes[0]);
+      setOpening(suggestedSteps(pillars).flatMap(step => step.themes).find(theme => !isThemeDone(theme, progressWithCadrage(loaded.progress, loaded.cadrage))) ?? programThemes[0]);
     }).catch(() => { if (current) setFailed(true); });
     return () => { current = false; };
     // Les priorités ne servent qu'à choisir le thème ouvert à l'arrivée.
@@ -136,7 +153,9 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
   if (failed) return <div role="alert"><p>Votre avancement n’a pas pu être chargé.</p><button type="button" className="button" onClick={() => window.location.reload()}>Réessayer</button></div>;
   if (!data) return <p role="status">Chargement de votre démarche…</p>;
 
-  const { progress } = data;
+  const progress = progressWithCadrage(data.progress, data.cadrage);
+  const starting = theme === startTheme;
+  const cadrageRecorded = data.cadrage?.status === 'completed' || (data.cadrage && hasInitialCadrage(data.cadrage.values));
   const completed = programSteps.filter(item => isStepDone(item, progress)).length;
   const skipped = !!progress[skipKey(theme)];
   const position = programThemes.indexOf(theme);
@@ -201,6 +220,11 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
         <article key={theme.id}>
           <h3 ref={heading} tabIndex={-1}>{theme.title}</h3>
           <p>{theme.why}</p>
+          {starting && next && <QuickCadrage companyId={companyId} userId={userId} cadrage={data.cadrage}
+            onSaved={cadrage => setData(current => current && ({
+              ...current, cadrage, documents: { ...current.documents, [noteCadrageSlug]: cadrage.status },
+            }))}
+            next={<ThemeLink theme={next} className={styles.cadrageButton}>Continuer vers « Écouter son entourage »<ArrowRight aria-hidden="true"/></ThemeLink>}/>}
 
           <section aria-labelledby="comprendre"><h4 id="comprendre">Comprendre</h4>
             <ThemeMedia theme={theme} media={data.media.filter(item => item.journey_block === programBlock(theme))} failed={data.mediaFailed} admin={data.admin}/>
@@ -212,6 +236,7 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
               <ol>{cycle.priorities.map(priority => <li key={priority.id}>{priority.pillar}</li>)}</ol>
             </div>}
             {!skipped && <ul className={styles.tasks}>{theme.tasks.map((task, index) => {
+              if (starting && index > 0) return null;
               const key = taskKey(theme, index);
               return <li key={key}><label><input type="checkbox" checked={!!progress[key]} onChange={event => toggle(key, event.target.checked)}/><span>{task}</span></label></li>;
             })}</ul>}
@@ -227,11 +252,11 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
 
           <div className={styles.proof}><FolderCheck aria-hidden="true"/><dl><dt>Preuve à garder</dt><dd>{theme.proof}</dd><dt>Indicateur à suivre</dt><dd>{theme.indicator}</dd></dl></div>
 
-          <div className={styles.moves}>
+          {!(starting && cadrageRecorded) && <div className={styles.moves}>
             {previous ? <ThemeLink theme={previous}><ArrowLeft aria-hidden="true"/>Thème précédent</ThemeLink> : <span/>}
             {next ? <ThemeLink theme={next} className={styles.next}>{nextStep ? `Étape ${nextStep.id} : ${nextStep.title}` : next.title}<ArrowRight aria-hidden="true"/></ThemeLink>
               : <Link className={styles.next} href="/report/">Ouvrir ma synthèse<ArrowRight aria-hidden="true"/></Link>}
-          </div>
+          </div>}
         </article>
       </div>
     </div>
