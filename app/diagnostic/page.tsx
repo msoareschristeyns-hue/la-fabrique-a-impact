@@ -1,7 +1,8 @@
 'use client';
-import {useMemo,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import {AlertCircle,ArrowLeft,ArrowRight,CheckCircle2,ClipboardCheck} from 'lucide-react';
 import {supabase} from '../../lib/supabase';
+import {sizeBand,sizeBands} from '../../lib/companyProfile';
 import PilotageBar from '../../components/PilotageBar';
 import ResumePublicEvaluation from '../../components/ResumePublicEvaluation';
 
@@ -52,6 +53,22 @@ export default function Diagnostic(){
   const[answers,setAnswers]=useState<Record<string,number>>({});
   const[saving,setSaving]=useState(false);
   const[saveError,setSaveError]=useState('');
+  useEffect(()=>{
+    let active=true;
+    async function prefill(){
+      const{data:{user}}=await supabase.auth.getUser();
+      if(!user)return;
+      const{data}=await supabase.from('company_members').select('company_id,companies(sector,size_band,employee_count)').eq('user_id',user.id).limit(1).maybeSingle();
+      const company=(data as any)?.companies;
+      if(!active||!company)return;
+      const band=company.employee_count==null?(company.size_band||'').replace(' personnes',''):sizeBand(company.employee_count);
+      if(company.sector)setSector(current=>current||company.sector);
+      if(sizeBands.includes(band))setSize(current=>current||band);
+    }
+    // Simple confort : sans fiche lisible, le cadrage se remplit à la main.
+    void prefill().catch(()=>{});
+    return()=>{active=false};
+  },[]);
   const complete=!!(sector&&size&&maturity);
   const answered=Object.keys(answers).length;
   const score=useMemo(()=>Math.round((Object.values(answers).reduce((a,b)=>a+b,0)/(questions.length*2))*100)||0,[answers]);
@@ -107,7 +124,7 @@ export default function Diagnostic(){
       <div className="diagIntro"><ClipboardCheck/><div><span className="kicker">CADRAGE</span><h2>Votre entreprise</h2><p>Trois informations permettent d’adapter le calcul des priorités à votre contexte.</p></div></div>
       <div className="diagFields">
         <label>Secteur d’activité<select value={sector} onChange={e=>setSector(e.target.value)}><option value="">Sélectionner</option>{['Industrie','Commerce','Services','BTP','Transport & logistique','Autre'].map(x=><option key={x}>{x}</option>)}</select></label>
-        <label>Effectif<select value={size} onChange={e=>setSize(e.target.value)}><option value="">Sélectionner</option>{['1–9','10–49','50–249','250+'].map(x=><option key={x}>{x}</option>)}</select></label>
+        <label>Effectif<select value={size} onChange={e=>setSize(e.target.value)}><option value="">Sélectionner</option>{sizeBands.map(x=><option key={x}>{x}</option>)}</select></label>
         <label>Maturité actuelle<select value={maturity} onChange={e=>setMaturity(e.target.value)}><option value="">Sélectionner</option><option>Nous débutons</option><option>Quelques actions existent</option><option>Notre démarche est structurée</option></select></label>
       </div>
       <footer><span/><button className="pilotagePrimary" disabled={!complete} onClick={()=>setStep(1)}>Commencer les 18 questions <ArrowRight/></button></footer>
