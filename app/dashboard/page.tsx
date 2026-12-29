@@ -148,7 +148,7 @@ function CycleDashboard({ cycle }: { cycle: ActiveRseCycle & { diagnostic: NonNu
 
     <div className={styles.resources}>
       <Link href="/demarche/">
-        <div><b>Ma démarche pas à pas</b><p>Dix étapes, avec les documents et les preuves de chacune.</p></div>
+        <div><b>Ma démarche pas à pas</b><p>Huit étapes, dont les six piliers, avec leurs documents et leurs preuves.</p></div>
         <ArrowUpRight aria-hidden="true"/>
       </Link>
       <Link href="/library/plan/">

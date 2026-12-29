@@ -5,7 +5,7 @@ import DocumentPreviewNavigator from './DocumentPreviewNavigator';
 import DocumentThemeSelector from './DocumentThemeSelector';
 import DocumentMetadataPanel from './DocumentMetadataPanel';
 import DocumentVersionHistory from './DocumentVersionHistory';
-const sectionIcons=[Home,ClipboardCheck,ListChecks,FolderCheck,Megaphone];
+const sectionIcons=[Home,ClipboardCheck,Route,ListChecks,FolderCheck,Megaphone];
 function NavLink({href,label,Icon,active,current}:{href:string;label:string;Icon:LucideIcon;active:boolean;current:boolean}){
   return <Link className={active?'active':''} aria-current={current?'page':active?'true':undefined} href={href}><Icon/><span>{label}</span></Link>;
 }
@@ -14,7 +14,7 @@ function MainNav({pathname}:{pathname:string}){
   const section=sectionOf(pathname);
   const hasLearning=state.status==='ready'&&state.cycle.learning.length>0;
   const extra=hasLearning?[...resources,learning]:resources;
-  const extraIcons=[Route,Library,Bot,GraduationCap];
+  const extraIcons=[Library,Bot,GraduationCap];
   return <nav aria-label="Menu de l’espace"><div className="navGroup">{sections.map((item,index)=><NavLink key={item.label} href={item.tabs[0][0]} label={item.label} Icon={sectionIcons[index]} active={item===section} current={isOn(pathname,item.tabs[0][0])}/>)}</div>
     <div className="navGroup"><small>Ressources</small>{extra.map(([href,label],index)=><NavLink key={href} href={href} label={label} Icon={extraIcons[index]} active={isOn(pathname,href)} current={isOn(pathname,href)}/>)}</div></nav>;
 }
