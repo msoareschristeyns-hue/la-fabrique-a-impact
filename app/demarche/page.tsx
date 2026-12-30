@@ -65,11 +65,13 @@ async function saveTask(companyId: string, userId: string, key: string, checked:
 }
 
 /** Change de thème sans recharger la page ; le bouton Retour du navigateur continue de fonctionner. */
-function ThemeLink({ theme, ...props }: { theme: ProgramTheme } & Omit<ComponentProps<'a'>, 'href' | 'onClick'>) {
+function ThemeLink({ theme, onNavigate, ...props }: { theme: ProgramTheme; onNavigate?: () => void } & Omit<ComponentProps<'a'>, 'href' | 'onClick'>) {
   const href = `/demarche/?theme=${theme.id}`;
   return <a {...props} href={href} onClick={event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    if (window.location.pathname + window.location.search === href) return;
+    onNavigate?.();
     window.history.pushState(null, '', href);
   }}/>;
 }
@@ -130,6 +132,11 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
   const saving = useRef<Promise<void>>(Promise.resolve());
   const heading = useRef<HTMLHeadingElement>(null);
   const shown = useRef<string | null>(null);
+  const revealTheme = useRef(false);
+
+  function revealNextTheme() {
+    revealTheme.current = true;
+  }
 
   useEffect(() => {
     let current = true;
@@ -147,13 +154,14 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
   const theme = programThemes.find(item => item.id === params.get('theme')) ?? asked ?? opening;
   const step = programSteps.find(item => item.themes.includes(theme)) ?? programSteps[0];
 
-  // Au changement de thème, on revient au titre ; à la première ouverture, on ne bouge rien.
   useEffect(() => {
-    if (!data) return;
-    if (shown.current !== null && shown.current !== theme.id) {
-      setMessage('');
+    if (!data || shown.current === theme.id) return;
+    if (shown.current !== null) setMessage('');
+    // Les onglets conservent leur position. Les liens depuis le bas ouvrent le contenu.
+    if (revealTheme.current) {
+      revealTheme.current = false;
       heading.current?.focus({ preventScroll: true });
-      heading.current?.scrollIntoView({ block: 'start' });
+      heading.current?.scrollIntoView({ block: 'start', inline: 'nearest' });
     }
     shown.current = theme.id;
   }, [data, theme.id]);
@@ -270,8 +278,8 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
           <div className={styles.proof}><FolderCheck aria-hidden="true"/><dl><dt>Preuve à garder</dt><dd>{theme.proof}</dd><dt>Indicateur à suivre</dt><dd>{theme.indicator}</dd></dl></div>
 
           {!(starting && cadrageRecorded) && <div className={styles.moves}>
-            {previous ? <ThemeLink theme={previous}><ArrowLeft aria-hidden="true"/>Thème précédent</ThemeLink> : <span/>}
-            {next ? <ThemeLink theme={next} className={styles.next}>{nextStep ? `Étape ${nextStep.id} : ${nextStep.title}` : next.title}<ArrowRight aria-hidden="true"/></ThemeLink>
+            {previous ? <ThemeLink theme={previous} onNavigate={revealNextTheme}><ArrowLeft aria-hidden="true"/>Thème précédent</ThemeLink> : <span/>}
+            {next ? <ThemeLink theme={next} onNavigate={revealNextTheme} className={styles.next}>{nextStep ? `Étape ${nextStep.id} : ${nextStep.title}` : next.title}<ArrowRight aria-hidden="true"/></ThemeLink>
               : <Link className={styles.next} href="/report/">Ouvrir ma synthèse<ArrowRight aria-hidden="true"/></Link>}
           </div>}
         </article>
