@@ -22,8 +22,13 @@
 .appCanvas>.pillarResults{margin-bottom:20px!important}
 .appCanvas>.sectionTitle{margin-top:20px!important}
 
-/* Sticky sidebar remains independent from content scroll */
-.dash>aside{position:sticky!important;top:0!important;height:100vh!important}
+/* Le menu reste à portée pendant le défilement du contenu privé. */
+@media screen and (min-width:761px){
+  .dash{display:grid}
+  .dash>aside{position:fixed;inset:0 auto 0 0;width:var(--sidebar-width);height:100vh;height:100dvh;z-index:30}
+  .dash>aside nav{grid-template-columns:minmax(0,1fr)}
+  .dash>.dashMain{grid-column:2}
+}
 
 @media(max-width:1050px){
   :root{--app-gutter:26px}
