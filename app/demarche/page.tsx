@@ -3,66 +3,39 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState, type ComponentProps } from 'react';
-import { ArrowLeft, ArrowRight, Check, ExternalLink, FileText, FolderCheck, Minus, Video } from 'lucide-react';
-import { hasInitialCadrage, noteCadrageSlug } from '../../lib/noteCadrage';
-import QuickCadrage, { type Cadrage } from './QuickCadrage';
+import { ArrowLeft, ArrowRight, Check, ExternalLink, FileText, FolderCheck, LockKeyhole, Minus, Video } from 'lucide-react';
+import { noteCadrageSlug } from '../../lib/noteCadrage';
+import QuickCadrage from './QuickCadrage';
 import YoutubeCapsule, { youtubeId } from '../../components/YoutubeCapsule';
 import { useActiveRseCycle } from '../../components/useActiveRseCycle';
 import {
-  canSkip, doneTasks, doneThemes, isCore, isStepDone, isThemeDone, programBlock, programSlug, programSteps, programThemes, programTitle, skipKey, suggestedSteps, taskKey,
+  programBlock, programSteps, programThemes, programTitle, skipKey, taskKey,
   type ProgramDocument, type ProgramProgress, type ProgramTheme,
 } from '../../lib/program';
-import { documentGuides, firstDocumentByTheme, stepDocumentGuides } from '../../lib/programDocumentGuides';
-import type { ActiveRseCycle } from '../../lib/activeRseCycle';
+import { documentGuides, stepDocumentGuides } from '../../lib/programDocumentGuides';
+import { loadActiveRseCycle, type ActiveRseCycle } from '../../lib/activeRseCycle';
+import {
+  activeCycleActionsPending, canSkipProgramTheme, documentKey, firstIncompleteTheme, firstProgramDocument, hasProgramDiagnostic, hasSavedCadrage,
+  programDocumentValidated, programPosition, progressWithCadrage, relevantProgramDocument, requiredProgramDocuments, stepChecklist, validStepKey, validateProgramStep,
+  type ProgramEvidence,
+} from '../../lib/rseProgramFlow';
+import { loadProgramEvidence, saveProgramEvidence } from '../../lib/rseProgramProgress';
 import { supabase } from '../../lib/supabase';
 import styles from './demarche.module.css';
 
 type Media = { id: string; title: string; description: string | null; resource_type: string; duration_minutes: number | null; url: string | null; journey_block: string };
-type Loaded = { progress: ProgramProgress; documents: Record<string, string>; cadrage?: Cadrage; media: Media[]; mediaFailed: boolean; admin: boolean };
+type Loaded = ProgramEvidence & { media: Media[]; mediaFailed: boolean; admin: boolean };
 
 const startTheme = programSteps[0].themes[0];
 
-function progressWithCadrage(progress: ProgramProgress, cadrage?: Cadrage): ProgramProgress {
-  if (!cadrage || (cadrage.status !== 'completed' && !hasInitialCadrage(cadrage.values))) return progress;
-  return { ...progress, [taskKey(startTheme, 1)]: 'cadrage', [taskKey(startTheme, 2)]: 'cadrage' };
-}
-
 async function loadProgram(companyId: string, userId: string): Promise<Loaded> {
-  const [saved, media, admin] = await Promise.all([
-    supabase.from('template_workspaces').select('resource_slug,status,values').eq('company_id', companyId),
+  const [{ evidence }, media, admin] = await Promise.all([
+    loadProgramEvidence(companyId),
     supabase.from('learning_resources').select('id,title,description,resource_type,duration_minutes,url,journey_block')
       .eq('is_published', true).in('journey_block', programThemes.map(programBlock)).order('sort_order'),
     supabase.from('platform_admins').select('user_id').eq('user_id', userId).maybeSingle(),
   ]);
-  if (saved.error) throw saved.error;
-  const rows = saved.data as { resource_slug: string; status: string; values: ProgramProgress | null }[];
-  const note = rows.find(row => row.resource_slug === noteCadrageSlug);
-  return {
-    cadrage: note && { status: note.status, values: note.values ?? {} },
-    progress: rows.find(row => row.resource_slug === programSlug)?.values ?? {},
-    documents: Object.fromEntries(rows.map(row => [row.resource_slug, row.status])),
-    // Les vidéos sont une aide : leur absence ne bloque pas le module.
-    media: (media.data ?? []) as Media[], mediaFailed: !!media.error, admin: !!admin.data,
-  };
-}
-
-/** Relit l'avancement avant d'écrire, pour garder ce qu'un collègue vient de cocher. */
-async function saveTask(companyId: string, userId: string, key: string, checked: boolean): Promise<ProgramProgress> {
-  const { data, error } = await supabase.from('template_workspaces').select('resource_slug,values,status')
-    .eq('company_id', companyId).in('resource_slug', [programSlug, noteCadrageSlug]);
-  if (error) throw error;
-  const values: ProgramProgress = { ...data.find(row => row.resource_slug === programSlug)?.values };
-  if (checked) values[key] = new Date().toISOString(); else delete values[key];
-  const note = data.find(row => row.resource_slug === noteCadrageSlug);
-  const overall = progressWithCadrage(values, note && { status: note.status, values: note.values ?? {} });
-  const finished = programSteps.every(step => isStepDone(step, overall));
-  const now = new Date().toISOString();
-  const { error: saveError } = await supabase.from('template_workspaces').upsert({
-    company_id: companyId, resource_slug: programSlug, template_title: programTitle, values,
-    status: finished ? 'completed' : 'draft', completed_at: finished ? now : null, created_by: userId, updated_at: now,
-  }, { onConflict: 'company_id,resource_slug' });
-  if (saveError) throw saveError;
-  return values;
+  return { ...evidence, media: (media.data ?? []) as Media[], mediaFailed: !!media.error, admin: !!admin.data };
 }
 
 /** Change de thème sans recharger la page ; le bouton Retour du navigateur continue de fonctionner. */
@@ -87,7 +60,12 @@ function showCurrentLink(list: HTMLOListElement | HTMLUListElement | null) {
   }
 }
 
-function DocumentItem({ item, status, first = false }: { item: ProgramDocument; status?: string; first?: boolean }) {
+function DocumentItem({ item, status, first = false, required, validated, reference, onValidate, busy }: {
+  item: ProgramDocument; status?: string; first?: boolean; required: boolean; validated: boolean;
+  reference?: string; onValidate?: (reference: string) => Promise<boolean>; busy: boolean;
+}) {
+  const [entry, setEntry] = useState('');
+  const [entryError, setEntryError] = useState('');
   const guide = documentGuides[item.title];
   const pending = item.state === 'soon';
   const word = !item.slug && !pending;
@@ -106,7 +84,8 @@ function DocumentItem({ item, status, first = false }: { item: ProgramDocument; 
       {first && <small className={styles.documentPriority}>{pending ? 'À préparer en premier' : 'À traiter en premier'}</small>}
       <h5>{item.title}</h5>
       <div className={styles.documentMeta}>
-        <small className={status === 'completed' ? styles.ok : undefined}>{label}</small>
+        <small className={validated ? styles.ok : undefined}>{validated ? 'Validé' : label}</small>
+        {required && !validated && <small className={styles.essential}>Requis pour valider l’étape</small>}
         {level && <small className={item.duty ? styles.duty : styles.essential}>{level}</small>}
       </div>
       {guide && <p className={styles.documentPurpose}>{guide.purpose}</p>}
@@ -117,11 +96,26 @@ function DocumentItem({ item, status, first = false }: { item: ProgramDocument; 
           <p>{guide.fill}</p>
         </details>)}
       {item.href && <div className={styles.documentLinks}>
-        {cadrage && <a className={styles.documentLink} href="#cadrage">Aller au formulaire de cadrage<ArrowRight aria-hidden="true"/></a>}
+        {cadrage && onValidate && <a className={styles.documentLink} href="#cadrage">Aller au formulaire de cadrage<ArrowRight aria-hidden="true"/></a>}
         <Link className={styles.documentLink} href={item.href} aria-label={`${openLabel} · ${item.title}`}>
           {openLabel}<ArrowRight aria-hidden="true"/>
         </Link>
       </div>}
+      {reference && <p className={styles.validationReference}>Document validé · {reference}</p>}
+      {onValidate && !validated && <details className={styles.documentValidation}>
+        <summary>{word || pending ? 'Valider le document préparé' : 'Valider un document équivalent'}</summary>
+        <label>Référence ou emplacement du document
+          <input value={entry} onChange={event => { setEntry(event.target.value); setEntryError(''); }}
+            maxLength={180} placeholder="Ex. Note validée · dossier RSE partagé" disabled={busy}/>
+        </label>
+        {entryError && <p role="alert">{entryError}</p>}
+        <button className={styles.validateButton} type="button" disabled={busy} onClick={async () => {
+          if (!entry.trim()) { setEntryError('Indiquez où retrouver le document.'); return; }
+          const saved = await onValidate(entry.trim());
+          if (!saved) setEntryError('La validation n’a pas été enregistrée. Réessayez.');
+        }}>Confirmer la validation du document</button>
+      </details>}
+      {onValidate && reference && status !== 'completed' && <button className={styles.removeValidation} type="button" disabled={busy} onClick={() => { void onValidate(''); }}>Retirer la validation</button>}
     </div>
   </li>;
 }
@@ -165,8 +159,10 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
   const [data, setData] = useState<Loaded | null>(null);
   const [failed, setFailed] = useState(false);
   const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const [opening, setOpening] = useState<ProgramTheme>(programThemes[0]);
-  const saving = useRef<Promise<void>>(Promise.resolve());
+  const saving = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const shown = useRef<string | null>(null);
   const revealTheme = useRef(false);
@@ -182,20 +178,23 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
     loadProgram(companyId, userId).then(loaded => {
       if (!current) return;
       setData(loaded);
-      setOpening(suggestedSteps(pillars).flatMap(step => step.themes).find(theme => !isThemeDone(theme, progressWithCadrage(loaded.progress, loaded.cadrage))) ?? programThemes[0]);
+      const current = programPosition(loaded.progress).current;
+      setOpening(current ? firstIncompleteTheme(current, loaded, employees) : programSteps[programSteps.length - 1].themes[0]);
     }).catch(() => { if (current) setFailed(true); });
     return () => { current = false; };
-    // Les priorités ne servent qu'à choisir le thème ouvert à l'arrivée.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [companyId, userId]);
+  }, [companyId, userId, employees]);
 
   const asked = programSteps.find(item => String(item.id) === params.get('etape'))?.themes[0];
-  const theme = programThemes.find(item => item.id === params.get('theme')) ?? asked ?? opening;
-  const step = programSteps.find(item => item.themes.includes(theme)) ?? programSteps[0];
+  const requested = programThemes.find(item => item.id === params.get('theme')) ?? asked ?? opening;
+  const requestedStep = programSteps.find(item => item.themes.includes(requested)) ?? programSteps[0];
+  const journey = programPosition(data?.progress ?? {});
+  const locked = !!journey.current && requestedStep.id > journey.current.id;
+  const step = locked ? journey.current! : requestedStep;
+  const theme = locked && data ? firstIncompleteTheme(step, data, employees) : requested;
 
   useEffect(() => {
     if (!data || shown.current === theme.id) return;
-    if (shown.current !== null) setMessage('');
+    if (shown.current !== null) { setMessage(''); setError(''); }
     // Les onglets conservent leur position. Les liens depuis le bas ouvrent le contenu.
     if (revealTheme.current) {
       revealTheme.current = false;
@@ -220,54 +219,114 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
   if (failed) return <div role="alert"><p>Votre avancement n’a pas pu être chargé.</p><button type="button" className="button" onClick={() => window.location.reload()}>Réessayer</button></div>;
   if (!data) return <p role="status">Chargement de votre démarche…</p>;
 
-  const progress = progressWithCadrage(data.progress, data.cadrage);
+  const progress = progressWithCadrage(data);
   const starting = theme === startTheme;
-  const cadrageRecorded = data.cadrage?.status === 'completed' || (data.cadrage && hasInitialCadrage(data.cadrage.values));
-  const completed = programSteps.filter(item => isStepDone(item, progress)).length;
-  const skipped = !!progress[skipKey(theme)];
+  const note = startTheme.documents.find(item => item.slug === noteCadrageSlug);
+  const cadrageRecorded = hasSavedCadrage(data.cadrage) || (!!note && programDocumentValidated(data, startTheme, note));
+  const editable = journey.current?.id === step.id;
+  const checklist = stepChecklist(step, data, employees);
+  const pendingThemes = checklist.filter(item => !item.done);
+  const pendingActions = step.id === 1 ? activeCycleActionsPending(cycle.priorities, cycle.actions) : [];
+  const skipped = checklist.find(item => item.theme === theme)?.skipped;
   const position = programThemes.indexOf(theme);
   const previous = programThemes[position - 1];
-  const next = programThemes[position + 1];
-  const nextStep = next && !step.themes.includes(next) ? programSteps[step.id] : null;
-  const firstDocument = theme.documents.find(item => item.title === firstDocumentByTheme[theme.id]) ?? theme.documents[0];
+  const next = step.themes.includes(programThemes[position + 1]) ? programThemes[position + 1] : undefined;
+  const firstDocument = firstProgramDocument(theme);
+  const required = requiredProgramDocuments(theme, employees);
   const remainingDocuments = theme.documents.filter(item => item !== firstDocument);
-  const core = remainingDocuments.filter(item => isCore(item, employees));
-  const others = remainingDocuments.filter(item => !isCore(item, employees));
-  const list = (items: ProgramDocument[], first = false) => <ul className={styles.documents}>
-    {items.map(item => <DocumentItem key={item.title} item={item} first={first} status={item.slug && data.documents[item.slug]}/>)}
-  </ul>;
+  const core = remainingDocuments.filter(item => relevantProgramDocument(item, employees));
+  const others = remainingDocuments.filter(item => !relevantProgramDocument(item, employees));
+  const visiblePriorities = theme.id === 'priorites' || theme.id === 'plan' ? cycle.priorities
+    : step.themes[0] === theme ? cycle.priorities.filter(priority => priority.pillar === step.pillar) : [];
 
-  function toggle(key: string, checked: boolean) {
-    const apply = (on: boolean) => setData(current => {
-      if (!current) return current;
-      const values = { ...current.progress };
-      if (on) values[key] = new Date().toISOString(); else delete values[key];
-      return { ...current, progress: values };
-    });
-    apply(checked);
-    setMessage('Enregistrement…');
-    // Les clics rapprochés sont enregistrés l'un après l'autre.
-    saving.current = saving.current.then(() => saveTask(companyId, userId, key, checked)).then(
-      () => setMessage('Avancement enregistré.'),
-      () => { apply(!checked); setMessage('L’enregistrement a échoué. Vérifiez votre connexion et réessayez.'); },
-    );
+  function assertCurrent(current: ProgramEvidence) {
+    if (programPosition(current.progress).current?.id !== step.id) {
+      throw new Error('Cette étape a été validée depuis votre dernière ouverture. Rechargez la page pour voir la suite.');
+    }
   }
 
+  async function save(change: (current: ProgramEvidence) => ProgramProgress, verify?: () => Promise<void>) {
+    if (saving.current) return false;
+    saving.current = true;
+    setBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      if (verify) await verify();
+      const updated = await saveProgramEvidence(companyId, userId, current => {
+        assertCurrent(current);
+        return change(current);
+      });
+      setData(current => current && ({ ...current, ...updated }));
+      setMessage('Avancement enregistré.');
+      return true;
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'L’enregistrement a échoué. Vérifiez votre connexion et réessayez.');
+      return false;
+    } finally {
+      saving.current = false;
+      setBusy(false);
+    }
+  }
+
+  function toggle(key: string, checked: boolean) {
+    void save(current => {
+      const result = { ...current.progress };
+      if (checked) result[key] = new Date().toISOString();
+      else delete result[key];
+      return result;
+    });
+  }
+
+  async function validateStep() {
+    if (!editable || pendingThemes.length || pendingActions.length || saving.current) return;
+    const saved = await save(current => validateProgramStep(step, current, employees), step.id === 1 ? async () => {
+      const latest = await loadActiveRseCycle();
+      if (latest.companyId !== companyId || !hasProgramDiagnostic(latest.diagnostic, latest.priorities)
+        || activeCycleActionsPending(latest.priorities, latest.actions).length > 0) {
+        throw new Error('Vérifiez qu’une action est prévue pour chacune des trois priorités.');
+      }
+    } : undefined);
+    if (!saved) return;
+    const following = programSteps.find(item => item.id === step.id + 1);
+    if (following) {
+      revealNextTheme();
+      window.history.pushState(null, '', `/demarche/?theme=${following.themes[0].id}`);
+    }
+  }
+
+  const list = (items: ProgramDocument[], first = false) => <ul className={styles.documents}>
+    {items.map(item => {
+      const key = documentKey(theme, item);
+      return <DocumentItem key={item.title} item={item} first={first} required={required.includes(item)}
+        status={item.slug && data.documents[item.slug]} validated={programDocumentValidated(data, theme, item)}
+        reference={data.progress[key]} busy={busy} onValidate={editable && !skipped ? reference => save(current => {
+          const result = { ...current.progress };
+          if (reference) result[key] = reference;
+          else delete result[key];
+          return result;
+        }) : undefined}/>;
+    })}
+  </ul>;
+
   return <>
-    {!cycle.diagnostic && <p className={styles.notice}>Le diagnostic donne vos trois priorités : c’est le point de départ. <Link href="/diagnostic/">Faire mon diagnostic</Link></p>}
+    {locked && <p className={styles.notice} role="status">L’étape demandée est verrouillée. Validez d’abord l’étape {step.id}, « {step.title} ».</p>}
     <div className={styles.progress}>
-      <b>{completed} étape{completed > 1 ? 's' : ''} terminée{completed > 1 ? 's' : ''} sur {programSteps.length}</b>
-      <div aria-hidden="true"><i style={{ width: `${programThemes.filter(item => isThemeDone(item, progress)).length / programThemes.length * 100}%` }}/></div>
+      <b>{journey.completed} sur {journey.total} étapes validées</b>
+      <div aria-hidden="true"><i style={{ width: `${journey.completed / journey.total * 100}%` }}/></div>
     </div>
+    {!journey.current && <p className={styles.completion}>Les huit étapes sont validées. <Link href="/report/">Ouvrir ma synthèse RSE</Link></p>}
     <div className={styles.layout}>
       <nav className={styles.steps} aria-label="Les huit étapes">
         <ol ref={stepsList}>{programSteps.map(item => {
-          const done = isStepDone(item, progress);
-          const count = doneThemes(item, progress);
-          return <li key={item.id}><ThemeLink theme={item.themes.find(entry => !isThemeDone(entry, progress)) ?? item.themes[0]} aria-current={item === step ? 'step' : undefined} className={done ? styles.stepDone : undefined}>
-            <span aria-hidden="true">{done ? <Check/> : item.id}</span>
-            <div><b>{item.title}</b><small>{done ? 'Terminée' : `${count} thème${count > 1 ? 's' : ''} sur ${item.themes.length}`}</small>{item.pillar && pillars.includes(item.pillar) && <em>Votre priorité</em>}</div>
-          </ThemeLink></li>;
+          const done = item.id <= journey.completed;
+          const inaccessible = !!journey.current && item.id > journey.current.id;
+          const title = <div><b>{item.title}</b><small>{done ? 'Validée' : inaccessible ? 'Verrouillée' : 'À valider'}</small>{item.pillar && pillars.includes(item.pillar) && <em>Votre priorité</em>}</div>;
+          return <li key={item.id}>{inaccessible
+            ? <div className={styles.stepLocked}><span aria-hidden="true"><LockKeyhole/></span>{title}</div>
+            : <ThemeLink theme={firstIncompleteTheme(item, data, employees)} aria-current={item === step ? 'step' : undefined} className={done ? styles.stepDone : undefined}>
+              <span aria-hidden="true">{done ? <Check/> : item.id}</span>{title}
+            </ThemeLink>}</li>;
         })}</ol>
       </nav>
 
@@ -280,10 +339,11 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
 
         <nav className={styles.themes} aria-label={`Thèmes de l’étape ${step.id}`}>
           <ul ref={themesList}>{step.themes.map(item => {
-            const done = isThemeDone(item, progress);
+            const result = checklist.find(entry => entry.theme === item)!;
+            const done = result.done || !editable;
             return <li key={item.id}><ThemeLink theme={item} aria-current={item === theme ? 'true' : undefined}>
-              {progress[skipKey(item)] ? <Minus aria-hidden="true"/> : done ? <Check aria-hidden="true"/> : null}{item.title}
-              {done && <span className={styles.hidden}>{progress[skipKey(item)] ? ', non concerné' : ', terminé'}</span>}
+              {result.skipped ? <Minus aria-hidden="true"/> : done ? <Check aria-hidden="true"/> : null}{item.title}
+              {done && <span className={styles.hidden}>{result.skipped ? ', non concerné' : ', terminé'}</span>}
             </ThemeLink></li>;
           })}</ul>
         </nav>
@@ -291,7 +351,7 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
         <article key={theme.id}>
           <h3 ref={heading} tabIndex={-1}>{theme.title}</h3>
           <p>{theme.why}</p>
-          {starting && next && <QuickCadrage companyId={companyId} userId={userId} cadrage={data.cadrage}
+          {starting && editable && next && <QuickCadrage companyId={companyId} userId={userId} cadrage={data.cadrage}
             onSaved={cadrage => setData(current => current && ({
               ...current, cadrage, documents: { ...current.documents, [noteCadrageSlug]: cadrage.status },
             }))}
@@ -303,26 +363,33 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
 
           <section aria-labelledby="agir"><h4 id="agir">Agir</h4>
             <p className={styles.actionGoal}>{step.actionGoal}</p>
-            {theme.id === 'priorites' && cycle.priorities.length > 0 && <div className={styles.priorities}>
-              <b>Vos priorités actuelles</b>
-              <ol>{cycle.priorities.map(priority => <li key={priority.id}>{priority.pillar}</li>)}</ol>
+            {visiblePriorities.length > 0 && <div className={styles.priorities}>
+              <b>Actions issues du diagnostic</b>
+              <ul>{visiblePriorities.map(priority => {
+                const actions = cycle.actions.filter(action => action.priority_id === priority.id);
+                return <li key={priority.id}><strong>{priority.title || priority.pillar}</strong>
+                  {actions.length ? <ul>{actions.map(action => <li key={action.id}><Link href={`/actions/#action-${action.id}`}>{action.title}</Link>
+                    <small> · {action.status === 'done' ? 'Terminée' : action.owner_name || 'Responsable à préciser'}{action.due_date ? ` · ${new Date(`${action.due_date}T00:00:00`).toLocaleDateString('fr-FR')}` : ''}</small>
+                  </li>)}</ul> : <p>Aucune action retenue. <Link href="/diagnostic/#priorites">Choisir une action</Link></p>}
+                </li>;
+              })}</ul>
+              <Link className={styles.more} href="/actions/">Ouvrir le plan d’action<ArrowRight aria-hidden="true"/></Link>
             </div>}
             {!skipped && <ul className={styles.tasks}>{theme.tasks.map((task, index) => {
               if (starting && index > 0) return null;
               const key = taskKey(theme, index);
               return <li key={key}><label>
-                <input type="checkbox" checked={!!progress[key]} aria-labelledby={`${key}-libelle`} aria-describedby={`${key}-aide`} onChange={event => toggle(key, event.target.checked)}/>
+                <input type="checkbox" disabled={!editable || busy} checked={!!progress[key]} aria-labelledby={`${key}-libelle`} aria-describedby={`${key}-aide`} onChange={event => toggle(key, event.target.checked)}/>
                 <span><b id={`${key}-libelle`}>{task}</b><small id={`${key}-aide`}>{theme.actionGuidance[index]}</small></span>
               </label></li>;
             })}</ul>}
-            {starting && !cadrageRecorded && <div className={styles.cadrageGuide}>
+            {starting && editable && !cadrageRecorded && <div className={styles.cadrageGuide}>
               <p>{theme.actionGuidance[1]}</p>
               <p>{theme.actionGuidance[2]}</p>
               <a className={styles.more} href="#cadrage">Revenir au formulaire de cadrage<ArrowRight aria-hidden="true"/></a>
             </div>}
-            {(skipped || canSkip(step, theme, employees)) && <label className={styles.skip}><input type="checkbox" checked={skipped} onChange={event => toggle(skipKey(theme), event.target.checked)}/><span>Mon entreprise n’est pas concernée par ce thème</span></label>}
-            <p className={styles.status} role="status">{message}</p>
-            {theme.link && <Link className={styles.more} href={theme.link.href}>{theme.link.label}<ArrowRight aria-hidden="true"/></Link>}
+            {(skipped || canSkipProgramTheme(step, theme, employees)) && <label className={styles.skip}><input type="checkbox" disabled={!editable || busy} checked={!!skipped} onChange={event => toggle(skipKey(theme), event.target.checked)}/><span>Mon entreprise n’est pas concernée par ce thème</span></label>}
+            {theme.link && <Link className={styles.more} href={theme.link.href === '/priorities/' ? '/diagnostic/#priorites' : theme.link.href}>{theme.link.label}<ArrowRight aria-hidden="true"/></Link>}
           </section>
 
           <section aria-labelledby="documents"><h4 id="documents">Vos documents</h4>
@@ -334,11 +401,27 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
 
           <div className={styles.proof}><FolderCheck aria-hidden="true"/><dl><dt>Preuve à garder</dt><dd>{theme.proof}</dd><dt>Indicateur à suivre</dt><dd>{theme.indicator}</dd></dl></div>
 
-          {!(starting && cadrageRecorded) && <div className={styles.moves}>
+          <section className={styles.stageValidation} aria-labelledby="validation-etape">
+            <h4 id="validation-etape">{editable ? 'Validation de l’étape' : 'Étape validée'}</h4>
+            {editable ? <>
+              {pendingThemes.length > 0 && <ul>{pendingThemes.map(({ theme: item, tasks, docs }) => <li key={item.id}>
+                {item === theme ? <a href={tasks ? '#agir' : '#documents'}>{item.title}</a>
+                  : <ThemeLink theme={item} onNavigate={revealNextTheme}>{item.title}</ThemeLink>}
+                {' · '}{[tasks ? `${tasks} action${tasks > 1 ? 's' : ''} à confirmer` : '', docs.length ? `${docs.length} document${docs.length > 1 ? 's' : ''} à valider` : ''].filter(Boolean).join(' et ')}
+              </li>)}</ul>}
+              {pendingActions.length > 0 && <p><Link href="/diagnostic/#priorites">Choisissez une action, un responsable et une échéance pour chacune de vos trois priorités.</Link></p>}
+              <button className={styles.validateButton} type="button" onClick={validateStep}
+                disabled={busy || pendingThemes.length > 0 || pendingActions.length > 0}>
+                {step.id === programSteps.length ? 'Valider la démarche RSE' : `Valider l’étape ${step.id} et continuer`}
+              </button>
+            </> : <p>Validée le {new Date(data.progress[validStepKey(step)]).toLocaleDateString('fr-FR')}.</p>}
+            {error && <p className={styles.validationError} role="alert">{error}</p>}
+            {message && <p className={styles.status} role="status">{message}</p>}
+          </section>
+          <div className={styles.moves}>
             {previous ? <ThemeLink theme={previous} onNavigate={revealNextTheme}><ArrowLeft aria-hidden="true"/>Thème précédent</ThemeLink> : <span/>}
-            {next ? <ThemeLink theme={next} onNavigate={revealNextTheme} className={styles.next}>{nextStep ? `Étape ${nextStep.id} : ${nextStep.title}` : next.title}<ArrowRight aria-hidden="true"/></ThemeLink>
-              : <Link className={styles.next} href="/report/">Ouvrir ma synthèse<ArrowRight aria-hidden="true"/></Link>}
-          </div>}
+            {next && <ThemeLink theme={next} onNavigate={revealNextTheme} className={styles.next}>{next.title}<ArrowRight aria-hidden="true"/></ThemeLink>}
+          </div>
         </article>
       </div>
     </div>
@@ -350,10 +433,12 @@ export default function ProgramPage() {
   return <div className="modulePage">
     <div className={styles.head}>
       <h1>{programTitle}</h1>
-      <p>Après le diagnostic, tirez les grandes lignes, puis avancez pilier par pilier. Commencez par vos priorités : toutes les étapes restent ouvertes.</p>
+      <p>Avancez dans l’ordre des huit étapes. Les actions et les documents requis de l’étape en cours débloquent la suivante après validation.</p>
     </div>
     {state.status === 'loading' && <p role="status">Chargement de votre démarche…</p>}
     {state.status === 'error' && <p role="alert">{state.message}</p>}
-    {state.status === 'ready' && <Suspense fallback={<p role="status">Chargement de votre démarche…</p>}><Program cycle={state.cycle}/></Suspense>}
+    {state.status === 'ready' && (hasProgramDiagnostic(state.cycle.diagnostic, state.cycle.priorities)
+      ? <Suspense fallback={<p role="status">Chargement de votre démarche…</p>}><Program key={state.cycle.companyId} cycle={state.cycle}/></Suspense>
+      : <p className={styles.notice}>Faites d’abord votre diagnostic pour obtenir vos priorités. <Link href={state.cycle.diagnostic ? '/diagnostic/?nouveau=1' : '/diagnostic/'}>Lancer mon diagnostic</Link></p>)}
   </div>;
 }
