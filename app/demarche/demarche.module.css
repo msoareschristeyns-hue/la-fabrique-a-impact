@@ -8,7 +8,7 @@
 .progress div { height: 8px; overflow: hidden; border-radius: 8px; background: #dfeae6; }
 .progress i { display: block; height: 100%; border-radius: 8px; background: #3f8a6c; }
 
-.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px; align-items: start; margin-bottom: 80px; }
+.layout { display: grid; grid-template-columns: clamp(185px, 24%, 260px) minmax(0, 1fr); gap: clamp(14px, 2vw, 24px); align-items: start; margin-bottom: 80px; }
 
 .steps ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .steps a { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; min-height: 52px; padding: 8px 10px; border-radius: 10px; color: #173f47; text-decoration: none; }
@@ -21,20 +21,20 @@
 .steps small { color: #55717a; font-size: 13px; }
 .steps em { display: block; color: #8a4b12; font-size: 13px; font-style: normal; font-weight: 700; }
 
-.step { padding: clamp(18px, 3vw, 34px); border: 1px solid var(--line); border-radius: 16px; background: #fff; color: #173f47; }
+.step { min-width: 0; padding: clamp(16px, 2.4vw, 32px); border: 1px solid var(--line); border-radius: 16px; background: #fff; color: #173f47; overflow-wrap: anywhere; }
 .intro small { color: #24705e; font-size: 14px; font-weight: 700; }
 .step h2 { margin: 6px 0 10px; font-size: clamp(26px, 3vw, 34px); line-height: 1.15; }
-.step h3 { margin: 0 0 8px; font-size: 24px; line-height: 1.2; scroll-margin-top: 90px; }
+.step h3 { margin: 0 0 8px; font-size: clamp(21px, 2vw, 24px); line-height: 1.2; scroll-margin-top: 24px; }
 .step h3:focus { outline: none; }
 .step h4 { margin: 0 0 12px; font-size: 18px; }
 .step p { margin: 0; line-height: 1.55; }
-.step .goal { max-width: 680px; color: #47656d; font-size: 17px; }
+.step .goal { max-width: 680px; color: #47656d; font-size: clamp(15px, 1.25vw, 17px); }
 
 .themes { margin: 20px 0 26px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
 .themes ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.themes a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px; border: 1px solid #a9c2bb; border-radius: 22px; color: #173f47; font-size: 15px; text-decoration: none; }
+.themes a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px; border: 1px solid #a9c2bb; border-radius: 22px; color: #173f47; font-size: 15px; font-weight: 600; text-decoration: none; }
 .themes a:hover { background: #eef5f2; }
-.themes a[aria-current] { border-color: #164b42; background: #164b42; color: #fff; font-weight: 700; }
+.themes a[aria-current] { border-color: #164b42; background: #164b42; color: #fff; }
 .themes svg { width: 16px; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .step section { margin-top: 28px; }
@@ -81,7 +81,7 @@
 .more svg { width: 16px; }
 
 .documents a,
-.documents div { display: grid; grid-template-columns: 22px 1fr 18px; gap: 12px; align-items: center; min-height: 56px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; color: #173f47; text-decoration: none; }
+.documents div { display: grid; grid-template-columns: 22px minmax(0, 1fr) 18px; gap: 12px; align-items: center; min-height: 56px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; color: #173f47; text-decoration: none; }
 .documents a:hover { border-color: #93c4b0; background: #f7fbf9; }
 .documents svg { width: 100%; color: #24705e; }
 .documents b { display: block; font-size: 16px; }
@@ -160,17 +160,31 @@
 .example { padding: 14px 16px; border-left: 3px solid #3f8a6c; border-radius: 6px; background: #f6faf8; }
 .example p { margin-top: 4px; color: #47656d; }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
-  .steps ol { display: flex; flex-wrap: wrap; gap: 4px; }
-  .steps a { grid-template-columns: 30px; min-height: 46px; }
-  .steps a[aria-current] { grid-template-columns: 30px auto; }
-  .steps a:not([aria-current]) div { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .steps ol, .themes ul {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 3px 3px 7px;
+    scrollbar-width: thin;
+    scroll-snap-type: x proximity;
+  }
+  .steps li, .themes li { flex: none; scroll-snap-align: start; }
+  .steps a { grid-template-columns: 30px minmax(0, 1fr); min-height: 44px; max-width: 205px; padding: 6px 9px; }
+  .steps b { font-size: 13px; }
   .steps li { position: relative; }
+  .steps small, .steps em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .themes { margin: 16px 0 20px; padding-bottom: 12px; }
+  .themes a { font-size: 14px; white-space: nowrap; }
+}
+
+@media (max-width: 760px) {
+  .step h3 { scroll-margin-top: 80px; }
 }
 
 @media (max-width: 560px) {
   .progress { grid-template-columns: 1fr; gap: 8px; }
   .moves { flex-direction: column-reverse; }
-  .moves a { justify-content: center; }
+  .moves a { justify-content: center; text-align: center; }
 }
