@@ -76,6 +76,16 @@ function ThemeLink({ theme, onNavigate, ...props }: { theme: ProgramTheme; onNav
   }}/>;
 }
 
+function showCurrentLink(list: HTMLOListElement | HTMLUListElement | null) {
+  const active = list?.querySelector('[aria-current]');
+  if (!list || !active || list.scrollWidth <= list.clientWidth) return;
+  const frame = list.getBoundingClientRect();
+  const link = active.getBoundingClientRect();
+  if (link.left < frame.left || link.right > frame.right) {
+    list.scrollLeft += link.left - frame.left - 3;
+  }
+}
+
 function DocumentItem({ item, status }: { item: ProgramDocument; status?: string }) {
   const label = item.state === 'soon' ? 'En préparation'
     : !item.slug ? 'Document Word à télécharger'
@@ -133,6 +143,8 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const shown = useRef<string | null>(null);
   const revealTheme = useRef(false);
+  const stepsList = useRef<HTMLOListElement>(null);
+  const themesList = useRef<HTMLUListElement>(null);
 
   function revealNextTheme() {
     revealTheme.current = true;
@@ -165,6 +177,18 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
     }
     shown.current = theme.id;
   }, [data, theme.id]);
+
+  const programReady = data !== null;
+  useEffect(() => {
+    if (!programReady) return;
+    function showSelection() {
+      showCurrentLink(stepsList.current);
+      showCurrentLink(themesList.current);
+    }
+    showSelection();
+    window.addEventListener('resize', showSelection);
+    return () => window.removeEventListener('resize', showSelection);
+  }, [programReady, step.id, theme.id]);
 
   if (failed) return <div role="alert"><p>Votre avancement n’a pas pu être chargé.</p><button type="button" className="button" onClick={() => window.location.reload()}>Réessayer</button></div>;
   if (!data) return <p role="status">Chargement de votre démarche…</p>;
@@ -206,7 +230,7 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
     </div>
     <div className={styles.layout}>
       <nav className={styles.steps} aria-label="Les huit étapes">
-        <ol>{programSteps.map(item => {
+        <ol ref={stepsList}>{programSteps.map(item => {
           const done = isStepDone(item, progress);
           const count = doneThemes(item, progress);
           return <li key={item.id}><ThemeLink theme={item.themes.find(entry => !isThemeDone(entry, progress)) ?? item.themes[0]} aria-current={item === step ? 'step' : undefined} className={done ? styles.stepDone : undefined}>
@@ -224,7 +248,7 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
         </div>
 
         <nav className={styles.themes} aria-label={`Thèmes de l’étape ${step.id}`}>
-          <ul>{step.themes.map(item => {
+          <ul ref={themesList}>{step.themes.map(item => {
             const done = isThemeDone(item, progress);
             return <li key={item.id}><ThemeLink theme={item} aria-current={item === theme ? 'true' : undefined}>
               {progress[skipKey(item)] ? <Minus aria-hidden="true"/> : done ? <Check aria-hidden="true"/> : null}{item.title}
