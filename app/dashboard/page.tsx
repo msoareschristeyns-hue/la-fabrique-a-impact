@@ -36,9 +36,9 @@ function Overview({ cycle }: { cycle: ActiveRseCycle }) {
         <p>{!ready ? 'Votre diagnostic identifie les trois priorités qui serviront à construire votre plan d’action.'
           : !position ? 'Vous pouvez consulter votre démarche.'
           : position.current ? `Étape ${position.current.id} à traiter · ${position.current.title}`
-          : 'Les huit étapes sont validées. Retrouvez votre synthèse et continuez à suivre vos actions.'}</p>
+          : 'Les huit étapes sont validées. Téléchargez votre stratégie RSE et continuez à suivre vos actions.'}</p>
         {ready && <Link className={styles.primary} href={position && !position.current ? '/report/' : '/demarche/'}>
-          {position && !position.current ? 'Ouvrir ma synthèse RSE' : 'Reprendre ma démarche'}<ArrowRight aria-hidden="true"/>
+          {position && !position.current ? 'Voir ma stratégie RSE' : 'Reprendre ma démarche'}<ArrowRight aria-hidden="true"/>
         </Link>}
       </section>
 
