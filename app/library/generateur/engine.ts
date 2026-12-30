@@ -1,11 +1,12 @@
 import modelsData from './models.json';
+import type {CompanyProcess} from '../../../lib/companyOrganisation';
 
 type Grid={title:string;rows:string[][]};
 export type Model={id:string;title:string;group:string;aim:string};
 export type FormValues=Record<string,string>;
 export type Logo={bytes:Uint8Array;width:number;height:number;url:string};
 export type Evidence={theme:string;pillar:string;status:string;criterion:string;claim:string;scope:string;ref:string;revision:string;date:string;owner:string;page:string;limit:string;action:string;realDoc:boolean};
-type Options={profile:FormValues;doc:FormValues;examples?:boolean;evidence?:Evidence[]};
+type Options={profile:FormValues;doc:FormValues;examples?:boolean;evidence?:Evidence[];processes?:CompanyProcess[]};
 type Prepared={company:string;title:string;status:string;aim:string;identity:[string,string][];details:[string,string][];sections:string[][];grids:Grid[];missing:string[];check:string};
 export const models:Model[]=modelsData;
 // Shared, dependency-free document engine used by the private prototype.
