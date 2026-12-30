@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import {useEffect,useRef,useState} from 'react';
 import {supabase} from '../../../lib/supabase';
+import {loadCompanyOrganisation, type CompanyOrganisation} from '../../../lib/companyOrganisation';
 import {docx,evidence,emptyEvidence,makeLogo,models,profile,profileKey,readProfile,trustedLogo,type Evidence,type FormValues,type Logo,type Model} from './engine';
 import styles from './generator.module.css';
 
-type Workspace={userId:string;id:string;name:string;activity:string;logoUrl:string|null};
+type Workspace={userId:string;id:string;name:string;activity:string;logoUrl:string|null;organisation:CompanyOrganisation|null};
 const policyCatalog:Record<string,string>={'07':'02-001','08':'04-001','14':'05-012','15':'05-014'};
 
 export default function GeneratorPage(){
@@ -29,7 +30,8 @@ export default function GeneratorPage(){
     if(memberError||!data)throw Error('Impossible de lire la fiche de votre espace entreprise.');
     const company=(Array.isArray(data.companies)?data.companies[0]:data.companies) as {name:string;sector:string|null;logo_url:string|null}|null;
     if(!company?.name)throw Error('Renseignez le nom de votre entreprise dans les paramètres.');
-    if(active)setWorkspace({userId:user.id,id:data.company_id,name:company.name,activity:company.sector||'',logoUrl:company.logo_url?trustedLogo(company.logo_url,data.company_id):null});
+    const organisation=await loadCompanyOrganisation(data.company_id,controller.signal).catch(()=>null);
+    if(active)setWorkspace({userId:user.id,id:data.company_id,name:company.name,activity:company.sector||'',logoUrl:company.logo_url?trustedLogo(company.logo_url,data.company_id):null,organisation});
    }catch(e){if(active)setError(e instanceof Error?e.message:'Impossible de charger votre espace entreprise.');}
   })();
   return()=>{active=false;controller.abort();subscription.unsubscribe();};
@@ -42,7 +44,13 @@ export default function GeneratorPage(){
 
 function Workshop({workspace}: {workspace:Workspace}){
  const key=profileKey(workspace.userId,workspace.id);
- const [profileValues,setProfileValues]=useState<FormValues>(()=>{const fromQuery={activity:workspace.activity};try{return {...fromQuery,...readProfile(localStorage,key)};}catch{return fromQuery;}});
+ const defaults={activity:workspace.activity,direction:workspace.organisation?.direction??'',rse:workspace.organisation?.referent??''};
+ const [profileValues,setProfileValues]=useState<FormValues>(()=>{
+  try{
+   const stored=readProfile(localStorage,key);
+   return {...defaults,...stored,direction:defaults.direction||stored.direction||'',rse:defaults.rse||stored.rse||''};
+  }catch{return defaults;}
+ });
  const [saved,setSaved]=useState('');
  const [logo,setLogo]=useState<Logo|null>(null);
  const [logoState,setLogoState]=useState(workspace.logoUrl?'Lecture du logo de l’espace…':'');
@@ -69,7 +77,7 @@ function Workshop({workspace}: {workspace:Workspace}){
  const isEco=model.id==='18';
  const withLogo=logoChoices[model.id]??model.id!=='14';
  const useLogo=withLogo?logo:null;
- const options={profile:fullProfile,doc,examples,evidence:isEco?rows:[]};
+ const options={profile:fullProfile,doc,examples,evidence:isEco?rows:[],processes:workspace.organisation?.processes};
  const prepared=profile.prepare(model,workspace.name,fullProfile,doc,options);
  const appendix=isEco?evidence.ecoMatrix(rows):null;
  const grids=appendix?[...prepared.grids,appendix]:prepared.grids;
@@ -78,7 +86,7 @@ function Workshop({workspace}: {workspace:Workspace}){
   catch{setSaved('Impossible de mémoriser la fiche dans ce navigateur.');}
  }
  function clearProfile(){
-  try{localStorage.removeItem(key);setProfileValues({activity:workspace.activity});setSaved('Les renseignements locaux ont été effacés.');}
+  try{localStorage.removeItem(key);setProfileValues(defaults);setSaved('Les renseignements locaux ont été effacés.');}
   catch{setSaved('Impossible de supprimer la fiche mémorisée.');}
  }
  async function uploadLogo(file:File|undefined){
@@ -109,6 +117,7 @@ function Workshop({workspace}: {workspace:Workspace}){
     <summary>1. Fiche entreprise</summary>
     <p>Le nom et le logo existants viennent de votre espace. <Link href="/settings/">Ouvrir les paramètres de l’entreprise</Link>.</p>
     <p className={styles.identity}>{workspace.name}</p>
+    <p>{workspace.organisation ? 'Les processus enregistrés sont repris dans la fiche d’identité RSE.' : 'Les processus partagés n’ont pas pu être chargés.'} <Link href="/company/#processus-responsables">Gérer les processus et responsables</Link>.</p>
     <div className={styles.fields}>{profile.fields.filter(([id])=>id!=='company').map(([id,label,auto,max])=>
      <label key={id}>{label}<input value={profileValues[id]||''} autoComplete={auto} maxLength={max} onChange={e=>{setProfileValues(p=>({...p,[id]:e.target.value}));setSaved('');}}/></label>
     )}</div>
