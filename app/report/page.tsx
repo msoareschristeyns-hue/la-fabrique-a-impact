@@ -39,11 +39,11 @@ function StrategyReport({ cycle }: { cycle: ActiveRseCycle }) {
   }, [cycle]);
 
   if (failed) return <div className="modulePage">
-    <h1>Votre synth�se RSE</h1>
-    <p role="alert">La synth�se n'a pas pu �tre pr�par�e. Rechargez la page pour r�essayer.</p>
-    <button className="button" type="button" onClick={() => window.location.reload()}>R�essayer</button>
+    <h1>Votre synthèse RSE</h1>
+    <p role="alert">La synthèse n’a pas pu être préparée. Rechargez la page pour réessayer.</p>
+    <button className="button" type="button" onClick={() => window.location.reload()}>Réessayer</button>
   </div>;
-  if (!strategy) return <p role="status">Pr�paration de votre synth�se RSE.</p>;
+  if (!strategy) return <p role="status">Préparation de votre synthèse RSE…</p>;
 
   async function exportFile(value: RseStrategy, mode: 'word' | 'archive') {
     setBusy(mode);
@@ -51,12 +51,12 @@ function StrategyReport({ cycle }: { cycle: ActiveRseCycle }) {
     setDownloadFailed(false);
     try {
       await downloadStrategy(value, cycle.companyId, mode === 'archive');
-      setFeedback('Le t�l�chargement a �t� lanc�.');
+      setFeedback('Le téléchargement a été lancé.');
     } catch (reason) {
       setDownloadFailed(true);
       setFeedback(reason instanceof Error && mode === 'archive'
-        ? `${reason.message} Vous pouvez t�l�charger la strat�gie Word s�par�ment.`
-        : 'Le t�l�chargement a �chou�. R�essayez.');
+        ? `${reason.message} Vous pouvez télécharger la stratégie Word séparément.`
+        : 'Le téléchargement a échoué. Réessayez.');
     } finally {
       setBusy(undefined);
     }
@@ -73,7 +73,7 @@ function StrategyReport({ cycle }: { cycle: ActiveRseCycle }) {
         await saveProgressPoint({ ...cycle, diagnostic: cycle.diagnostic });
         saved = true;
       } catch {
-        setFeedback('Le point de suivi n'a pas pu �tre enregistr�.');
+        setFeedback('Le point de suivi n’a pas pu être enregistré.');
       }
     }
     setBusy(undefined);
@@ -84,20 +84,20 @@ function StrategyReport({ cycle }: { cycle: ActiveRseCycle }) {
   return <div className={`modulePage reportModule ${styles.page}`}>
     <div className={`reportToolbar ${styles.toolbar}`}>
       <div>
-        <h1>{strategy.complete ? 'Votre strat�gie RSE est pr�te' : 'Votre synth�se RSE se construit'}</h1>
+        <h1>{strategy.complete ? 'Votre stratégie RSE est prête' : 'Votre synthèse RSE se construit'}</h1>
         <p>{strategy.complete
-          ? 'T�l�chargez la strat�gie Word ou imprimez cette synth�se pour l'enregistrer en PDF.'
-          : 'Apr�s la validation des huit �tapes, vous pourrez t�l�charger la strat�gie RSE et ses annexes.'}</p>
+          ? 'Téléchargez la stratégie Word ou imprimez cette synthèse pour l’enregistrer en PDF.'
+          : 'Après la validation des huit étapes, vous pourrez télécharger la stratégie RSE et ses annexes.'}</p>
         {!strategy.complete && <Link className={styles.resume} href={cycle.diagnostic ? '/demarche/' : '/diagnostic/'}>
-          {cycle.diagnostic ? 'Reprendre ma d�marche' : 'Lancer mon diagnostic'} <ArrowRight aria-hidden="true"/>
+          {cycle.diagnostic ? 'Reprendre ma démarche' : 'Lancer mon diagnostic'} <ArrowRight aria-hidden="true"/>
         </Link>}
       </div>
       <div className={styles.buttons}>
         {strategy.complete && <button className="button" type="button" disabled={!!busy} onClick={() => exportFile(strategy, 'word')}>
-          <Download aria-hidden="true"/> {busy === 'word' ? 'Pr�paration du Word.' : 'T�l�charger la strat�gie Word'}
+          <Download aria-hidden="true"/> {busy === 'word' ? 'Préparation du Word…' : 'Télécharger la stratégie Word'}
         </button>}
         {strategy.complete && strategy.attachments.length > 0 && <button className={styles.secondary} type="button" disabled={!!busy} onClick={() => exportFile(strategy, 'archive')}>
-          <Archive aria-hidden="true"/> {busy === 'archive' ? 'R�cup�ration des annexes.' : 'T�l�charger le dossier avec les fichiers (ZIP)'}
+          <Archive aria-hidden="true"/> {busy === 'archive' ? 'Récupération des annexes…' : 'Télécharger le dossier avec les fichiers (ZIP)'}
         </button>}
         {cycle.diagnostic && <button className={styles.secondary} type="button" disabled={!!busy} onClick={print}>
           <Printer aria-hidden="true"/> Imprimer / enregistrer en PDF
@@ -107,16 +107,16 @@ function StrategyReport({ cycle }: { cycle: ActiveRseCycle }) {
     {feedback && <p className="reportToolbar" role={downloadFailed ? 'alert' : 'status'}>{feedback}</p>}
     <article className={`rseReport ${styles.report}`}>
       <header className={styles.hero}>
-        <p>{strategy.company} � {strategy.date}</p>
+        <p>{strategy.company} · {strategy.date}</p>
         <h2>{strategy.title}</h2>
-        {(strategy.sector || strategy.size) && <p>{[strategy.sector, strategy.size ? `${strategy.size} salari�(s)` : ''].filter(Boolean).join(' � ')}</p>}
+        {(strategy.sector || strategy.size) && <p>{[strategy.sector, strategy.size ? `${strategy.size} salarié(s)` : ''].filter(Boolean).join(' · ')}</p>}
         <dl className={styles.metrics}>
-          <div><dt>�tapes valid�es</dt><dd>{strategy.completedSteps}/{strategy.totalSteps}</dd></div>
-          <div><dt>Score du diagnostic</dt><dd>{strategy.score == null ? '-' : `${strategy.score}/100`}</dd></div>
-          <div><dt>Actions termin�es</dt><dd>{strategy.completedActions}/{strategy.totalActions}</dd></div>
+          <div><dt>Étapes validées</dt><dd>{strategy.completedSteps}/{strategy.totalSteps}</dd></div>
+          <div><dt>Score du diagnostic</dt><dd>{strategy.score == null ? '—' : `${strategy.score}/100`}</dd></div>
+          <div><dt>Actions terminées</dt><dd>{strategy.completedActions}/{strategy.totalActions}</dd></div>
         </dl>
       </header>
-      <nav className={`reportToolbar ${styles.contents}`} aria-label="Sommaire de la strat�gie">
+      <nav className={`reportToolbar ${styles.contents}`} aria-label="Sommaire de la stratégie">
         {strategy.sections.map(section => <a key={section.id} href={`#strategie-${section.id}`}>{section.title}</a>)}
       </nav>
       {strategy.sections.map(section => <section key={section.id} className={styles.section} aria-labelledby={`strategie-${section.id}`}>
@@ -129,9 +129,9 @@ function StrategyReport({ cycle }: { cycle: ActiveRseCycle }) {
 
 export default function ReportPage() {
   const state = useActiveRseCycle();
-  if (state.status === 'loading') return <p role="status">Pr�paration de votre synth�se RSE.</p>;
+  if (state.status === 'loading') return <p role="status">Préparation de votre synthèse RSE…</p>;
   if (state.status === 'error') return <div className="modulePage">
-    <h1>Votre synth�se RSE</h1><p role="alert">{state.message}</p><Link href="/dashboard/">Retour � l'accueil</Link>
+    <h1>Votre synthèse RSE</h1><p role="alert">{state.message}</p><Link href="/dashboard/">Retour à l’accueil</Link>
   </div>;
   return <StrategyReport key={state.cycle.companyId} cycle={state.cycle}/>;
 }

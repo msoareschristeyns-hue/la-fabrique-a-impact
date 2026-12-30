@@ -42,7 +42,7 @@ export type StrategySection = { id: string; title: string; blocks: StrategyBlock
 const text = (value: string): StrategyBlock => ({ kind: 'text', text: value });
 const heading = (value: string, href?: string): StrategyBlock => ({ kind: 'heading', text: value, href });
 const table = (labels: string[], rows: string[][]): StrategyBlock => ({ kind: 'table', rows: [labels, ...rows] });
-const statusNames: Record<string, string> = { todo: '� faire', in_progress: 'En cours', done: 'Termin�e' };
+const statusNames: Record<string, string> = { todo: 'À faire', in_progress: 'En cours', done: 'Terminée' };
 const calendarDate = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'medium' });
 
 export function strategyDate(value: string) {
@@ -90,22 +90,22 @@ export function buildRseStrategy({
         const template = doc.slug ? templateBySlug.get(doc.slug) : undefined;
         const inWorkspace = !reference || reference === programDocumentRecorded;
         if (!reference && template?.status !== 'completed') return [];
-        if (!inWorkspace) return [heading(doc.title), text(`${theme.title} � R�f�rence d�clar�e par l'entreprise - ${reference}`)];
+        if (!inWorkspace) return [heading(doc.title), text(`${theme.title} · Référence déclarée par l’entreprise — ${reference}`)];
 
         const data = template?.status === 'completed' ? fields(template.values) : [];
         const href = template?.status === 'completed' ? doc.href : undefined;
-        const date = template?.status === 'completed' && template.completed_at ? ` � ${strategyDate(template.completed_at)}` : '';
+        const date = template?.status === 'completed' && template.completed_at ? ` · ${strategyDate(template.completed_at)}` : '';
         let annex = '';
         if (doc.slug && data.length) {
           if (!namedDocuments.has(doc.slug)) {
             namedDocuments.set(doc.slug, { number: namedDocuments.size + 1, title: doc.title, data, href });
           }
-          annex = ` � Annexe ${namedDocuments.get(doc.slug)!.number}`;
+          annex = ` · Annexe ${namedDocuments.get(doc.slug)!.number}`;
         }
         const availability = template?.status === 'completed'
-          ? 'Document valid� dans la plateforme'
-          : 'Validation enregistr�e � version valid�e indisponible dans la plateforme';
-        return [heading(doc.title, href), text(`${theme.title} � ${availability}${date}${annex}`)];
+          ? 'Document validé dans la plateforme'
+          : 'Validation enregistrée · version validée indisponible dans la plateforme';
+        return [heading(doc.title, href), text(`${theme.title} · ${availability}${date}${annex}`)];
       });
     });
     return blocks.length ? [heading(step.title), ...blocks] : [];
@@ -113,62 +113,62 @@ export function buildRseStrategy({
 
   const context = evidence.cadrage?.values ?? {};
   const steering = [
-    'P�rim�tre de la d�marche', 'Motivations principales', 'R�f�rent RSE', 'Sponsor de la d�marche',
-    'R�f�rent de la d�marche', 'Modalit�s de pilotage', 'Ambition � 12 mois', 'Objectifs � 12 mois', 'Indicateurs de d�part',
+    'Périmètre de la démarche', 'Motivations principales', 'Référent RSE', 'Sponsor de la démarche',
+    'Référent de la démarche', 'Modalités de pilotage', 'Ambition à 12 mois', 'Objectifs à 12 mois', 'Indicateurs de départ',
   ].filter(key => context[key]?.trim()).map(key => [key, context[key].trim()]);
   const sections: StrategySection[] = [
-    { id: 'diagnostic', title: 'R�sultats du diagnostic', blocks: [
+    { id: 'diagnostic', title: 'Résultats du diagnostic', blocks: [
       ...(diagnostic ? [
-        text(`Diagnostic du ${strategyDate(diagnostic.created_at)} � Score global ${diagnostic.score}/100`),
+        text(`Diagnostic du ${strategyDate(diagnostic.created_at)} · Score global ${diagnostic.score}/100`),
         table(['Pilier', 'Score'], rsePillars.map(pillar => [pillar,
-          diagnostic.pillar_scores?.[pillar] == null ? 'Non �valu�' : `${diagnostic.pillar_scores[pillar]}/100`])),
-      ] : [text('Le diagnostic reste � r�aliser.')]),
+          diagnostic.pillar_scores?.[pillar] == null ? 'Non évalué' : `${diagnostic.pillar_scores[pillar]}/100`])),
+      ] : [text('Le diagnostic reste à réaliser.')]),
       ...(steering.length ? [
         heading('Cadrage, objectifs et pilotage'),
         ...steering.flatMap(([label, value]) => [heading(label), text(value)]),
       ] : []),
     ] },
-    { id: 'priorites', title: 'Priorit�s RSE', blocks: priorities.length ? priorities.flatMap(priority => [
+    { id: 'priorites', title: 'Priorités RSE', blocks: priorities.length ? priorities.flatMap(priority => [
       heading(`${priority.rank}. ${priority.title || priority.pillar}`),
       ...(priority.rationale ? [text(priority.rationale)] : []),
-      text(`${actions.filter(action => action.priority_id === priority.id).length} action(s) rattach�e(s) dans le plan.`),
-    ]) : [text('Vos priorit�s seront propos�es � l'issue du diagnostic.')] },
-    { id: 'plan', title: 'Plan d'action', blocks: actions.length ? actions.flatMap(action => {
+      text(`${actions.filter(action => action.priority_id === priority.id).length} action(s) rattachée(s) dans le plan.`),
+    ]) : [text('Vos priorités seront proposées à l’issue du diagnostic.')] },
+    { id: 'plan', title: 'Plan d’action', blocks: actions.length ? actions.flatMap(action => {
       const priority = action.priority_id ? priorityById.get(action.priority_id) : undefined;
-      const subject = priority ? `Priorit� ${priority.rank} � ${priority.title || priority.pillar}` : action.pillar;
+      const subject = priority ? `Priorité ${priority.rank} · ${priority.title || priority.pillar}` : action.pillar;
       return [
         heading(action.title),
         ...(subject ? [text(subject)] : []),
         ...(action.description ? [text(action.description)] : []),
-        table(['Responsable', '�ch�ance', 'Statut'], [[action.owner_name?.trim() || '� d�signer',
-          action.due_date ? strategyDate(action.due_date) : '� fixer', statusNames[action.status] ?? action.status]]),
-        ...(action.expected_proof ? [text(`Preuve attendue - ${action.expected_proof}`)] : []),
+        table(['Responsable', 'Échéance', 'Statut'], [[action.owner_name?.trim() || 'À désigner',
+          action.due_date ? strategyDate(action.due_date) : 'À fixer', statusNames[action.status] ?? action.status]]),
+        ...(action.expected_proof ? [text(`Preuve attendue — ${action.expected_proof}`)] : []),
       ];
-    }) : [text('Ajoutez vos premi�res actions dans la d�marche.')] },
-    { id: 'etapes', title: 'Bilan des huit �tapes', blocks: [
-      table(['�tape', 'Suivi'], programSteps.map(step => {
+    }) : [text('Ajoutez vos premières actions dans la démarche.')] },
+    { id: 'etapes', title: 'Bilan des huit étapes', blocks: [
+      table(['Étape', 'Suivi'], programSteps.map(step => {
         const validatedAt = evidence.progress[validStepKey(step)];
         const skipped = step.themes.filter(theme => evidence.progress[skipKey(theme)]).length;
-        const status = validatedAt ? `Valid�e le ${strategyDate(validatedAt)}` : step.id === position.current?.id ? '� valider' : 'Verrouill�e';
-        return [`${step.id}. ${step.title}`, skipped ? `${status} � ${skipped} sujet(s) �cart�(s)` : status];
+        const status = validatedAt ? `Validée le ${strategyDate(validatedAt)}` : step.id === position.current?.id ? 'À valider' : 'Verrouillée';
+        return [`${step.id}. ${step.title}`, skipped ? `${status} · ${skipped} sujet(s) écarté(s)` : status];
       })),
     ] },
-    { id: 'documents', title: 'Documents et preuves valid�s', blocks: [
-      ...(documentSections.length ? documentSections : [text('Les documents valid�s feront partie du registre au fil des �tapes.')]),
+    { id: 'documents', title: 'Documents et preuves validés', blocks: [
+      ...(documentSections.length ? documentSections : [text('Les documents validés feront partie du registre au fil des étapes.')]),
       ...(proofs.length ? [
-        heading('Preuves valid�es dans � Mes preuves et documents �'),
+        heading('Preuves validées dans « Mes preuves et documents »'),
         table(['Document', 'Validation', 'Emplacement'], proofs.map(proof => [
-          `${proof.title} � ${proof.proof_type}`,
+          `${proof.title} · ${proof.proof_type}`,
           strategyDate(proof.validated_at),
           [proof.action_id ? actionById.get(proof.action_id)?.title : proof.pillar,
-            fileByProof.get(proof.id) || 'Entr�e sans fichier joint'].filter(Boolean).join(' � '),
+            fileByProof.get(proof.id) || 'Entrée sans fichier joint'].filter(Boolean).join(' · '),
         ])),
       ] : []),
     ] },
   ];
 
   if (namedDocuments.size) sections.push({
-    id: 'annexes', title: 'Annexes des documents renseign�s',
+    id: 'annexes', title: 'Annexes des documents renseignés',
     blocks: [...namedDocuments.values()].flatMap(doc => [
       heading(`${doc.number}. ${doc.title}`, doc.href),
       ...doc.data.flatMap(([label, value]) => [heading(label), text(value)]),
@@ -176,7 +176,7 @@ export function buildRseStrategy({
   });
 
   return {
-    title: complete ? 'Strat�gie RSE' : 'Synth�se RSE en cours',
+    title: complete ? 'Stratégie RSE' : 'Synthèse RSE en cours',
     company: company.name || 'Votre entreprise',
     date: strategyDate(generatedAt),
     sector: diagnostic?.sector || company.sector,

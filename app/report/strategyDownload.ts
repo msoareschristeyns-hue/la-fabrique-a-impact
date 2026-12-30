@@ -25,10 +25,10 @@ export async function downloadStrategy(strategy: RseStrategy, companyId: string,
   const word = docx.createReport({
     ...strategy,
     summary: [
-      [strategy.sector, strategy.size ? `${strategy.size} salari�(s)` : ''].filter(Boolean).join(' � '),
-      `${strategy.completedSteps}/${strategy.totalSteps} �tapes valid�es`,
-      `${strategy.completedActions}/${strategy.totalActions} actions termin�es`,
-    ].filter(Boolean).join(' � '),
+      [strategy.sector, strategy.size ? `${strategy.size} salarié(s)` : ''].filter(Boolean).join(' · '),
+      `${strategy.completedSteps}/${strategy.totalSteps} étapes validées`,
+      `${strategy.completedActions}/${strategy.totalActions} actions terminées`,
+    ].filter(Boolean).join(' · '),
   });
 
   if (!withAnnexes) {
@@ -39,10 +39,10 @@ export async function downloadStrategy(strategy: RseStrategy, companyId: string,
   const files: [string, Uint8Array<ArrayBuffer>][] = [[name, word]];
   for (const attachment of strategy.attachments) {
     if (!attachment.path.startsWith(`${companyId}/`)) {
-      throw new Error(`Emplacement inaccessible pour � ${attachment.name} �.`);
+      throw new Error(`Emplacement inaccessible pour « ${attachment.name} ».`);
     }
     const { data, error } = await supabase.storage.from('fabrique-rse-proofs').download(attachment.path);
-    if (error || !data) throw new Error(`Le fichier � ${attachment.name} � n'a pas pu �tre r�cup�r�.`);
+    if (error || !data) throw new Error(`Le fichier « ${attachment.name} » n’a pas pu être récupéré.`);
     files.push([attachment.name, new Uint8Array(await data.arrayBuffer())]);
   }
   download(docx.zip(files), name.replace(/\.docx$/, '.zip'), 'application/zip');
