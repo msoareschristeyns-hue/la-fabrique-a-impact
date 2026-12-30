@@ -11,7 +11,7 @@
 .layout { display: grid; grid-template-columns: clamp(185px, 24%, 260px) minmax(0, 1fr); gap: clamp(14px, 2vw, 24px); align-items: start; margin-bottom: 80px; }
 
 .steps ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.steps a { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; min-height: 52px; padding: 8px 10px; border-radius: 10px; color: #173f47; text-decoration: none; }
+.steps a, .steps .stepLocked { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; min-height: 52px; padding: 8px 10px; border-radius: 10px; color: #173f47; text-decoration: none; }
 .steps a:hover { background: #eef5f2; }
 .steps a[aria-current] { background: #dff0e8; }
 .steps span { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #a9c2bb; border-radius: 50%; background: #fff; font-size: 14px; font-weight: 700; }
@@ -203,7 +203,7 @@
     scroll-snap-type: x proximity;
   }
   .steps li, .themes li { flex: none; scroll-snap-align: start; }
-  .steps a { grid-template-columns: 30px minmax(0, 1fr); min-height: 44px; max-width: 205px; padding: 6px 9px; }
+  .steps a, .steps .stepLocked { grid-template-columns: 30px minmax(0, 1fr); min-height: 44px; max-width: 205px; padding: 6px 9px; }
   .steps b { font-size: 13px; }
   .steps li { position: relative; }
   .steps small, .steps em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -220,3 +220,22 @@
   .moves { flex-direction: column-reverse; }
   .moves a { justify-content: center; text-align: center; }
 }
+
+.steps .stepLocked { color: #52686c; }
+.steps .stepLocked span { background: #f0f3f2; color: #52686c; }
+.priorities ul { margin: 6px 0 0; padding-left: 20px; line-height: 1.55; }
+.step h4[id] { scroll-margin-top: 85px; }
+.completion { margin: 12px 0 20px; padding: 12px 16px; border-radius: 10px; background: #edf7f2; color: #164b42; }
+.documentValidation, .stageValidation { border: 1px solid #c9e2d7; border-radius: 10px; background: #f1f8f4; }
+.documentValidation { max-width: 72ch; margin-top: 12px; padding: 10px 12px; }
+.documentValidation summary { color: #164b42; cursor: pointer; font-weight: 700; }
+.documentValidation label { display: grid; gap: 5px; margin: 10px 0 4px; font-size: 14px; }
+.documentValidation input { width: 100%; min-height: 44px; padding: 7px 10px; border: 1px solid #9ebeb2; border-radius: 7px; color: #173f47; font: inherit; }
+.documentValidation [role=alert], .step .validationError { margin-top: 8px; color: #9a2c28; }
+.step .validationReference { margin-top: 8px; color: #1f614f; font-size: 14px; }
+.removeValidation { padding: 8px 0; border: 0; background: none; color: #136279; font: inherit; text-decoration: underline; cursor: pointer; }
+.stageValidation { padding: clamp(14px, 2vw, 22px); }
+.stageValidation ul { display: grid; gap: 6px; margin: 0 0 12px; padding-left: 20px; line-height: 1.45; }
+.stageValidation a { color: #136279; font-weight: 700; }
+.validateButton { min-height: 44px; margin-top: 10px; padding: 8px 14px; border: 0; border-radius: 8px; background: #164b42; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.validateButton:disabled { background: #e0e9e4; color: #47656d; cursor: default; }
