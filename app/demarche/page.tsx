@@ -12,6 +12,7 @@ import {
   canSkip, doneTasks, doneThemes, isCore, isStepDone, isThemeDone, programBlock, programSlug, programSteps, programThemes, programTitle, skipKey, suggestedSteps, taskKey,
   type ProgramDocument, type ProgramProgress, type ProgramTheme,
 } from '../../lib/program';
+import { documentGuides, firstDocumentByTheme, stepDocumentGuides } from '../../lib/programDocumentGuides';
 import type { ActiveRseCycle } from '../../lib/activeRseCycle';
 import { supabase } from '../../lib/supabase';
 import styles from './demarche.module.css';
@@ -86,17 +87,43 @@ function showCurrentLink(list: HTMLOListElement | HTMLUListElement | null) {
   }
 }
 
-function DocumentItem({ item, status }: { item: ProgramDocument; status?: string }) {
-  const label = item.state === 'soon' ? 'En préparation'
-    : !item.slug ? 'Document Word à télécharger'
+function DocumentItem({ item, status, first = false }: { item: ProgramDocument; status?: string; first?: boolean }) {
+  const guide = documentGuides[item.title];
+  const pending = item.state === 'soon';
+  const word = !item.slug && !pending;
+  const cadrage = item.slug === noteCadrageSlug;
+  const label = pending ? 'Modèle en préparation'
+    : word ? 'Modèle Word'
     : status === 'completed' ? 'Terminé' : status ? 'Brouillon enregistré'
     : item.state === 'outline' ? 'Trame générale à adapter' : 'À commencer';
-  const level = item.duty?.label ?? (item.essential ? 'Essentiel' : '');
-  const content = <>
-    <FileText aria-hidden="true"/>
-    <span><b>{item.title}</b><small className={status === 'completed' ? styles.ok : undefined}>{label}</small>{level && <em className={item.duty ? styles.duty : undefined}>{level}</em>}</span>
-  </>;
-  return <li>{item.href ? <Link href={item.href}>{content}<ArrowRight aria-hidden="true"/></Link> : <div>{content}</div>}</li>;
+  const level = item.duty?.label ?? (item.essential && !first ? 'Essentiel' : '');
+  const openLabel = cadrage ? 'Ouvrir la note détaillée' : word ? 'Préparer le document Word'
+    : item.state === 'outline' ? 'Ouvrir la trame' : 'Ouvrir le document';
+
+  return <li className={`${styles.documentCard} ${first ? styles.documentFirst : ''}`.trim()}>
+    <FileText className={styles.documentIcon} aria-hidden="true"/>
+    <div className={styles.documentBody}>
+      {first && <small className={styles.documentPriority}>{pending ? 'À préparer en premier' : 'À traiter en premier'}</small>}
+      <h5>{item.title}</h5>
+      <div className={styles.documentMeta}>
+        <small className={status === 'completed' ? styles.ok : undefined}>{label}</small>
+        {level && <small className={item.duty ? styles.duty : styles.essential}>{level}</small>}
+      </div>
+      {guide && <p className={styles.documentPurpose}>{guide.purpose}</p>}
+      {guide && (first
+        ? <div className={styles.documentInstructions}><b>Comment le remplir</b><p>{guide.fill}</p></div>
+        : <details className={styles.documentInstructions}>
+          <summary>Comment le remplir<span className={styles.hidden}> · {item.title}</span></summary>
+          <p>{guide.fill}</p>
+        </details>)}
+      {item.href && <div className={styles.documentLinks}>
+        {cadrage && <a className={styles.documentLink} href="#cadrage">Aller au formulaire de cadrage<ArrowRight aria-hidden="true"/></a>}
+        <Link className={styles.documentLink} href={item.href} aria-label={`${openLabel} · ${item.title}`}>
+          {openLabel}<ArrowRight aria-hidden="true"/>
+        </Link>
+      </div>}
+    </div>
+  </li>;
 }
 
 function ThemeUnderstanding({ theme, media, failed, admin }: { theme: ProgramTheme; media: Media[]; failed: boolean; admin: boolean }) {
@@ -202,9 +229,13 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
   const previous = programThemes[position - 1];
   const next = programThemes[position + 1];
   const nextStep = next && !step.themes.includes(next) ? programSteps[step.id] : null;
-  const core = theme.documents.filter(item => isCore(item, employees));
-  const others = theme.documents.filter(item => !isCore(item, employees));
-  const list = (items: ProgramDocument[]) => <ul className={styles.documents}>{items.map(item => <DocumentItem key={item.title} item={item} status={item.slug && data.documents[item.slug]}/>)}</ul>;
+  const firstDocument = theme.documents.find(item => item.title === firstDocumentByTheme[theme.id]) ?? theme.documents[0];
+  const remainingDocuments = theme.documents.filter(item => item !== firstDocument);
+  const core = remainingDocuments.filter(item => isCore(item, employees));
+  const others = remainingDocuments.filter(item => !isCore(item, employees));
+  const list = (items: ProgramDocument[], first = false) => <ul className={styles.documents}>
+    {items.map(item => <DocumentItem key={item.title} item={item} first={first} status={item.slug && data.documents[item.slug]}/>)}
+  </ul>;
 
   function toggle(key: string, checked: boolean) {
     const apply = (on: boolean) => setData(current => {
@@ -295,8 +326,10 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
           </section>
 
           <section aria-labelledby="documents"><h4 id="documents">Vos documents</h4>
-            {core.length > 0 && list(core)}
-            {others.length > 0 && <><p className={styles.others}>{core.length ? 'Ensuite, si vous êtes concerné' : 'Si vous êtes concerné'}</p>{list(others)}</>}
+            <p className={styles.documentsIntro}>{stepDocumentGuides[step.id]}</p>
+            {firstDocument && list([firstDocument], true)}
+            {core.length > 0 && <><h5 className={styles.documentGroupTitle}>Autres documents à traiter</h5>{list(core)}</>}
+            {others.length > 0 && <><h5 className={styles.documentGroupTitle}>Documents complémentaires</h5>{list(others)}</>}
           </section>
 
           <div className={styles.proof}><FolderCheck aria-hidden="true"/><dl><dt>Preuve à garder</dt><dd>{theme.proof}</dd><dt>Indicateur à suivre</dt><dd>{theme.indicator}</dd></dl></div>

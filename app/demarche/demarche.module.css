@@ -80,18 +80,50 @@
 .more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #136279; font-weight: 700; }
 .more svg { width: 16px; }
 
-.documents a,
-.documents div { display: grid; grid-template-columns: 22px minmax(0, 1fr) 18px; gap: 12px; align-items: center; min-height: 56px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; color: #173f47; text-decoration: none; }
-.documents a:hover { border-color: #93c4b0; background: #f7fbf9; }
-.documents svg { width: 100%; color: #24705e; }
-.documents b { display: block; font-size: 16px; }
-.documents small { color: #55717a; font-size: 14px; }
-.documents em { display: inline-block; margin: 4px 0 0 8px; padding: 2px 8px; border-radius: 6px; background: #e3f1ea; color: #1f614f; font-size: 13px; font-style: normal; font-weight: 700; }
-.documents .duty { background: #fff0d6; color: #6f4205; }
-.documents div { border-style: dashed; background: #f6faf8; }
-.step .others { margin: 14px 0 8px; color: #47656d; font-size: 15px; font-weight: 700; }
-.step .others:first-of-type:nth-child(2) { margin-top: 0; }
-.documents .ok { color: #1f614f; font-weight: 700; }
+.step .documentsIntro {
+  max-width: 72ch;
+  margin-bottom: 14px;
+  color: #47656d;
+}
+.documentCard {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 12px;
+  padding: clamp(12px, 2vw, 18px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.documentFirst { border-color: #b7d8ca; background: #f1f8f4; }
+.documentIcon { width: 21px; height: 21px; color: #24705e; }
+.documentBody h5 { margin: 0; font-size: 17px; line-height: 1.3; }
+.documentPriority {
+  display: inline-block;
+  margin-bottom: 5px;
+  color: #1f614f;
+  font-size: 13px;
+  font-weight: 700;
+}
+.documentMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin: 5px 0 8px; }
+.documentMeta small { color: #47656d; font-size: 13px; overflow-wrap: anywhere; }
+.documentMeta .ok { color: #1f614f; font-weight: 700; }
+.documentMeta .duty, .documentMeta .essential { padding: 2px 6px; border-radius: 5px; font-weight: 700; }
+.documentMeta .duty { background: #fff0d6; color: #6f4205; }
+.documentMeta .essential { background: #e3f1ea; color: #1f614f; }
+.step .documentPurpose { max-width: 72ch; }
+.documentInstructions { max-width: 72ch; margin-top: 10px; font-size: 15px; }
+.documentInstructions summary { width: fit-content; color: #1f614f; cursor: pointer; font-weight: 700; }
+.documentInstructions p { margin-top: 5px; color: #47656d; }
+.documentLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 6px; }
+.documentLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: #136279;
+  font-weight: 700;
+}
+.documentLink svg { flex: none; width: 16px; }
+.documentGroupTitle { margin: 18px 0 8px; color: #47656d; font-size: 15px; }
 
 .step .proof { display: flex; gap: 12px; align-items: center; margin-top: 24px; padding: 14px 16px; border-radius: 12px; background: #edf7f2; }
 .proof svg { flex: none; width: 22px; color: #24705e; }
