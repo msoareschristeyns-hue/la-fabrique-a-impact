@@ -178,8 +178,8 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
     loadProgram(companyId, userId).then(loaded => {
       if (!current) return;
       setData(loaded);
-      const current = programPosition(loaded.progress).current;
-      setOpening(current ? firstIncompleteTheme(current, loaded, employees) : programSteps[programSteps.length - 1].themes[0]);
+      const currentStep = programPosition(loaded.progress).current;
+      setOpening(currentStep ? firstIncompleteTheme(currentStep, loaded, employees) : programSteps[programSteps.length - 1].themes[0]);
     }).catch(() => { if (current) setFailed(true); });
     return () => { current = false; };
   }, [companyId, userId, employees]);
