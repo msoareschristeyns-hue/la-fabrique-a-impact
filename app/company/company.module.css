@@ -75,3 +75,42 @@
   margin: 16px 0 0;
   color: #1f614f;
 }
+
+.organisation { max-width: 860px; }
+.organisation h2 { margin: 0 0 10px; }
+.organisation h2[id] { scroll-margin-top: 85px; }
+.organisation > p:not([role]) { margin: 0 0 16px; max-width: 67ch; color: #47656d; }
+.formGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.formGrid label { min-width: 0; }
+.processList { display: grid; gap: 12px; }
+.emptyProcesses { margin: 0; color: #52686c; }
+.organisation fieldset.process {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.process legend { padding: 0 5px; font-size: 15px; font-weight: 700; }
+.processButton {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #b9cbc7;
+  border-radius: 8px;
+  background: #fff;
+  color: #164b42;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.processButton svg { width: 17px; }
+.processButton:hover { background: #f1f8f4; }
+.processButton:disabled, .submit:disabled { cursor: wait; opacity: .7; }
+
+@media (max-width: 560px) {
+  .form { padding: 16px; }
+  .formGrid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
