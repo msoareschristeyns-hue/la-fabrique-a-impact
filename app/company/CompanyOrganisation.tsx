@@ -19,6 +19,9 @@ export default function CompanyOrganisation({ companyId, userId }: { companyId: 
   const [message, setMessage] = useState('');
 
   useEffect(() => {
+    if (window.location.hash === '#processus-responsables') {
+      document.getElementById('processus-responsables')?.scrollIntoView();
+    }
     const controller = new AbortController();
     loadCompanyOrganisation(companyId, controller.signal).then(result => {
       if (!controller.signal.aborted) setValues(result);
