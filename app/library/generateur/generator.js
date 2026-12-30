@@ -56,6 +56,23 @@
       (d.missing.length?p('À compléter : '+d.missing.join(', ')+'.',{size:19}):'')+
       (d.handoff?'':p('Approbation (nom et date) : à renseigner après revue.',{size:19,after:120}))+
       '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1250" w:right="1250" w:bottom="1250" w:left="1250" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr>';
+    return packageDocx(body,logo);
+  }
+  function createReport(report){
+    const summary=p(report.company,{size:23,bold:true,color:'23604C',before:120,keep:true})+
+      p(report.title,{size:42,bold:true,color:'13352F',after:210,keep:true})+
+      p('Édition du '+report.date,{size:19,color:'435D55',keep:true})+p(report.summary,{size:20,after:260});
+    const body=report.sections.map(section=>
+      p(section.title,{size:30,bold:true,color:'164537',before:280,after:110,keep:true})+
+      section.blocks.map(block=>{
+        if(block.kind==='table')return tbl(block.rows);
+        if(block.kind==='heading')return p(block.text,{size:23,bold:true,color:'23604C',before:165,after:75,keep:true});
+        return block.text.split(/\r?\n/).map(line=>p(line)).join('');
+      }).join('')
+    ).join('');
+    return packageDocx(summary+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1250" w:right="1250" w:bottom="1250" w:left="1250" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr>');
+  }
+  function packageDocx(body,logo){
     const document=XML+'<w:document xmlns:w="'+W+'" xmlns:r="'+OFF+'" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>'+body+'</w:body></w:document>';
     const types=XML+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+(logo?'<Default Extension="png" ContentType="image/png"/>':'')+'<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>';
     const top=XML+'<Relationships xmlns="'+REL+'"><Relationship Id="rIdDoc" Type="'+OFF+'/officeDocument" Target="word/document.xml"/></Relationships>';
@@ -63,5 +80,5 @@
     const files=[['[Content_Types].xml',types],['_rels/.rels',top],['word/document.xml',document],['word/styles.xml',styles],['word/_rels/document.xml.rels',dr]];
     if(logo)files.push(['word/media/logo.png',logo.bytes]);return zip(files);
   }
-  const api={create,fileName};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.LafiDocx=api;
+  const api={create,fileName,createReport,zip};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.LafiDocx=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -1,3 +1,137 @@
 'use client';
-import Link from'next/link';import{useEffect,useMemo,useState}from'react';import{Printer,CheckCircle2,FileCheck2,Target,TrendingUp,BriefcaseBusiness,AlertCircle}from'lucide-react';import{supabase}from'../../lib/supabase';import{refreshJourney,useActiveRseCycle}from'../../components/useActiveRseCycle';import{saveProgressPoint}from'../../lib/progressPoint';type Result={score:number;sector:string;size:string;maturity:string;priorities:string[];pillarScores:Record<string,number>;date:string};type Proof={id:string;title:string;proof_type:string;pillar:string};const pillars=['Stratégie & gouvernance','Environnement','Social & conditions de travail','Achats responsables','Ancrage territorial','Clients & marché'];function level(n:number){return n<34?'À structurer':n<67?'En progression':'Solide'}
-export default function Report(){const cycleState=useActiveRseCycle();const[producing,setProducing]=useState(false);const[saveNote,setSaveNote]=useState('');async function produce(){if(producing)return;setProducing(true);setSaveNote('');const cycle=cycleState.status==='ready'?cycleState.cycle:null;const last=cycle?.lastSnapshotAt;if(cycle?.diagnostic&&!(last&&new Date(last).toDateString()===new Date().toDateString())){try{await saveProgressPoint({...cycle,diagnostic:cycle.diagnostic});refreshJourney()}catch{setSaveNote('La synthèse peut être imprimée, mais son point de suivi n’a pas été enregistré. Réessayez plus tard.')}}setProducing(false);window.print()}const[result,setResult]=useState<Result|null>(null);const[company,setCompany]=useState('');const[done,setDone]=useState(0);const[total,setTotal]=useState(0);const[proofs,setProofs]=useState<Proof[]>([]);const[loaded,setLoaded]=useState(false);const[accessError,setAccessError]=useState('');useEffect(()=>{(async()=>{try{const{data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;if(!user){setAccessError('Votre session a expiré.');return}const{data:m,error:membershipError}=await supabase.from('company_members').select('company_id,companies(name)').eq('user_id',user.id).limit(1).maybeSingle();if(membershipError)throw membershipError;if(!m){setAccessError('Aucune entreprise n’est associée à ce compte.');return}const row:any=m;setCompany(row.companies?.name||'Notre entreprise');const{data:d,error:diagnosticError}=await supabase.from('diagnostics').select('id,score,sector,size_band,maturity,pillar_scores,created_at').eq('company_id',m.company_id).order('created_at',{ascending:false}).limit(1).maybeSingle();if(diagnosticError)throw diagnosticError;if(!d)return;const{data:p,error:priorityError}=await supabase.from('priorities').select('id,pillar').eq('diagnostic_id',d.id).order('rank').limit(3);if(priorityError)throw priorityError;const priorityIds=(p||[]).map(x=>x.id);let cycleActions:any[]=[];if(priorityIds.length){const{data,error}=await supabase.from('actions').select('id,status').in('priority_id',priorityIds);if(error)throw error;cycleActions=data||[]}const actionIds=cycleActions.map(a=>a.id);let cycleProofs:Proof[]=[];if(actionIds.length){const{data,error}=await supabase.from('proofs').select('id,title,proof_type,pillar').in('action_id',actionIds).order('created_at',{ascending:false});if(error)throw error;cycleProofs=(data||[]) as Proof[]}setResult({score:d.score,sector:d.sector||'',size:d.size_band||'',maturity:d.maturity||'',priorities:(p||[]).map(x=>x.pillar),pillarScores:(d.pillar_scores||{}) as Record<string,number>,date:d.created_at});setDone(cycleActions.filter(a=>a.status==='done').length);setTotal(cycleActions.length);setProofs(cycleProofs)}catch{setAccessError('Impossible de préparer votre synthèse RSE pour le moment.')}finally{setLoaded(true)}})()},[]);const strongest=useMemo(()=>result?pillars.map(p=>({p,s:result.pillarScores[p]??0})).sort((a,b)=>b.s-a.s)[0]:null,[result]);const coverage=useMemo(()=>new Set(proofs.map(p=>p.pillar)).size,[proofs]);const actionPct=total?Math.round(done/total*100):0;const evidencePct=Math.round(coverage/6*100);const progress=result?Math.round(result.score*.6+actionPct*.25+evidencePct*.15):0;if(!loaded)return <p>Préparation de votre synthèse…</p>;if(accessError)return <div className="modulePage"><span className="kicker">SYNTHÈSE RSE</span><h1>Votre synthèse n’est pas accessible pour le moment.</h1><p className="actionLead">{accessError}</p><div className="nextStep"><div><AlertCircle/><b>Aucune synthèse fictive n’est générée à la place de vos données réelles.</b></div><Link className="button" href="/dashboard/">Retour au tableau de bord</Link></div></div>;if(!result)return <div className="modulePage"><span className="kicker">SYNTHÈSE RSE</span><h1>Aucune synthèse disponible pour le moment.</h1><p className="actionLead">Réalisez votre diagnostic pour générer une synthèse basée sur les données de votre entreprise.</p><Link className="button" href="/diagnostic/">Lancer mon diagnostic RSE →</Link></div>;if(result.priorities.length<3)return <div className="modulePage"><span className="kicker">SYNTHÈSE RSE</span><h1>Votre cycle RSE est incomplet.</h1><p className="actionLead">Le diagnostic existe, mais les trois priorités nécessaires à une synthèse cohérente ne sont pas disponibles. Relancez le diagnostic avant de générer votre document.</p><Link className="button" href="/diagnostic/">Recalculer mon cycle RSE →</Link></div>;if(total===0)return <div className="modulePage"><span className="kicker">SYNTHÈSE RSE</span><h1>Votre synthèse attend encore le plan d’action.</h1><p className="actionLead">Les 3 priorités sont disponibles, mais aucune action n’est encore associée au cycle. Choisissez d’abord vos premières actions.</p><Link className="button" href="/priorities/">Choisir mes actions →</Link></div>;const date=new Date(result.date).toLocaleDateString('fr-FR');return <div className="modulePage reportModule"><div className="reportToolbar"><div><span className="kicker">SYNTHÈSE RSE</span><h1>Votre démarche RSE, prête à être valorisée.</h1></div><button className="button" disabled={producing||cycleState.status==='loading'} onClick={produce}><Printer/> Produire ma synthèse (PDF)</button></div><p className="reportToolbar">{saveNote||'La fenêtre d’impression permet de l’enregistrer en PDF. Un point de suivi daté est ajouté dans « Mes résultats », une fois par jour au plus.'}</p><article className="rseReport"><header className="reportHero"><img src="/logo-la-fabrique-impact.svg" alt="La Fabrique à Impact"/><span>SYNTHÈSE RSE · {date}</span><h1>{company}</h1><p>État d’avancement de notre cycle RSE actuel : maturité, priorités, actions réalisées et éléments de preuve associés.</p></header><section className="reportIdentity"><div><small>MATURITÉ RSE</small><b>{result.score}/100</b><span>{level(result.score)}</span></div><div><small>INDICE DE PROGRESSION</small><b>{progress}/100</b><span>maturité + actions + preuves</span></div><div><small>ACTIONS RÉALISÉES</small><b>{done}/{total}</b><span>{actionPct}% du plan actuel</span></div><div><small>PREUVES DU CYCLE</small><b>{proofs.length}</b><span>{coverage}/6 piliers documentés</span></div></section><section className="reportSection"><div className="reportTitle"><BriefcaseBusiness/><div><small>PROFIL</small><h2>Notre contexte.</h2></div></div><p className="reportInsight"><b>{result.sector||'Secteur non renseigné'}</b>{result.size?` · ${result.size} personnes`:''}. Cette synthèse est construite à partir du dernier diagnostic et des actions et preuves directement associées à ce cycle.</p></section><section className="reportSection"><div className="reportTitle"><TrendingUp/><div><small>PROFIL RSE</small><h2>Nos 6 piliers de maturité</h2></div></div><div className="reportScores">{pillars.map(p=><div key={p}><span>{p}</span><i><em style={{width:`${result.pillarScores[p]??0}%`}}/></i><b>{result.pillarScores[p]==null?'Non évalué':`${result.pillarScores[p]}/100`}</b></div>)}</div>{strongest&&<p className="reportInsight"><CheckCircle2/> Point fort actuel : <b>{strongest.p}</b> ({strongest.s}/100).</p>}</section><section className="reportSection"><div className="reportTitle"><Target/><div><small>FEUILLE DE ROUTE</small><h2>Nos 3 priorités du moment</h2></div></div><div className="reportPriorities">{result.priorities.map((p,i)=><article key={p}><span>0{i+1}</span><b>{p}</b><p>Priorité issue de notre dernier diagnostic et intégrée à notre plan d’action.</p></article>)}</div></section><section className="reportSection"><div className="reportTitle"><FileCheck2/><div><small>PREUVES</small><h2>Ce que nous pouvons démontrer sur ce cycle</h2></div></div>{proofs.length?<div className="reportProofs">{proofs.slice(0,6).map(p=><div key={p.id}><CheckCircle2/><span><b>{p.title}</b><small>{p.pillar} · {p.proof_type}</small></span></div>)}</div>:<p className="reportEmpty">Notre plan est engagé. Les premières preuves liées à ce cycle seront ajoutées à mesure de la réalisation des actions.</p>}</section><footer><p><b>{company}</b> · Synthèse générée avec La Fabrique à Impact.</p><small>Document de valorisation et de pilotage. Cette synthèse ne constitue pas une certification, une notation ESG indépendante ou un audit réglementaire.</small></footer></article></div>}
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { Archive, ArrowRight, Download, Printer } from 'lucide-react';
+import { refreshJourney, useActiveRseCycle } from '../../components/useActiveRseCycle';
+import type { ActiveRseCycle } from '../../lib/activeRseCycle';
+import { loadRseStrategy } from '../../lib/loadRseStrategy';
+import { saveProgressPoint } from '../../lib/progressPoint';
+import type { RseStrategy, StrategyBlock } from '../../lib/rseStrategy';
+import { downloadStrategy } from './strategyDownload';
+import styles from './strategy.module.css';
+
+function Block({ block }: { block: StrategyBlock }) {
+  if (block.kind === 'heading') return <h3>{block.href ? <Link href={block.href}>{block.text}</Link> : block.text}</h3>;
+  if (block.kind === 'text') return <p>{block.text}</p>;
+  const [headers, ...rows] = block.rows;
+  return <div className={styles.tableWrap}>
+    <table>
+      <thead><tr>{headers.map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+      <tbody>{rows.map((row, index) => <tr key={index}>{row.map((cell, column) => <td key={column}>{cell}</td>)}</tr>)}</tbody>
+    </table>
+  </div>;
+}
+
+function StrategyReport({ cycle }: { cycle: ActiveRseCycle }) {
+  const [strategy, setStrategy] = useState<RseStrategy>();
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState<'word' | 'archive' | 'print'>();
+  const [feedback, setFeedback] = useState('');
+  const [downloadFailed, setDownloadFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    loadRseStrategy(cycle)
+      .then(result => { if (active) setStrategy(result); })
+      .catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [cycle]);
+
+  if (failed) return <div className="modulePage">
+    <h1>Votre synth�se RSE</h1>
+    <p role="alert">La synth�se n'a pas pu �tre pr�par�e. Rechargez la page pour r�essayer.</p>
+    <button className="button" type="button" onClick={() => window.location.reload()}>R�essayer</button>
+  </div>;
+  if (!strategy) return <p role="status">Pr�paration de votre synth�se RSE.</p>;
+
+  async function exportFile(value: RseStrategy, mode: 'word' | 'archive') {
+    setBusy(mode);
+    setFeedback('');
+    setDownloadFailed(false);
+    try {
+      await downloadStrategy(value, cycle.companyId, mode === 'archive');
+      setFeedback('Le t�l�chargement a �t� lanc�.');
+    } catch (reason) {
+      setDownloadFailed(true);
+      setFeedback(reason instanceof Error && mode === 'archive'
+        ? `${reason.message} Vous pouvez t�l�charger la strat�gie Word s�par�ment.`
+        : 'Le t�l�chargement a �chou�. R�essayez.');
+    } finally {
+      setBusy(undefined);
+    }
+  }
+
+  async function print() {
+    setBusy('print');
+    setFeedback('');
+    setDownloadFailed(false);
+    let saved = false;
+    const last = cycle.lastSnapshotAt;
+    if (cycle.diagnostic && !(last && new Date(last).toDateString() === new Date().toDateString())) {
+      try {
+        await saveProgressPoint({ ...cycle, diagnostic: cycle.diagnostic });
+        saved = true;
+      } catch {
+        setFeedback('Le point de suivi n'a pas pu �tre enregistr�.');
+      }
+    }
+    setBusy(undefined);
+    window.print();
+    if (saved) refreshJourney();
+  }
+
+  return <div className={`modulePage reportModule ${styles.page}`}>
+    <div className={`reportToolbar ${styles.toolbar}`}>
+      <div>
+        <h1>{strategy.complete ? 'Votre strat�gie RSE est pr�te' : 'Votre synth�se RSE se construit'}</h1>
+        <p>{strategy.complete
+          ? 'T�l�chargez la strat�gie Word ou imprimez cette synth�se pour l'enregistrer en PDF.'
+          : 'Apr�s la validation des huit �tapes, vous pourrez t�l�charger la strat�gie RSE et ses annexes.'}</p>
+        {!strategy.complete && <Link className={styles.resume} href={cycle.diagnostic ? '/demarche/' : '/diagnostic/'}>
+          {cycle.diagnostic ? 'Reprendre ma d�marche' : 'Lancer mon diagnostic'} <ArrowRight aria-hidden="true"/>
+        </Link>}
+      </div>
+      <div className={styles.buttons}>
+        {strategy.complete && <button className="button" type="button" disabled={!!busy} onClick={() => exportFile(strategy, 'word')}>
+          <Download aria-hidden="true"/> {busy === 'word' ? 'Pr�paration du Word.' : 'T�l�charger la strat�gie Word'}
+        </button>}
+        {strategy.complete && strategy.attachments.length > 0 && <button className={styles.secondary} type="button" disabled={!!busy} onClick={() => exportFile(strategy, 'archive')}>
+          <Archive aria-hidden="true"/> {busy === 'archive' ? 'R�cup�ration des annexes.' : 'T�l�charger le dossier avec les fichiers (ZIP)'}
+        </button>}
+        {cycle.diagnostic && <button className={styles.secondary} type="button" disabled={!!busy} onClick={print}>
+          <Printer aria-hidden="true"/> Imprimer / enregistrer en PDF
+        </button>}
+      </div>
+    </div>
+    {feedback && <p className="reportToolbar" role={downloadFailed ? 'alert' : 'status'}>{feedback}</p>}
+    <article className={`rseReport ${styles.report}`}>
+      <header className={styles.hero}>
+        <p>{strategy.company} � {strategy.date}</p>
+        <h2>{strategy.title}</h2>
+        {(strategy.sector || strategy.size) && <p>{[strategy.sector, strategy.size ? `${strategy.size} salari�(s)` : ''].filter(Boolean).join(' � ')}</p>}
+        <dl className={styles.metrics}>
+          <div><dt>�tapes valid�es</dt><dd>{strategy.completedSteps}/{strategy.totalSteps}</dd></div>
+          <div><dt>Score du diagnostic</dt><dd>{strategy.score == null ? '-' : `${strategy.score}/100`}</dd></div>
+          <div><dt>Actions termin�es</dt><dd>{strategy.completedActions}/{strategy.totalActions}</dd></div>
+        </dl>
+      </header>
+      <nav className={`reportToolbar ${styles.contents}`} aria-label="Sommaire de la strat�gie">
+        {strategy.sections.map(section => <a key={section.id} href={`#strategie-${section.id}`}>{section.title}</a>)}
+      </nav>
+      {strategy.sections.map(section => <section key={section.id} className={styles.section} aria-labelledby={`strategie-${section.id}`}>
+        <h2 id={`strategie-${section.id}`}>{section.title}</h2>
+        {section.blocks.map((block, index) => <Block key={index} block={block}/>)}
+      </section>)}
+    </article>
+  </div>;
+}
+
+export default function ReportPage() {
+  const state = useActiveRseCycle();
+  if (state.status === 'loading') return <p role="status">Pr�paration de votre synth�se RSE.</p>;
+  if (state.status === 'error') return <div className="modulePage">
+    <h1>Votre synth�se RSE</h1><p role="alert">{state.message}</p><Link href="/dashboard/">Retour � l'accueil</Link>
+  </div>;
+  return <StrategyReport key={state.cycle.companyId} cycle={state.cycle}/>;
+}

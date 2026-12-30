@@ -315,7 +315,7 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
       <b>{journey.completed} sur {journey.total} étapes validées</b>
       <div aria-hidden="true"><i style={{ width: `${journey.completed / journey.total * 100}%` }}/></div>
     </div>
-    {!journey.current && <p className={styles.completion}>Les huit étapes sont validées. <Link href="/report/">Ouvrir ma synthèse RSE</Link></p>}
+    {!journey.current && <p className={styles.completion}>Les huit étapes sont validées. <Link href="/report/">Ouvrir et télécharger ma stratégie RSE</Link></p>}
     <div className={styles.layout}>
       <nav className={styles.steps} aria-label="Les huit étapes">
         <ol ref={stepsList}>{programSteps.map(item => {

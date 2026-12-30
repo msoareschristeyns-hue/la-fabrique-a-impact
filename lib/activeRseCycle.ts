@@ -11,7 +11,7 @@ export const rsePillars = [
 ];
 
 type CyclePriority = { id: string; pillar: string; rank: number; title: string; rationale: string | null };
-type CycleCompany = { sector: string | null; size_band: string | null; employee_count: number | null };
+type CycleCompany = { name: string | null; sector: string | null; size_band: string | null; employee_count: number | null };
 type LearningItem = { id: string; title: string; journey_step: number };
 type CycleAction = {
   id: string;
@@ -28,6 +28,7 @@ type CycleProof = { action_id: string; pillar: string | null; storage_path: stri
 type Diagnostic = {
   id: string;
   score: number;
+  created_at: string;
   sector: string | null;
   size_band: string | null;
   maturity: string | null;
@@ -40,14 +41,14 @@ export async function loadActiveRseCycle() {
   if (authError || !user) throw new Error('Connectez-vous pour accéder à votre cycle RSE.');
 
   const { data: membership, error: memberError } = await supabase.from('company_members')
-    .select('company_id,companies(sector,size_band,employee_count)').eq('user_id', user.id).limit(1).maybeSingle();
+    .select('company_id,companies(name,sector,size_band,employee_count)').eq('user_id', user.id).limit(1).maybeSingle();
   if (memberError) throw memberError;
   if (!membership) throw new Error('Aucune entreprise n’est associée à ce compte.');
   const companyId: string = membership.company_id;
-  const company = (membership.companies ?? { sector: null, size_band: null, employee_count: null }) as unknown as CycleCompany;
+  const company = (membership.companies ?? { name: null, sector: null, size_band: null, employee_count: null }) as unknown as CycleCompany;
 
   const { data, error: diagnosticError } = await supabase.from('diagnostics')
-    .select('id,score,sector,size_band,maturity,ranking_version,pillar_scores').eq('company_id', companyId)
+    .select('id,score,created_at,sector,size_band,maturity,ranking_version,pillar_scores').eq('company_id', companyId)
     .order('created_at', { ascending: false }).order('id').limit(1).maybeSingle();
   if (diagnosticError) throw diagnosticError;
   const diagnostic = data as Diagnostic | null;

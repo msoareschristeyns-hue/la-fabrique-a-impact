@@ -8,6 +8,8 @@ export type ProgramEvidence = {
   cadrage?: { status: string; values: Record<string, string> };
 };
 
+export const programDocumentRecorded = 'Document terminé dans l’espace RSE lors de la validation';
+
 export const validStepKey = (step: ProgramStep) => `etape-${step.id}-validee`;
 
 export function programPosition(progress: ProgramProgress) {
@@ -89,7 +91,7 @@ export function validateProgramStep(step: ProgramStep, current: ProgramEvidence,
     for (const doc of requiredProgramDocuments(theme, employees)) {
       const key = documentKey(theme, doc);
       if (!values[key] && doc.slug && current.documents[doc.slug] === 'completed') {
-        values[key] = 'Document terminé dans l’espace RSE lors de la validation';
+        values[key] = programDocumentRecorded;
       }
     }
   }
