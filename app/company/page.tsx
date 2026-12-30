@@ -4,11 +4,12 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { formatSiret, parseEmployeeCount, parseSiret, sizeBand } from '../../lib/companyProfile';
+import CompanyOrganisation from './CompanyOrganisation';
 import { refreshJourney } from '../../components/useActiveRseCycle';
 import styles from './company.module.css';
 
 const sectors = ['Industrie', 'Commerce', 'Services', 'BTP', 'Transport & logistique', 'Autre'];
-type Profile = { id: string; name: string; band: string; canEdit: boolean; hasDiagnostic: boolean };
+type Profile = { id: string; name: string; band: string; canEdit: boolean; hasDiagnostic: boolean; userId: string };
 
 export default function Company() {
   const router = useRouter();
@@ -33,7 +34,7 @@ export default function Company() {
       if (diagnosticError) throw diagnosticError;
       const company = data.companies as unknown as { name: string; sector: string | null; size_band: string | null; employee_count: number | null; siret: string | null };
       if (!current) return;
-      setProfile({ id: data.company_id, name: company.name, band: company.size_band ?? '', canEdit: ['owner', 'admin'].includes(data.role), hasDiagnostic: !!diagnostic });
+      setProfile({ id: data.company_id, name: company.name, band: company.size_band ?? '', canEdit: ['owner', 'admin'].includes(data.role), hasDiagnostic: !!diagnostic, userId: user.id });
       setSector(company.sector ?? '');
       setHeadcount(company.employee_count === null ? '' : String(company.employee_count));
       setSiret(company.siret ? formatSiret(company.siret) : '');
@@ -90,5 +91,6 @@ export default function Company() {
       {message && <p role="status" className={styles.success}>{message}</p>}
       {profile.canEdit && <button className={styles.submit} disabled={saving}>{saving ? 'Enregistrement…' : profile.hasDiagnostic ? 'Enregistrer' : 'Enregistrer et passer au diagnostic'}</button>}
     </form>
+    <CompanyOrganisation key={`${profile.id}:${profile.userId}`} companyId={profile.id} userId={profile.userId}/>
   </div>;
 }

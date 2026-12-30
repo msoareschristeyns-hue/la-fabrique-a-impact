@@ -45,6 +45,16 @@ function prepare(model,name,profile={},doc={},opts={}){
    if(org.length) sections.push(['Responsables déclarés',...org.map(([l,v])=>l+' : '+v)]);
  }
  const grids=[];
+ if(model.id==='01'){
+   const processes=Array.isArray(opts.processes)?opts.processes.filter(row=>normalize(row?.name)):[];
+   const processRows=processes.map(row=>[normalize(row.name),normalize(row.owner)||'À désigner',normalize(row.scope),normalize(row.followUp)]);
+   if(!processRows.length)missing.push('processus et responsables');
+   if(processes.some(row=>!normalize(row.owner)))missing.push('responsables des processus à désigner');
+   grids.push({
+     title:'Processus et responsables',
+     rows:[['Processus','Responsable','Activités ou sites concernés','Indicateur ou fréquence de suivi'],...(processRows.length?processRows:[['À renseigner','À désigner','','']])],
+   });
+ }
  if(model.appendix)grids.push({title:model.appendixTitle||'Mise en pratique',rows:model.appendix.map(r=>r.map(fill))});
  if(!model.policy){
  const rows=opts.examples?[model.grid[0],['EXEMPLE FICTIF : '+model.grid[1][0],...model.grid[1].slice(1)],...model.grid.slice(2)]:[model.grid[0],...model.grid.slice(2)];
