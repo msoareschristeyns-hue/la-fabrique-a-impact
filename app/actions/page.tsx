@@ -210,7 +210,7 @@ export default function Actions(){
   if(error&&!companyId)return <div className="modulePage"><span className="kicker">PLAN D’ACTION</span><h1>Votre plan d’action est temporairement indisponible.</h1><p className="actionLead">{error}</p><div className="nextStep"><div><AlertCircle/><b>Aucune donnée fictive n’est affichée.</b></div><Link className="button" href="/dashboard/">Retour au tableau de bord</Link></div></div>;
 
   return <div className="modulePage actionPage">
-    <PilotageBar title="Mon plan d’action" description="Avancez action par action. Terminez-en une, puis ajoutez sa preuve." actions={<>
+    <PilotageBar title="Mon plan d’action" description="Retrouvez ici les actions de votre démarche RSE, dont celles choisies après le diagnostic." actions={<>
       {priorities.length===3&&rows.length>0&&<button className="secondaryBtn" onClick={generateFromPriorities} disabled={saving}><Sparkles/> Ajouter les actions suggérées</button>}
       <button className="primaryBtn" onClick={openCreate}><Plus/> Nouvelle action</button>
     </>}/>
@@ -241,7 +241,7 @@ export default function Actions(){
 
     {rows.length===0?<div className="emptyPlan">
       <div className="emptyIcon"><Plus/></div><h2>Votre plan est encore vide.</h2><p>Choisissez une première action pour chacune de vos trois priorités.</p>
-      {priorities.length===3&&<div><Link className="pilotagePrimary" href="/priorities/">Choisir mes premières actions</Link></div>}
+      {priorities.length===3&&<div><Link className="pilotagePrimary" href="/diagnostic/#priorites">Choisir mes premières actions</Link></div>}
     </div>:<>
       <div className="taskTable">
         <div className="taskHead"><span>Action</span><span>Statut</span><span>Responsable</span><span>Échéance</span><span>Impact</span><span></span></div>
