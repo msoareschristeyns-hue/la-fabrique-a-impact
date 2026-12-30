@@ -1,6 +1,11 @@
 'use client';
 import Link from 'next/link';
-import {useEffect,useMemo,useState} from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useActiveRseCycle } from '../../components/useActiveRseCycle';
+import { rsePillars } from '../../lib/activeRseCycle';
+import { hasProgramDiagnostic } from '../../lib/rseProgramFlow';
+import PriorityActions from '../priorities/PriorityActions';
 import {AlertCircle,ArrowLeft,ArrowRight,CheckCircle2,ClipboardCheck} from 'lucide-react';
 import {supabase} from '../../lib/supabase';
 import {sizeBand,sizeBands} from '../../lib/companyProfile';
@@ -46,7 +51,7 @@ function rankPriorities(answers:Record<string,number>,sector:string,size:string,
   }).sort((a,b)=>b.priorityScore-a.priorityScore||a.index-b.index);
 }
 
-export default function Diagnostic(){
+function Questionnaire({ hasPrevious }: { hasPrevious: boolean }) {
   const[step,setStep]=useState(0);
   const[sector,setSector]=useState('');
   const[size,setSize]=useState('');
@@ -97,7 +102,7 @@ export default function Diagnostic(){
       const top=ranked.slice(0,3);
       const{data:priorityRows,error:prioritiesError}=await supabase.from('priorities').insert(top.map((p,i)=>({company_id:membership.company_id,diagnostic_id:diagnostic.id,pillar:p.pillar,rank:i+1,score:p.priorityScore,title:p.pillar,rationale:'Priorité calculée selon votre maturité, votre secteur et l’effort estimé.'}))).select('id');
       if(prioritiesError||!priorityRows||priorityRows.length!==3)throw prioritiesError||new Error('Priorités non créées.');
-      window.location.href='/priorities/';
+      window.location.replace('/diagnostic/?resultats=1#priorites');
     }catch(e:any){
       if(diagnosticId){
         await supabase.from('diagnostic_answers').delete().eq('diagnostic_id',diagnosticId);
@@ -110,7 +115,8 @@ export default function Diagnostic(){
   }
 
   return <div className="modulePage">
-    <PilotageBar title="Mon diagnostic" description="18 questions pour situer votre maturité et obtenir vos trois priorités."/>
+    <PilotageBar title="Mon diagnostic" description="18 questions pour situer votre maturité et obtenir vos trois priorités."
+      actions={hasPrevious && <Link className="pilotageSecondary" href="/diagnostic/">Revenir aux résultats</Link>}/>
 
     <div className="pilotageMetrics">
       <div><span>Étape</span><b>{step===0?'Cadrage':'Évaluation'}</b></div>
@@ -147,4 +153,52 @@ export default function Diagnostic(){
       .diagCompact{padding:20px}.diagIntro{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid #edf2f0}.diagIntro>svg{width:38px;height:38px;padding:9px;border-radius:10px;background:#edf7f2;color:#4d806a}.diagIntro h2{margin:2px 0 3px;font-size:19px}.diagIntro p{margin:0;color:#74898d;font-size:11px}.diagFields{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:18px 0}.diagFields label{display:grid;gap:6px;color:#536f75;font-size:10px;font-weight:850}.diagFields select{min-height:42px;border:1px solid #d7e4e0;border-radius:9px;background:#fff;color:#244c55;padding:0 10px}.diagCompact footer,.diagnosticList footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;border-top:1px solid #edf2f0}.diagnosticList{overflow:hidden}.diagnosticTop{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:16px 18px;border-bottom:1px solid #e7eeec}.diagnosticTop h2{margin:2px 0 0;font-size:18px}.diagProgress{display:grid;grid-template-columns:160px 35px;gap:8px;align-items:center}.diagProgress b{font-size:10px}.diagGroup{border-bottom:1px solid #e7eeec}.diagGroup:last-of-type{border-bottom:0}.diagGroupTitle{display:flex;align-items:center;gap:9px;padding:10px 16px;background:#f7faf9}.diagGroupTitle span{width:26px;height:26px;border-radius:8px;background:#153b46;color:#fff;display:grid;place-items:center;font-size:9px;font-weight:900}.diagGroupTitle b{font-size:10px;color:#44636a}.diagRow{display:grid;grid-template-columns:minmax(280px,1.5fr) minmax(330px,1fr);gap:16px;align-items:center;padding:12px 16px;border-top:1px solid #f0f4f2}.diagRow strong{font-size:11px;color:#284f57;line-height:1.45}.answerChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.answerChoices button{min-height:34px;border:1px solid #dce7e4;border-radius:8px;background:#fff;color:#607980;font-size:9px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}.answerChoices button.selected{background:#eaf6ef;color:#337252;border-color:#cde5d7}.answerChoices svg{width:12px}.diagnosticList footer{padding:14px 16px}.diagnosticList footer>span{font-size:10px;color:#74898d;font-weight:800}@media(max-width:800px){.diagFields{grid-template-columns:1fr}.diagRow{grid-template-columns:1fr}.diagnosticTop{align-items:flex-start;flex-direction:column}.diagProgress{width:100%;grid-template-columns:1fr 35px}}@media(max-width:560px){.answerChoices{grid-template-columns:1fr}.diagCompact footer,.diagnosticList footer{align-items:stretch;flex-direction:column}.diagCompact footer>*,.diagnosticList footer>*{width:100%;justify-content:center;text-align:center}}
     `}</style>
   </div>;
+}
+
+function DiagnosticView() {
+  const params = useSearchParams();
+  const state = useActiveRseCycle();
+  const starting = params.get('nouveau') === '1';
+  const resultsReady = !starting && state.status === 'ready' && !!state.cycle.diagnostic;
+  useEffect(() => {
+    if (resultsReady && window.location.hash === '#priorites') {
+      document.getElementById('priorites')?.scrollIntoView();
+    }
+  }, [resultsReady]);
+
+  if (state.status === 'loading') return <p role="status">Chargement de votre diagnostic…</p>;
+  if (state.status === 'error') return <div className="modulePage"><h1>Mon diagnostic</h1><p role="alert">{state.message}</p><button className="button" type="button" onClick={() => window.location.reload()}>Réessayer</button></div>;
+
+  const { cycle } = state;
+  const { diagnostic } = cycle;
+  if (starting || !diagnostic) return <Questionnaire hasPrevious={!!diagnostic}/>;
+
+  return <div className="modulePage">
+    <PilotageBar title="Mon diagnostic" description="Vos résultats et les actions prioritaires qui alimentent votre démarche."
+      actions={<Link className="pilotageSecondary" href="/diagnostic/?nouveau=1">Refaire le diagnostic</Link>}/>
+    <div className="pilotageMetrics">
+      <div><span>Maturité globale</span><b>{diagnostic.score}/100</b></div>
+      <div><span>Secteur</span><b>{diagnostic.sector || 'À renseigner'}</b></div>
+      <div><span>Effectif</span><b>{diagnostic.size_band || 'À renseigner'}</b></div>
+      <div><span>Actions prioritaires terminées</span><b>{cycle.completedActions}/{cycle.actions.length}</b></div>
+    </div>
+    <section className="pillarResults" aria-labelledby="diagnostic-piliers">
+      <h2 id="diagnostic-piliers">Résultats par pilier</h2>
+      <div className="pillarBars">{rsePillars.map(pillar => {
+        const value = diagnostic.pillar_scores?.[pillar];
+        return <div className="pillarRow" key={pillar}>
+          <div><b>{pillar}</b></div>
+          <div className="pillarTrack" aria-hidden="true"><i style={{ width: `${value ?? 0}%` }}/></div>
+          <strong>{value == null ? 'Non évalué' : `${value}/100`}</strong>
+        </div>;
+      })}</div>
+    </section>
+    {hasProgramDiagnostic(diagnostic, cycle.priorities)
+      ? <><PriorityActions cycle={cycle}/><Link className="button" href="/demarche/">Ouvrir ma démarche pas à pas <ArrowRight aria-hidden="true"/></Link></>
+      : <p role="status">Les trois priorités ne sont pas disponibles pour ce diagnostic. Vous pouvez relancer le questionnaire depuis cette page.</p>}
+  </div>;
+}
+
+export default function Diagnostic() {
+  return <Suspense fallback={<p role="status">Chargement de votre diagnostic…</p>}><DiagnosticView/></Suspense>;
 }
