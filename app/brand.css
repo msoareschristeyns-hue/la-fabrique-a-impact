@@ -94,6 +94,7 @@ body{-webkit-font-smoothing:antialiased}
 :where(.appCanvas) a{color:#006aa8}
 .dash input[type=file]::file-selector-button{margin-right:12px;padding:7px 14px;border:1px solid #a9d2ea;border-radius:8px;background:#f1f9fe;color:var(--action-dark);font:600 14px Inter,Arial,sans-serif;cursor:pointer}
 
+@media(max-width:700px){.dash .appCanvas .moduleHead:not(:has(button)){display:block!important}.dash .appCanvas .moduleHead h1+p{margin-top:10px!important}}
 /* Mes documents */
 .dash .workspaceKpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
 .dash .workspaceKpis article{display:grid;grid-template-columns:1fr auto;align-items:center;padding:15px;border:1px solid var(--line);border-radius:12px;background:#fff}
