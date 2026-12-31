@@ -2,22 +2,23 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import PrivateModelCatalog from '../../../components/PrivateModelCatalog';
 import { usePrivateModelIndex } from '../../../components/usePrivateModelIndex';
 import MasterDocumentContent from '../../../components/MasterDocumentContent';
-import { useActiveRseCycle } from '../../../components/useActiveRseCycle';
+import { refreshJourney, useActiveRseCycle } from '../../../components/useActiveRseCycle';
 import type { ActiveRseCycle } from '../../../lib/activeRseCycle';
 import { fetchMasterDocument } from '../../../lib/privateLibraryCatalog';
 import { loadCompanyOrganisation } from '../../../lib/companyOrganisation';
 import { noteCadrageSlug } from '../../../lib/noteCadrage';
 import { programThemes } from '../../../lib/program';
+import { programProofLinks, proofHref, proofThemes, registerGeneratedProof, type ProofDestination } from '../../../lib/generatedProofs';
 import { supabase } from '../../../lib/supabase';
 import {
   masterVersion, documentIdentity, documentBlocks, masterFields, fieldLabel,
   type MasterDocument, type MasterInfo,
 } from '../../../lib/masterDocuments';
-import { downloadMasterWord } from '../../../lib/masterWord';
+import { buildMasterFile, downloadMasterWord, type MasterWord } from '../../../lib/masterWord';
 import styles from '../generateur/generator.module.css';
 
 type FieldValues = Record<string, string>;
@@ -76,15 +77,16 @@ function PublishCatalog({ onPublished }: { onPublished: () => void }) {
 }
 
 async function loadMaster(modelId: string, cycle: ActiveRseCycle, signal: AbortSignal) {
-  const [master, company, organisation, cadrage] = await Promise.all([
+  const [master, company, organisation, cadrage, actions] = await Promise.all([
     fetchMasterDocument(modelId, signal),
     supabase.from('companies').select('siret, name, sector, employee_count')
       .eq('id', cycle.companyId).abortSignal(signal).maybeSingle(),
     loadCompanyOrganisation(cycle.companyId, signal),
     supabase.from('template_workspaces').select('values').eq('company_id', cycle.companyId)
       .eq('resource_slug', noteCadrageSlug).abortSignal(signal).maybeSingle(),
+    supabase.from('actions').select('id,title').eq('company_id', cycle.companyId).order('title').abortSignal(signal),
   ]);
-  if (company.error || cadrage.error) throw Error('Impossible de charger les données de votre entreprise.');
+  if (company.error || cadrage.error || actions.error) throw Error('Impossible de charger les données de votre entreprise.');
   const model = master;
   const note = (cadrage.data?.values ?? {}) as FieldValues;
   const { diagnostic } = cycle;
@@ -112,10 +114,12 @@ async function loadMaster(modelId: string, cycle: ActiveRseCycle, signal: AbortS
     version: '1.0',
     date: new Intl.DateTimeFormat('fr-FR').format(new Date()),
   };
-  return { model, defaults, fromCompany, processes: organisation.processes };
+  return { model, defaults, fromCompany, processes: organisation.processes, actions: (actions.data ?? []) as { id: string; title: string }[] };
 }
 
-function Editor({ info, cycle, theme, actionReturn }: { info: MasterInfo; cycle: ActiveRseCycle; theme?: string; actionReturn?: string }) {
+function Editor({ info, cycle, theme, actionId, documentKey, actionReturn }: {
+  info: MasterInfo; cycle: ActiveRseCycle; theme?: string; actionId?: string; documentKey?: string; actionReturn?: string;
+}) {
   const [work, setWork] = useState<Awaited<ReturnType<typeof loadMaster>>>();
   const [fields, setFields] = useState<FieldValues>({});
   const [failure, setFailure] = useState('');
@@ -123,6 +127,13 @@ function Editor({ info, cycle, theme, actionReturn }: { info: MasterInfo; cycle:
   const [message, setMessage] = useState('');
   const [showAll, setShowAll] = useState(false);
   const [reviewed, setReviewed] = useState(false);
+  const [selection, setSelection] = useState<string>();
+  const [saving, setSaving] = useState(false);
+  const [savedProof, setSavedProof] = useState('');
+  const [saveError, setSaveError] = useState('');
+  const pending = useRef<{ id: string; file: File; target: ProofDestination }>();
+  const inFlight = useRef(false);
+  const links = useMemo(() => programProofLinks(info.id), [info.id]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -144,16 +155,53 @@ function Editor({ info, cycle, theme, actionReturn }: { info: MasterInfo; cycle:
   const blocks = documentBlocks(work.model.body, fields);
   const path = theme ? '/demarche/?theme=' + encodeURIComponent(theme) + '#documents' : actionReturn ?? '/library/#modeles-rse';
 
-  function download(final: boolean) {
-    if (final && !ready) return;
+  const actionOptions = work.actions.map(action => ({
+    key: 'action:' + action.id, label: action.title, destination: { actionId: action.id },
+  }));
+  const stepOptions = proofThemes.map(({ theme, step, label }) => ({
+    key: 'theme:' + theme.id, label, destination: { theme: theme.id, pillar: step.pillar },
+  }));
+  const expected = links.find(link => link.key === documentKey && link.destination.theme === theme);
+  const fromAction = actionOptions.find(option => option.destination.actionId === actionId);
+  const fromTheme = stepOptions.find(option => option.destination.theme === theme);
+  const current = selection ?? fromAction?.key ?? expected?.key ?? fromTheme?.key ?? '';
+  const choice = [...actionOptions, ...links, ...stepOptions].find(option => option.key === current);
+  const locked = Boolean(pending.current || savedProof);
+  const attachmentLocked = Boolean(fromAction || expected || fromTheme);
+
+  function word(draft: boolean): MasterWord {
+    return {
+      title: work!.model.title, company: fields.nom_entreprise?.trim() || 'Entreprise',
+      draft, identity: documentIdentity(fields), blocks,
+    };
+  }
+
+  function downloadDraft() {
     try {
-      downloadMasterWord({
-        title: work!.model.title, company: fields.nom_entreprise?.trim() || 'Entreprise',
-        draft: !final, identity: documentIdentity(fields),
-        blocks,
-      });
-      setMessage(final ? 'Le document attendu a été généré. Conservez sa référence pour la validation de l’étape.' : 'Le brouillon a été généré.');
+      downloadMasterWord(word(true));
+      setMessage('Le brouillon a été généré.');
     } catch { setMessage('Le téléchargement a échoué. Réessayez.'); }
+  }
+
+  async function createProof() {
+    if (inFlight.current || savedProof || !choice || (!ready && !pending.current)) return;
+    inFlight.current = true;
+    setSaving(true);
+    setSaveError('');
+    setMessage('');
+    try {
+      const job = pending.current ?? { id: crypto.randomUUID(), file: buildMasterFile(word(false)), target: choice.destination };
+      pending.current = job;
+      const id = await registerGeneratedProof(cycle.companyId, info.id, job.id, job.file, job.target);
+      pending.current = undefined;
+      setSavedProof(id);
+      refreshJourney();
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'La preuve n’a pas pu être enregistrée. Réessayez.');
+    } finally {
+      inFlight.current = false;
+      setSaving(false);
+    }
   }
 
   return <>
@@ -171,7 +219,7 @@ function Editor({ info, cycle, theme, actionReturn }: { info: MasterInfo; cycle:
         <p>Les données disponibles sont reprises depuis <Link href="/company/">Mon entreprise</Link> et le cadrage. Chaque champ reste modifiable dans ce document.</p>
         {work.processes.length > 1 && keys.some(key => ['processus', 'responsable_processus', 'suivi_et_relais'].includes(key)) &&
           <label>Reprendre un processus de Mon entreprise
-            <select defaultValue="" onChange={event => {
+            <select defaultValue="" disabled={locked} onChange={event => {
               const process = work.processes.find(item => item.id === event.target.value);
               if (!process) return;
               setFields(current => ({ ...current, processus: process.name, responsable_processus: process.owner, suivi_et_relais: process.followUp }));
@@ -186,7 +234,7 @@ function Editor({ info, cycle, theme, actionReturn }: { info: MasterInfo; cycle:
             <label key={key}>{fieldLabel(key)}
               {work.fromCompany[key] && <small>Mon entreprise</small>}
               <textarea rows={2} style={{width: '100%', minWidth: 0, font: 'inherit'}} maxLength={3000}
-                value={fields[key] ?? ''} onChange={event => {
+                value={fields[key] ?? ''} readOnly={locked} onChange={event => {
                   const value = event.target.value;
                   setFields(current => ({ ...current, [key]: value }));
                   setReviewed(false);
@@ -204,14 +252,30 @@ function Editor({ info, cycle, theme, actionReturn }: { info: MasterInfo; cycle:
         <details><summary>Aperçu du document</summary>
           <MasterDocumentContent title={work.model.title} identity={documentIdentity(fields)} blocks={blocks}/>
         </details>
-        <label className={styles.check}><input type="checkbox" checked={reviewed} onChange={event => setReviewed(event.target.checked)}/>
+        {attachmentLocked ? <p><b>Rattachement</b> · {choice?.label}</p> : <label>Rattacher la preuve
+          <select value={current} disabled={locked} onChange={event => setSelection(event.target.value)}>
+            <option value="">Choisir une action ou une étape</option>
+            {actionOptions.length > 0 && <optgroup label="Plan d’action">{actionOptions.map(option =>
+              <option key={option.key} value={option.key}>{option.label}</option>)}</optgroup>}
+            {links.length > 0 && <optgroup label="Documents attendus pour ce modèle">{links.map(option =>
+              <option key={option.key} value={option.key}>{option.label}</option>)}</optgroup>}
+            <optgroup label="Étapes de la démarche">{stepOptions.map(option =>
+              <option key={option.key} value={option.key}>{option.label}</option>)}</optgroup>
+          </select>
+        </label>}
+        <label className={styles.check}><input type="checkbox" disabled={locked} checked={reviewed} onChange={event => setReviewed(event.target.checked)}/>
           J’ai relu les informations et identifié les champs à compléter dans le document.</label>
         <div className={styles.buttons}>
-          <button type="button" className="button" onClick={() => download(false)}>Télécharger le brouillon</button>
-          <button type="button" className="button" disabled={!ready} onClick={() => download(true)}>Créer la preuve</button>
-          <Link className="button" href={path}>{theme ? 'Revenir valider dans la démarche' : actionReturn ? 'Revenir au plan d’action' : 'Revenir aux modèles'}</Link>
+          <button type="button" className="button" onClick={downloadDraft}>Télécharger le brouillon</button>
+          {!savedProof && <button type="button" className="button" disabled={saving || !choice || (!ready && !pending.current)} onClick={createProof}>
+            {saving ? 'Enregistrement…' : pending.current ? 'Réessayer l’enregistrement' : 'Créer la preuve'}
+          </button>}
+          {savedProof && <Link className="button" href={proofHref(savedProof)}>Ouvrir dans Mes preuves</Link>}
+          <Link className="button" href={path}>{theme ? 'Revenir à la démarche' : actionReturn ? 'Revenir au plan d’action' : 'Revenir aux modèles'}</Link>
         </div>
         {message && <p role="status">{message}</p>}
+        {saveError && <p role="alert">{saveError}</p>}
+        {savedProof && <p role="status">Le document est enregistré dans Mes preuves et attend sa validation.</p>}
       </section>
     </div>
   </>;
@@ -238,6 +302,7 @@ function LibraryModels() {
   const requested = params.get('modele');
   const actionId = params.get('action') ?? '';
   const actionAnchor = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(actionId) ? '#action-' + actionId : '';
+  const requestedDocument = params.get('document') ?? undefined;
   const actionReturn = params.get('depuis') === 'plan' ? '/actions/' + actionAnchor : undefined;
   const selected = masters?.find(model => model.id === requested);
   const theme = programThemes.find(item => item.id === params.get('theme'))?.id;
@@ -249,7 +314,8 @@ function LibraryModels() {
       {selected && <p>{selected.group}</p>}
     </div>
     {state.status === 'ready' && selected
-      ? <Editor key={state.cycle.companyId + ':' + selected.id} info={selected} cycle={state.cycle} theme={theme} actionReturn={actionReturn}/>
+      ? <Editor key={[state.cycle.companyId, selected.id, theme, requestedDocument, actionId].join(':')} info={selected} cycle={state.cycle}
+          theme={theme} actionId={actionAnchor ? actionId : undefined} documentKey={requestedDocument} actionReturn={actionReturn}/>
       : state.status === 'error' ? <p role="alert">{state.message}</p>
       : failed ? <>
         <p role="alert">Le catalogue des modèles n’est pas disponible pour le moment.{' '}

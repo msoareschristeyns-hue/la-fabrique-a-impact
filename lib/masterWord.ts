@@ -8,14 +8,18 @@ const engine = require('../app/library/generateur/generator.js') as {
   fileName(company: string, title: string): string;
 };
 
-export function downloadMasterWord(data: MasterWord) {
+export function buildMasterFile(data: MasterWord) {
   const bytes = Uint8Array.from(engine.createMaster(data));
-  const url = URL.createObjectURL(new Blob([bytes.buffer], {
-    type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  }));
+  const name = engine.fileName(data.company, (data.draft ? 'Brouillon - ' : '') + data.title);
+  return new File([bytes.buffer], name, { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+
+export function downloadMasterWord(data: MasterWord | File) {
+  const file = data instanceof File ? data : buildMasterFile(data);
+  const url = URL.createObjectURL(file);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = engine.fileName(data.company, (data.draft ? 'Brouillon - ' : '') + data.title);
+  anchor.download = file.name;
   document.body.append(anchor);
   anchor.click();
   anchor.remove();

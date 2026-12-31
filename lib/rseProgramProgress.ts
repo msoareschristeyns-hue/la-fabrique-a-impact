@@ -15,19 +15,23 @@ export async function readProgramProgress(companyId: string): Promise<ProgramPro
 }
 
 export async function loadProgramEvidence(companyId: string) {
-  const [record, docs, note] = await Promise.all([
+  const [record, docs, note, proofs] = await Promise.all([
     supabase.from('template_workspaces').select('resource_slug,status,values,updated_at,completed_at')
       .eq('company_id', companyId).eq('resource_slug', programSlug).maybeSingle(),
     supabase.from('template_workspaces').select('resource_slug,status')
       .eq('company_id', companyId).in('resource_slug', documentSlugs),
     supabase.from('template_workspaces').select('status,values')
       .eq('company_id', companyId).eq('resource_slug', noteCadrageSlug).maybeSingle(),
+    supabase.from('proofs').select('id,journey_document_key')
+      .eq('company_id', companyId).not('journey_document_key', 'is', null)
+      .not('validated_at', 'is', null).not('storage_path', 'is', null).order('validated_at'),
   ]);
-  if (record.error || docs.error || note.error) throw record.error ?? docs.error ?? note.error;
+  if (record.error || docs.error || note.error || proofs.error) throw record.error ?? docs.error ?? note.error ?? proofs.error;
   const row = record.data as WorkspaceRow | null;
   const evidence: ProgramEvidence = {
     progress: row?.values ?? {},
     documents: Object.fromEntries((docs.data ?? []).map(doc => [doc.resource_slug, doc.status])),
+    proofDocuments: Object.fromEntries((proofs.data ?? []).map(proof => [proof.journey_document_key, proof.id])),
     cadrage: note.data ? { status: note.data.status, values: note.data.values ?? {} } : undefined,
   };
   return { row, evidence };

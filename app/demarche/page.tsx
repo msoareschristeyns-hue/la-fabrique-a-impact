@@ -14,6 +14,7 @@ import {
 } from '../../lib/program';
 import { documentGuides, stepDocumentGuides } from '../../lib/programDocumentGuides';
 import DiagnosticQuestionnaireDocument from '../../components/DiagnosticQuestionnaireDocument';
+import { proofHref } from '../../lib/generatedProofs';
 import { masterFor, masterHref } from '../../lib/masterDocuments';
 import { loadActiveRseCycle, type ActiveRseCycle } from '../../lib/activeRseCycle';
 import {
@@ -62,10 +63,10 @@ function showCurrentLink(list: HTMLOListElement | HTMLUListElement | null) {
   }
 }
 
-function DocumentItem({ item, master, status, first = false, required, validated, reference, onValidate, busy }: {
+function DocumentItem({ item, master, status, first = false, required, validated, reference, proofId, onValidate, busy }: {
   item: ProgramDocument; status?: string; first?: boolean; required: boolean; validated: boolean;
   master?: string;
-  reference?: string; onValidate?: (reference: string) => Promise<boolean>; busy: boolean;
+  reference?: string; proofId?: string; onValidate?: (reference: string) => Promise<boolean>; busy: boolean;
 }) {
   const [entry, setEntry] = useState('');
   const [entryError, setEntryError] = useState('');
@@ -107,6 +108,7 @@ function DocumentItem({ item, master, status, first = false, required, validated
           Compléter la note dans l’espace RSE<ArrowRight aria-hidden="true"/>
         </Link>}
       </div>}
+      {proofId && <p className={styles.validationReference}><Link href={proofHref(proofId)}>Ouvrir la preuve validée</Link></p>}
       {reference && <p className={styles.validationReference}>Document validé · {reference}</p>}
       {onValidate && !validated && <details className={styles.documentValidation}>
         <summary>{word || pending ? 'Valider le document préparé' : 'Valider un document équivalent'}</summary>
@@ -305,9 +307,9 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
     {items.map(item => {
       const key = documentKey(theme, item);
       const master = masterFor(step.id, item.title);
-      return <DocumentItem key={item.title} item={item} master={master && masterHref(master, theme.id)} first={first} required={required.includes(item)}
+      return <DocumentItem key={item.title} item={item} master={master && masterHref(master, theme.id) + '&document=' + encodeURIComponent(key)} first={first} required={required.includes(item)}
         status={item.slug && data.documents[item.slug]} validated={programDocumentValidated(data, theme, item)}
-        reference={data.progress[key]} busy={busy} onValidate={editable && !skipped ? reference => save(current => {
+        reference={data.progress[key]} proofId={data.proofDocuments?.[key]} busy={busy} onValidate={editable && !skipped ? reference => save(current => {
           const result = { ...current.progress };
           if (reference) result[key] = reference;
           else delete result[key];

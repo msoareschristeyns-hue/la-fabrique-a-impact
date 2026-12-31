@@ -5,6 +5,7 @@ import { doneTasks, isCore, programSteps, skipKey, taskKey, type ProgramDocument
 export type ProgramEvidence = {
   progress: ProgramProgress;
   documents: Record<string, string>;
+  proofDocuments?: Record<string, string>;
   cadrage?: { status: string; values: Record<string, string> };
 };
 
@@ -29,7 +30,7 @@ export function hasSavedCadrage(cadrage: ProgramEvidence['cadrage']) {
 
 export function progressWithCadrage(evidence: ProgramEvidence): ProgramProgress {
   const equivalent = firstTheme.documents.find(doc => doc.slug === noteCadrageSlug);
-  if (!hasSavedCadrage(evidence.cadrage) && !(equivalent && evidence.progress[documentKey(firstTheme, equivalent)])) return evidence.progress;
+  if (!hasSavedCadrage(evidence.cadrage) && !(equivalent && programDocumentValidated(evidence, firstTheme, equivalent))) return evidence.progress;
   return { ...evidence.progress, [taskKey(firstTheme, 1)]: 'cadrage', [taskKey(firstTheme, 2)]: 'cadrage' };
 }
 
@@ -52,7 +53,8 @@ export function requiredProgramDocuments(theme: ProgramTheme, employees: number 
 }
 
 export function programDocumentValidated(evidence: ProgramEvidence, theme: ProgramTheme, doc: ProgramDocument) {
-  return !!evidence.progress[documentKey(theme, doc)] || (!!doc.slug && evidence.documents[doc.slug] === 'completed');
+  const key = documentKey(theme, doc);
+  return !!evidence.progress[key] || !!evidence.proofDocuments?.[key] || (!!doc.slug && evidence.documents[doc.slug] === 'completed');
 }
 
 export function themeChecklist(step: ProgramStep, theme: ProgramTheme, evidence: ProgramEvidence, employees: number | null) {
