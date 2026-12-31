@@ -321,7 +321,6 @@ function LibraryModels() {
         <p role="alert">Le catalogue des modèles n’est pas disponible pour le moment.{' '}
           <button type="button" className="button" onClick={() => { setRefresh(value => value + 1); }}>Réessayer</button></p>
         {admin && <PublishCatalog onPublished={() => { setRefresh(value => value + 1); }}/>}
-        <Link className="button" href="/library/generateur/">Ouvrir les autres modèles</Link>
       </>
       : !masters ? <p role="status">Chargement des modèles…</p>
       : <>

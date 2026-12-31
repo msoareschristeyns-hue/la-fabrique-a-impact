@@ -159,9 +159,7 @@ export default function PrivateModelCatalog({ models }: { models: MasterInfo[] }
           {frameworkNames.map(name => <option key={name}>{name}</option>)}
         </select></label>
       </div>
-      {framework && <p className={styles.frameworkNote}>Sélection de documents utiles pour préparer {framework}, à compléter selon votre périmètre et les critères qui s’appliquent à votre entreprise.{' '}
-        <Link href={'/frameworks/plan/?framework=' + encodeURIComponent(framework)}>Ouvrir le plan de préparation</Link>
-      </p>}
+      {framework && <p className={styles.frameworkNote}>Sélection de documents utiles pour préparer {framework}, à compléter selon votre périmètre et les critères qui s’appliquent à votre entreprise.</p>}
       <div className={styles.resultInfo}>
         <p role="status">{list.length} {list.length === 1 ? 'modèle' : 'modèles'}{list.length !== models.length && ' sur ' + models.length}</p>
         {(query || collection || group || framework) && <button type="button" className={styles.textButton} onClick={() => {
