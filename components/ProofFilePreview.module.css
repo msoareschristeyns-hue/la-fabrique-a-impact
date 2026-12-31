@@ -1,0 +1,13 @@
+.pdf { width: 100%; min-height: min(72vh, 920px); border: 0; display: block; }
+.image { display: block; max-width: 100%; height: auto; margin: auto; }
+.word { padding: clamp(12px, 3.5vw, 36px); background: #fff; border: 1px solid #d6e2e4; border-radius: 8px; line-height: 1.55; }
+.word h3 { color: #155269; margin: 20px 0 8px; }
+.word p { margin: 5px 0 9px; white-space: pre-wrap; overflow-wrap: anywhere; min-height: .4em; }
+.word p img { display: block; max-width: 100%; height: auto; }
+.tableWrap { overflow: auto; margin: 12px 0; }
+.tableWrap table { border-collapse: collapse; width: 100%; }
+.tableWrap th, .tableWrap td { border: 1px solid #cfdddf; padding: 6px 9px; text-align: left; vertical-align: top; }
+.tableWrap th { background: #edf5f5; }
+.tableWrap td p { margin: 0; }
+.spreadsheet select { max-width: 100%; margin-left: 6px; padding: 5px; }
+.spreadsheet td { white-space: pre-wrap; min-width: 74px; }

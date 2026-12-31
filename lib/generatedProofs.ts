@@ -21,7 +21,7 @@ export function programProofLinks(modelId: string) {
     })));
 }
 
-export const proofHref = (id: string) => '/proofs/#preuve-' + encodeURIComponent(id);
+export const proofHref = (id: string) => '/proofs/view/?id=' + encodeURIComponent(id);
 
 export async function registerGeneratedProof(companyId: string, modelId: string, id: string, file: File, target: ProofDestination) {
   const path = companyId + '/' + id + '.docx';
