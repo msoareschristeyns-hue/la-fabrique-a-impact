@@ -1,6 +1,7 @@
 import { noteCadrageSlug } from './noteCadrage';
 import { programSlug, programThemes, programTitle, type ProgramProgress } from './program';
 import { programPosition, type ProgramEvidence } from './rseProgramFlow';
+import { indexLinkedProofs } from './linkedProofs';
 import { supabase } from './supabase';
 
 const documentSlugs = [...new Set(programThemes.flatMap(theme => theme.documents.flatMap(doc => doc.slug ? [doc.slug] : [])))];
@@ -22,16 +23,16 @@ export async function loadProgramEvidence(companyId: string) {
       .eq('company_id', companyId).in('resource_slug', documentSlugs),
     supabase.from('template_workspaces').select('status,values')
       .eq('company_id', companyId).eq('resource_slug', noteCadrageSlug).maybeSingle(),
-    supabase.from('proofs').select('id,journey_document_key')
+    supabase.from('proofs').select('id,journey_document_key,storage_path,validated_at')
       .eq('company_id', companyId).not('journey_document_key', 'is', null)
-      .not('validated_at', 'is', null).not('storage_path', 'is', null).order('validated_at'),
+      .not('storage_path', 'is', null).order('created_at', { ascending: false }).order('id'),
   ]);
   if (record.error || docs.error || note.error || proofs.error) throw record.error ?? docs.error ?? note.error ?? proofs.error;
   const row = record.data as WorkspaceRow | null;
   const evidence: ProgramEvidence = {
     progress: row?.values ?? {},
     documents: Object.fromEntries((docs.data ?? []).map(doc => [doc.resource_slug, doc.status])),
-    proofDocuments: Object.fromEntries((proofs.data ?? []).map(proof => [proof.journey_document_key, proof.id])),
+    proofDocuments: indexLinkedProofs(proofs.data ?? [], proof => proof.journey_document_key),
     cadrage: note.data ? { status: note.data.status, values: note.data.values ?? {} } : undefined,
   };
   return { row, evidence };

@@ -1,0 +1,6 @@
+.progress { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-block: 8px; }
+.progress span { border-radius: 6px; padding: 4px 8px; font-size: .79rem; font-weight: 750; line-height: 1.35; }
+.progress a { display: inline-flex; gap: 5px; align-items: center; color: #155e75; font-size: .82rem; font-weight: 750; }
+.missing, .unavailable { background: #eaf0f3; color: #304951; }
+.pending { background: #fdf2d6; color: #704b0d; }
+.validated { background: #e5f4e9; color: #19613a; }

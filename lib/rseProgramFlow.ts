@@ -1,3 +1,4 @@
+import type { LinkedProof } from './linkedProofs';
 import { hasInitialCadrage, noteCadrageSlug } from './noteCadrage';
 import { firstDocumentByTheme } from './programDocumentGuides';
 import { doneTasks, isCore, programSteps, skipKey, taskKey, type ProgramDocument, type ProgramProgress, type ProgramStep, type ProgramTheme } from './program';
@@ -5,7 +6,7 @@ import { doneTasks, isCore, programSteps, skipKey, taskKey, type ProgramDocument
 export type ProgramEvidence = {
   progress: ProgramProgress;
   documents: Record<string, string>;
-  proofDocuments?: Record<string, string>;
+  proofDocuments?: Record<string, LinkedProof>;
   cadrage?: { status: string; values: Record<string, string> };
 };
 
@@ -54,7 +55,7 @@ export function requiredProgramDocuments(theme: ProgramTheme, employees: number 
 
 export function programDocumentValidated(evidence: ProgramEvidence, theme: ProgramTheme, doc: ProgramDocument) {
   const key = documentKey(theme, doc);
-  return !!evidence.progress[key] || !!evidence.proofDocuments?.[key] || (!!doc.slug && evidence.documents[doc.slug] === 'completed');
+  return !!evidence.progress[key] || evidence.proofDocuments?.[key]?.status === 'validated' || (!!doc.slug && evidence.documents[doc.slug] === 'completed');
 }
 
 export function themeChecklist(step: ProgramStep, theme: ProgramTheme, evidence: ProgramEvidence, employees: number | null) {

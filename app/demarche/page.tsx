@@ -14,7 +14,8 @@ import {
 } from '../../lib/program';
 import { documentGuides, stepDocumentGuides } from '../../lib/programDocumentGuides';
 import DiagnosticQuestionnaireDocument from '../../components/DiagnosticQuestionnaireDocument';
-import { proofHref } from '../../lib/generatedProofs';
+import ProofProgress from '../../components/ProofProgress';
+import type { LinkedProof } from '../../lib/linkedProofs';
 import { masterFor, masterHref } from '../../lib/masterDocuments';
 import { loadActiveRseCycle, type ActiveRseCycle } from '../../lib/activeRseCycle';
 import {
@@ -63,10 +64,10 @@ function showCurrentLink(list: HTMLOListElement | HTMLUListElement | null) {
   }
 }
 
-function DocumentItem({ item, master, status, first = false, required, validated, reference, proofId, onValidate, busy }: {
+function DocumentItem({ item, master, status, first = false, required, validated, reference, proof, onValidate, busy }: {
   item: ProgramDocument; status?: string; first?: boolean; required: boolean; validated: boolean;
   master?: string;
-  reference?: string; proofId?: string; onValidate?: (reference: string) => Promise<boolean>; busy: boolean;
+  reference?: string; proof?: LinkedProof; onValidate?: (reference: string) => Promise<boolean>; busy: boolean;
 }) {
   const [entry, setEntry] = useState('');
   const [entryError, setEntryError] = useState('');
@@ -81,6 +82,7 @@ function DocumentItem({ item, master, status, first = false, required, validated
   const level = item.duty?.label ?? (item.essential && !first ? 'Essentiel' : '');
   const openLabel = master ? 'Voir la fiche et préparer le document' : cadrage ? 'Ouvrir la note détaillée' : word ? 'Préparer le document Word'
     : item.state === 'outline' ? 'Ouvrir la trame' : 'Ouvrir le document';
+  const proofReference = reference?.startsWith('https://') ? reference : status === 'completed' ? item.href : undefined;
 
   return <li className={`${styles.documentCard} ${first ? styles.documentFirst : ''}`.trim()}>
     <FileText className={styles.documentIcon} aria-hidden="true"/>
@@ -88,10 +90,12 @@ function DocumentItem({ item, master, status, first = false, required, validated
       {first && <small className={styles.documentPriority}>{pending ? 'À préparer en premier' : 'À traiter en premier'}</small>}
       <h5>{item.title}</h5>
       <div className={styles.documentMeta}>
-        <small className={validated ? styles.ok : undefined}>{validated ? 'Validé' : label}</small>
+        {!validated && <small>{label}</small>}
         {required && !validated && <small className={styles.essential}>Requis pour valider l’étape</small>}
         {level && <small className={item.duty ? styles.duty : styles.essential}>{level}</small>}
       </div>
+      <ProofProgress proof={proof} subject={item.title} createHref={master || item.href} createLabel={openLabel}
+        validatedExternally={validated} validatedHref={proofReference}/>
       {guide && <p className={styles.documentPurpose}>{guide.purpose}</p>}
       {guide && (first
         ? <div className={styles.documentInstructions}><b>Comment le remplir</b><p>{guide.fill}</p></div>
@@ -101,14 +105,13 @@ function DocumentItem({ item, master, status, first = false, required, validated
         </details>)}
       {(master || item.href) && <div className={styles.documentLinks}>
         {cadrage && onValidate && <a className={styles.documentLink} href="#cadrage">Aller au formulaire de cadrage<ArrowRight aria-hidden="true"/></a>}
-        <Link className={styles.documentLink} href={(master || item.href)!} aria-label={`${openLabel} · ${item.title}`}>
+        {(proof || validated) && <Link className={styles.documentLink} href={(master || item.href)!} aria-label={`${openLabel} · ${item.title}`}>
           {openLabel}<ArrowRight aria-hidden="true"/>
-        </Link>
+        </Link>}
         {master && cadrage && item.href && <Link className={styles.documentLink} href={item.href}>
           Compléter la note dans l’espace RSE<ArrowRight aria-hidden="true"/>
         </Link>}
       </div>}
-      {proofId && <p className={styles.validationReference}><Link href={proofHref(proofId)}>Ouvrir la preuve validée</Link></p>}
       {reference && <p className={styles.validationReference}>Document validé · {reference}</p>}
       {onValidate && !validated && <details className={styles.documentValidation}>
         <summary>{word || pending ? 'Valider le document préparé' : 'Valider un document équivalent'}</summary>
@@ -309,7 +312,7 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
       const master = masterFor(step.id, item.title);
       return <DocumentItem key={item.title} item={item} master={master && masterHref(master, theme.id) + '&document=' + encodeURIComponent(key)} first={first} required={required.includes(item)}
         status={item.slug && data.documents[item.slug]} validated={programDocumentValidated(data, theme, item)}
-        reference={data.progress[key]} proofId={data.proofDocuments?.[key]} busy={busy} onValidate={editable && !skipped ? reference => save(current => {
+        reference={data.progress[key]} proof={data.proofDocuments?.[key]} busy={busy} onValidate={editable && !skipped ? reference => save(current => {
           const result = { ...current.progress };
           if (reference) result[key] = reference;
           else delete result[key];
