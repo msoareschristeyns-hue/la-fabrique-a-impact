@@ -9,12 +9,17 @@ import styles from './page.module.css';
 
 type View = 'registrations' | 'companies';
 type RegistrationStatus = 'pending' | 'to_link' | 'linked';
+type PaymentStatus = 'unrecorded' | 'free' | 'pending' | 'paid';
 type JourneyStatus = 'to_start' | 'running' | 'finished';
 
 type Registration = {
   id: string; email: string | null; full_name: string | null; declared_company: string | null;
   companies: { id: string; name: string; role: string }[];
   registration_status: RegistrationStatus; created_at: string; email_confirmed_at: string | null; last_sign_in_at: string | null;
+  payment_status?: PaymentStatus;
+  paid_on?: string | null;
+  payment_reference?: string | null;
+  payment_updated_at?: string | null;
 };
 type Company = {
   id: string; name: string; sector: string | null; employee_count: number | null; created_at: string;
@@ -37,6 +42,9 @@ type Dashboard = {
 
 const pageSize = 20;
 const registrations = { pending: 'Email à confirmer', to_link: 'Entreprise à rattacher', linked: 'Compte rattaché' };
+const paymentLabels: Record<PaymentStatus, string> = {
+  unrecorded: 'Non renseigné', free: 'Gratuit', pending: 'En attente', paid: 'Payé',
+};
 const journeys = { to_start: 'À démarrer', running: 'En cours', finished: 'Terminé' };
 const companyRoles: Record<string, string> = { owner: 'Propriétaire', admin: 'Administrateur', member: 'Membre', advisor: 'Conseiller' };
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'medium' });
@@ -44,6 +52,76 @@ const dateTimeFormat = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Pari
 function dateLabel(value: string | null | undefined, showTime = false) {
   const date = value ? new Date(value) : undefined;
   return date && !Number.isNaN(date.valueOf()) ? (showTime ? dateTimeFormat : dateFormat).format(date) : '—';
+}
+
+function PaymentEditor({ registration, onClose, onSaved }: {
+  registration: Registration; onClose: () => void; onSaved: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [status, setStatus] = useState<PaymentStatus>(registration.payment_status ?? 'unrecorded');
+  const [paidOn, setPaidOn] = useState(registration.paid_on ?? '');
+  const [reference, setReference] = useState(registration.payment_reference ?? '');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [stale, setStale] = useState(false);
+
+  useEffect(() => {
+    const element = dialog.current;
+    element?.showModal();
+    return () => element?.close();
+  }, []);
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving || stale) return;
+    if (status === 'paid' && !reference.trim()) {
+      setError('Saisissez une référence de facture ou de paiement.');
+      return;
+    }
+    setSaving(true);
+    setError('');
+    const { error: saveError } = await supabase.rpc('set_super_admin_registration_payment', {
+      p_registration: registration.id,
+      p_status: status,
+      p_paid_on: status === 'paid' ? paidOn : null,
+      p_reference: status === 'paid' ? reference.trim() : null,
+      p_expected_updated_at: registration.payment_updated_at ?? null,
+    });
+    setSaving(false);
+    if (!saveError) {
+      onSaved();
+    } else if (saveError.code === '40001') {
+      setStale(true);
+      setError('Ce paiement a été modifié. Actualisez la liste pour ouvrir le suivi à jour.');
+    } else if (saveError.code === '22023') {
+      setError('Vérifiez la référence et la date d’encaissement. La date ne peut pas être future.');
+    } else {
+      setError('Le suivi du paiement est indisponible. Réessayez.');
+    }
+  }
+
+  return <dialog ref={dialog} className={styles.paymentDialog} aria-labelledby="titre-paiement"
+    onCancel={event => { event.preventDefault(); if (!saving) onClose(); }}>
+    <h2 id="titre-paiement">Suivi du paiement</h2>
+    <p className={styles.muted}>{registration.full_name ?? registration.email ?? registration.declared_company ?? 'Compte'}</p>
+    <form className={styles.paymentForm} onSubmit={save}>
+      <label>Statut du paiement
+        <select value={status} disabled={saving} onChange={event => setStatus(event.target.value as PaymentStatus)}>
+          {Object.entries(paymentLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select>
+      </label>
+      {status === 'paid' && <>
+        <label>Date d’encaissement<input type="date" value={paidOn} disabled={saving} required onChange={event => setPaidOn(event.target.value)}/></label>
+        <label>Référence de facture ou de paiement<input value={reference} maxLength={120} disabled={saving} required onChange={event => setReference(event.target.value)}/></label>
+      </>}
+      {error && <p role="alert">{error}</p>}
+      <div className={styles.paymentActions}>
+        <button type="button" className={styles.back} onClick={onClose} disabled={saving}>Annuler</button>
+        {stale ? <button className="button" type="button" onClick={onSaved}>Actualiser la liste</button>
+          : <button className="button" type="submit" disabled={saving}>{saving ? 'Enregistrement…' : 'Enregistrer'}</button>}
+      </div>
+    </form>
+  </dialog>;
 }
 
 function CompanyDetail({ id, onClose }: { id: string; onClose: () => void }) {
@@ -133,6 +211,8 @@ export default function SupervisionPage() {
   const [restricted, setRestricted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [company, setCompany] = useState('');
+  const [payment, setPayment] = useState<Registration>();
+  const listTitle = useRef<HTMLHeadingElement>(null);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
@@ -190,7 +270,7 @@ export default function SupervisionPage() {
     <header className={styles.header}>
       <Link href="/admin/" className={styles.back}><ArrowLeft size={16}/> Administration</Link>
       <h1>Super administration</h1>
-      <p className="actionLead">Suivez les inscriptions, les entreprises et leur progression dans la démarche RSE.</p>
+      <p className="actionLead">Suivez les inscriptions, les paiements et la progression des entreprises dans la démarche RSE.</p>
     </header>
     {restricted ? <p role="alert">Ce tableau de bord est réservé au super administrateur.</p> : <>
       {cards.length > 0 && <section className={styles.cards} aria-label="Indicateurs de la plateforme">
@@ -198,6 +278,12 @@ export default function SupervisionPage() {
           <Icon size={18} aria-hidden="true"/><strong>{count}</strong><span>{label}</span>
         </button>)}
       </section>}
+      {payment && <PaymentEditor key={payment.id} registration={payment} onClose={() => setPayment(undefined)}
+        onSaved={() => {
+          setPayment(undefined);
+          setRefresh(value => value + 1);
+          requestAnimationFrame(() => listTitle.current?.focus());
+        }}/>}
       {company && <CompanyDetail key={company} id={company} onClose={closeCompany}/>}
       <section className={styles.panel} aria-labelledby="titre-super-liste">
         <div className={styles.toolbar}>
@@ -207,7 +293,7 @@ export default function SupervisionPage() {
           </nav>
           <button type="button" className={styles.back} onClick={() => setRefresh(value => value + 1)} disabled={loading}>Actualiser</button>
         </div>
-        <h2 id="titre-super-liste">{view === 'registrations' ? 'Toutes les inscriptions' : 'Suivi des entreprises'}</h2>
+        <h2 id="titre-super-liste" ref={listTitle} tabIndex={-1}>{view === 'registrations' ? 'Toutes les inscriptions' : 'Suivi des entreprises'}</h2>
         <form className={styles.filters} onSubmit={applySearch}>
           <label>Rechercher<input value={search} onChange={event => setSearch(event.target.value)} type="search" maxLength={120}
             placeholder={view === 'registrations' ? 'Nom, email ou entreprise' : 'Entreprise ou secteur'}/></label>
@@ -221,12 +307,21 @@ export default function SupervisionPage() {
         {error ? <p role="alert">{error}</p> : loading || resultView !== view ? <p role="status">Chargement des données…</p> : result && <>
           <p role="status" className={styles.muted}>{result.totalRows} résultat{result.totalRows > 1 ? 's' : ''}</p>
           {result.rows.length > 0 && <div className={styles.tableWrap}>{view === 'registrations' ? <table>
-            <thead><tr><th scope="col">Compte</th><th scope="col">Entreprise</th><th scope="col">Création du compte</th><th scope="col">Statut</th><th scope="col">Dernière connexion</th></tr></thead>
+            <thead><tr><th scope="col">Compte</th><th scope="col">Entreprise</th><th scope="col">Création du compte</th><th scope="col">Statut</th><th scope="col">Paiement</th><th scope="col">Dernière connexion</th></tr></thead>
             <tbody>{(result.rows as Registration[]).map(row => <tr key={row.id}>
               <th scope="row">{row.full_name ?? row.email ?? 'Compte'}{row.full_name && row.email && <small>{row.email}</small>}</th>
               <td>{row.companies.length ? row.companies.map(item => <button className={styles.rowLink} type="button" key={item.id}
                 onClick={event => showCompany(item.id, event.currentTarget)}>{item.name}<ArrowRight size={14} aria-hidden="true"/></button>) : row.declared_company ?? '—'}</td>
-              <td>{dateLabel(row.created_at, true)}</td><td>{registrations[row.registration_status]}</td><td>{dateLabel(row.last_sign_in_at, true)}</td>
+              <td>{dateLabel(row.created_at, true)}</td><td>{registrations[row.registration_status]}</td>
+              <td>
+                <span className={row.payment_status === 'paid' ? styles.done : undefined}>{paymentLabels[row.payment_status ?? 'unrecorded']}</span>
+                {row.paid_on && <small>{dateLabel(row.paid_on)}</small>}
+                <button className={styles.rowLink} type="button" onClick={() => setPayment(row)}
+                  aria-label={`Modifier le paiement de ${row.full_name ?? row.email ?? row.declared_company ?? 'ce compte'}`}>
+                  {row.payment_status && row.payment_status !== 'unrecorded' ? 'Modifier' : 'Renseigner'}
+                </button>
+              </td>
+              <td>{dateLabel(row.last_sign_in_at, true)}</td>
             </tr>)}</tbody>
           </table> : <table>
             <thead><tr><th scope="col">Entreprise</th><th scope="col">Diagnostic</th><th scope="col">Étape actuelle</th><th scope="col">Avancement</th><th scope="col">Mise à jour du parcours</th></tr></thead>
