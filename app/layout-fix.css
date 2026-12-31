@@ -1,5 +1,5 @@
 /* Final layout normalization for authenticated application pages */
-:root{--app-content:1180px;--app-gutter:36px;--app-header-bg:rgba(245,248,247,.96)}
+:root{--app-content:1180px;--app-gutter:36px;--app-header-bg:rgba(245,249,252,.96)}
 
 /* One shared centered canvas for every private page */
 .appCanvas{width:min(var(--app-content),calc(100vw - 260px - (var(--app-gutter) * 2)));max-width:var(--app-content);margin:0 auto;min-width:0}
@@ -7,7 +7,7 @@
 .modulePage{width:100%!important;max-width:none!important;margin:0!important}
 
 /* Same page header on every module and keep it visible during scrolling */
-.appCanvas>header,.modulePage>.moduleHead,.modulePage>.journeyHero{position:sticky!important;top:0;z-index:24;background:var(--app-header-bg)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #dce7e5!important;padding:20px 0 18px!important;margin:0 0 24px!important;box-shadow:0 10px 24px rgba(16,47,57,.035)!important}
+.appCanvas>header,.modulePage>.moduleHead,.modulePage>.journeyHero{position:sticky!important;top:0;z-index:24;background:var(--app-header-bg)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #d8e4ec!important;padding:20px 0 18px!important;margin:0 0 24px!important;box-shadow:0 10px 24px rgba(16,47,57,.035)!important}
 .appCanvas>header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:24px!important}
 .appCanvas>header>div:first-child{min-width:0}
 .appCanvas>header .globalScore{flex:0 0 auto!important;min-width:190px!important;margin:0!important}

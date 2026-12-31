@@ -14,6 +14,7 @@
 .secondary:disabled { opacity: .6; cursor: wait; }
 .report { overflow-wrap: anywhere; }
 .hero { background: #edf6f1; padding: 28px clamp(18px, 4vw, 44px); }
+.page .hero { display: block; }
 .hero h2 { margin: 6px 0; font-size: clamp(26px, 4vw, 42px); }
 .hero p { margin: 0; color: #365e55; }
 .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 22px 0 0; }

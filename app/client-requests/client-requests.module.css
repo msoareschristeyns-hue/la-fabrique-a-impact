@@ -1,6 +1,6 @@
 .lead {
   max-width: 760px;
-  color: #47656d;
+  color: #3f5a6c;
   line-height: 1.55;
 }
 
@@ -10,7 +10,7 @@
   border: 1px solid #cce4d9;
   border-radius: 12px;
   background: #edf7f2;
-  color: #173f47;
+  color: #0d2b3e;
   line-height: 1.5;
 }
 
@@ -46,14 +46,14 @@
 
 .group li p {
   margin: 3px 0 0;
-  color: #47656d;
+  color: #3f5a6c;
   font-size: 14px;
   line-height: 1.45;
 }
 
 .group li span {
   flex: none;
-  color: #52686c;
+  color: #3f5a6c;
   font-size: 13px;
 }
 
@@ -62,7 +62,7 @@
   padding: 14px 18px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fbfdfc;
+  background: #f5f9fc;
 }
 
 .others summary {
@@ -81,7 +81,7 @@
 
 .limits a,
 .answer a {
-  color: #136279;
+  color: #006aa8;
 }
 
 @media (max-width: 560px) {

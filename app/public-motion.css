@@ -3,9 +3,9 @@
 .publicNav[data-scrolled="true"]{box-shadow:0 6px 22px rgba(16,47,57,.13)}
 .publicMobileNav[hidden]{display:none!important}
 .publicMobileNav{max-height:calc(100vh - 70px);max-height:calc(100dvh - 70px);overflow-y:auto;overscroll-behavior:contain}
-.publicSite :is(a,button):focus-visible{outline:2px solid #006e9b;outline-offset:3px}
-.publicBackToTop{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:90;width:46px;height:46px;display:grid;place-items:center;background:#153b46;color:white;border:1px solid #153b46;border-radius:12px;box-shadow:0 5px 16px rgba(16,47,57,.19);cursor:pointer}
-.publicBackToTop:focus-visible{outline-color:#006e9b}
+.publicSite :is(a,button):focus-visible{outline:2px solid #0072b5;outline-offset:3px}
+.publicBackToTop{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:90;width:46px;height:46px;display:grid;place-items:center;background:#0d2b3e;color:white;border:1px solid #0d2b3e;border-radius:12px;box-shadow:0 5px 16px rgba(16,47,57,.19);cursor:pointer}
+.publicBackToTop:focus-visible{outline-color:#0072b5}
 .publicSite #solution{scroll-margin-top:96px}
 
 @media (prefers-reduced-motion:no-preference){
@@ -20,9 +20,9 @@
  @keyframes lafi-menu{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 }
 @media (hover:hover) and (pointer:fine){
- .publicSite .publicCta:hover{background:#006e9b;box-shadow:0 4px 12px rgba(0,110,155,.18)}
- .publicSite .publicBackToTop:hover{background:#006e9b;border-color:#006e9b}
- .publicMobileNav a:hover{background:#f3f8f6}
+ .publicSite .publicCta:hover{background:#0072b5;box-shadow:0 4px 12px rgba(0,110,155,.18)}
+ .publicSite .publicBackToTop:hover{background:#0072b5;border-color:#0072b5}
+ .publicMobileNav a:hover{background:#f2f7fb}
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
  .publicSite .publicCta:hover svg,.publicSite .button:hover svg{transform:translateX(2px)}

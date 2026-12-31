@@ -57,10 +57,10 @@
   background: #f0f5f5;
   border: 1px solid var(--line);
   border-radius: 16px;
-  box-shadow: 0 16px 70px #102f3940;
+  box-shadow: 0 16px 70px #0d2b3e40;
 }
 .wordDialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-.wordDialog::backdrop { background: #102f397a; }
+.wordDialog::backdrop { background: #0d2b3e7a; }
 .wordHeader, .wordFooter { padding: clamp(12px, 2.5vw, 22px); background: #fff; }
 .wordHeader { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; border-bottom: 1px solid var(--line); }
 .wordHeader h2 { margin: 0 0 4px; font-size: clamp(1.13rem, 3vw, 1.5rem); }

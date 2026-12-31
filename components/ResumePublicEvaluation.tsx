@@ -45,9 +45,9 @@ export default function ResumePublicEvaluation() {
     </div>
     <p className="resumeHint">Vous pouvez aussi répondre directement aux 18 questions ci-dessous.</p>
     <style jsx>{`
-      .resumeEvaluation{background:#f1faf5;border:1px solid #c9e4d6;border-radius:14px;padding:20px;margin-bottom:16px;color:#173f47;font-size:14px;line-height:1.5}
+      .resumeEvaluation{background:#f1faf5;border:1px solid #c9e4d6;border-radius:14px;padding:20px;margin-bottom:16px;color:#0d2b3e;font-size:14px;line-height:1.5}
       h2{margin:0 0 6px;font-size:20px}p{margin:0}ol{margin:10px 0 16px;padding-left:22px}
-      div{display:flex;flex-wrap:wrap;gap:10px}.resumeHint{margin-top:12px;color:#52686c}.resumeError{color:#863c2b;margin-bottom:12px}
+      div{display:flex;flex-wrap:wrap;gap:10px}.resumeHint{margin-top:12px;color:#3f5a6c}.resumeError{color:#863c2b;margin-bottom:12px}
     `}</style>
   </section>;
 }

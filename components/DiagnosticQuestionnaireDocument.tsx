@@ -52,7 +52,7 @@ export default function DiagnosticQuestionnaireDocument({ cycle }: { cycle: Acti
     } finally { setBusy(false); }
   }
 
-  return <div>
+  return <div style={{ margin: '10px 0 16px' }}>
     <button className="button" type="button" disabled={busy} onClick={download}>
       {busy ? 'Préparation en cours…' : 'Télécharger le questionnaire et ses réponses (Word)'}
     </button>

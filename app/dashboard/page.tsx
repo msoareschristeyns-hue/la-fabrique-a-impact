@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArrowRight, Check, ClipboardCheck, LockKeyhole } from 'lucide-react';
+import { ArrowRight, Check, ClipboardCheck, LockKeyhole, Target } from 'lucide-react';
 import { useActiveRseCycle } from '../../components/useActiveRseCycle';
 import type { ActiveRseCycle } from '../../lib/activeRseCycle';
 import { programSteps, type ProgramProgress } from '../../lib/program';
@@ -25,33 +25,56 @@ function Overview({ cycle }: { cycle: ActiveRseCycle }) {
 
   return <div className="modulePage">
     <h1 className={styles.heading}>Votre démarche RSE</h1>
-    <div className={styles.overviewGrid}>
-      <section className={styles.overviewCard} aria-labelledby="dashboard-progress">
+    <section className={styles.hero} aria-labelledby="dashboard-progress">
+      <div>
         <h2 id="dashboard-progress">Où en êtes-vous ?</h2>
-        <p className={styles.overviewCount}>
+        <p className={styles.heroCount}>
           {failed ? 'Avancement indisponible'
-            : position ? `${position.completed} sur ${position.total} étapes validées` : 'Chargement de l’avancement…'}
+            : position ? <><strong>{position.completed}</strong> sur {position.total} étapes validées</> : 'Chargement de l’avancement…'}
         </p>
-        {position && <progress aria-label="Étapes validées" value={position.completed} max={position.total}/>}
-        <p>{!ready ? 'Votre diagnostic identifie les trois priorités qui serviront à construire votre plan d’action.'
+        <p className={styles.heroNext}>{!ready ? 'Votre diagnostic identifie les trois priorités qui serviront à construire votre plan d’action.'
           : !position ? 'Vous pouvez consulter votre démarche.'
-          : position.current ? `Étape ${position.current.id} à traiter · ${position.current.title}`
+          : position.current ? <>Étape {position.current.id} à traiter <b>{position.current.title}</b></>
           : 'Les huit étapes sont validées. Téléchargez votre stratégie RSE et continuez à suivre vos actions.'}</p>
-        {ready && <Link className={styles.primary} href={position && !position.current ? '/report/' : '/demarche/'}>
+        {ready ? <Link className={styles.primary} href={position && !position.current ? '/report/' : '/demarche/'}>
           {position && !position.current ? 'Voir ma stratégie RSE' : 'Reprendre ma démarche'}<ArrowRight aria-hidden="true"/>
-        </Link>}
-      </section>
+        </Link> : <Link className={styles.primary} href={cycle.diagnostic ? '/diagnostic/?nouveau=1' : '/diagnostic/'}>Lancer mon diagnostic<ArrowRight aria-hidden="true"/></Link>}
+      </div>
+      {position && <ol className={styles.climb} aria-hidden="true">
+        {programSteps.map(step => {
+          const done = step.id <= position.completed;
+          return <li key={step.id} className={done ? styles.climbDone : ready && step === position.current ? styles.climbCurrent : undefined}>{done ? <Check/> : step.id}</li>;
+        })}
+      </ol>}
+    </section>
 
+    <div className={styles.overviewGrid}>
       <section className={styles.overviewCard} aria-labelledby="dashboard-diagnostic">
         <h2 id="dashboard-diagnostic"><ClipboardCheck aria-hidden="true"/> Mon diagnostic</h2>
         {ready && cycle.diagnostic ? <>
-          <p className={styles.overviewCount}>{cycle.diagnostic.score}/100</p>
+          <div className={styles.figure}>
+            <strong>{cycle.diagnostic.score}<small>/100</small></strong>
+            <div className={styles.track} aria-hidden="true"><i style={{ width: `${cycle.diagnostic.score}%` }}/></div>
+          </div>
           <p>Votre maturité RSE et vos trois priorités sont disponibles.</p>
           <Link className={styles.overviewLink} href="/diagnostic/">Voir mes résultats et priorités<ArrowRight aria-hidden="true"/></Link>
-        </> : <>
-          <p>Répondez à 18 questions pour obtenir votre score et les actions proposées pour vos trois priorités.</p>
-          <Link className={styles.primary} href={cycle.diagnostic ? '/diagnostic/?nouveau=1' : '/diagnostic/'}>Lancer mon diagnostic<ArrowRight aria-hidden="true"/></Link>
-        </>}
+        </> : <p>Répondez à 18 questions pour obtenir votre score et les actions proposées pour vos trois priorités.</p>}
+      </section>
+
+      <section className={styles.overviewCard} aria-labelledby="dashboard-plan">
+        <h2 id="dashboard-plan"><Target aria-hidden="true"/> Mon plan d’action</h2>
+        {ready ? <>
+          {cycle.actions.length > 0 && <div className={styles.figure}>
+            <strong>{cycle.completedActions}<small>/{cycle.actions.length}</small></strong>
+            <div className={`${styles.track} ${styles.trackDone}`} aria-hidden="true"><i style={{ width: `${cycle.completedActions / cycle.actions.length * 100}%` }}/></div>
+          </div>}
+          <p>{cycle.actions.length
+            ? cycle.completedActions === 0 ? 'Aucune action terminée pour le moment : commencez par la plus simple.'
+              : cycle.completedActions === 1 ? 'Une action terminée. Continuez avec la suivante.'
+              : `${cycle.completedActions} actions terminées sur ${cycle.actions.length}, liées aux priorités du diagnostic.`
+            : 'Choisissez vos premières actions dans les résultats du diagnostic.'}</p>
+          <Link className={styles.overviewLink} href="/actions/">Consulter mon plan d’action<ArrowRight aria-hidden="true"/></Link>
+        </> : <p>Il sera construit à partir des trois priorités de votre diagnostic.</p>}
       </section>
     </div>
 
@@ -61,20 +84,15 @@ function Overview({ cycle }: { cycle: ActiveRseCycle }) {
         {programSteps.map(step => {
           const done = step.id <= position.completed;
           const current = ready && step === position.current;
-          return <li key={step.id} aria-current={current ? 'step' : undefined}>
+          const content = <>
             <span className={styles.overviewBadge} aria-hidden="true">{done ? <Check/> : current ? step.id : <LockKeyhole/>}</span>
-            <div><b>{step.title}</b><small>{done ? 'Validée' : current ? 'À traiter' : 'Verrouillée'}</small></div>
+            <span><b>{step.title}</b><small>{done ? 'Validée' : current ? 'À traiter' : 'Verrouillée'}</small></span>
+          </>;
+          return <li key={step.id} aria-current={current ? 'step' : undefined} className={done ? styles.stepDone : current ? undefined : styles.stepLocked}>
+            {current ? <Link href="/demarche/">{content}</Link> : <div>{content}</div>}
           </li>;
         })}
       </ol>
-    </section>}
-
-    {ready && <section className={styles.overviewCard} aria-labelledby="dashboard-plan">
-      <h2 id="dashboard-plan">Mon plan d’action</h2>
-      <p>{cycle.actions.length
-        ? `${cycle.completedActions} action${cycle.completedActions > 1 ? 's' : ''} terminée${cycle.completedActions > 1 ? 's' : ''} sur ${cycle.actions.length} liée${cycle.actions.length > 1 ? 's' : ''} aux priorités du diagnostic.`
-        : 'Choisissez vos premières actions dans les résultats du diagnostic.'}</p>
-      <Link className={styles.overviewLink} href="/actions/">Consulter le plan d’action de ma démarche<ArrowRight aria-hidden="true"/></Link>
     </section>}
   </div>;
 }

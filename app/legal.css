@@ -1,16 +1,16 @@
-.legalPage{width:min(820px,calc(100% - 40px));margin:0 auto;padding:54px 0 64px;color:#153b46;line-height:1.65;font-size:16px}
-.legalPage h1{font:clamp(34px,6vw,46px) Georgia,serif;margin:0 0 20px}
-.legalPage h2{font:25px Georgia,serif;margin:36px 0 10px;scroll-margin-top:100px}
+.legalPage{width:min(820px,calc(100% - 40px));margin:0 auto;padding:54px 0 64px;color:#0d2b3e;line-height:1.65;font-size:16px}
+.legalPage h1{font:clamp(34px,6vw,46px) Sora,Inter,Arial,sans-serif;margin:0 0 20px}
+.legalPage h2{font:25px Sora,Inter,Arial,sans-serif;margin:36px 0 10px;scroll-margin-top:100px}
 .legalPage a{color:#08759f}
-.legalPage dl{margin:0;border-top:1px solid #dce7e5}
-.legalPage dl>div{display:grid;grid-template-columns:220px 1fr;gap:16px;padding:10px 0;border-bottom:1px solid #dce7e5}
-.legalPage dt{color:#52686c}.legalPage dd{margin:0;overflow-wrap:anywhere}
+.legalPage dl{margin:0;border-top:1px solid #d8e4ec}
+.legalPage dl>div{display:grid;grid-template-columns:220px 1fr;gap:16px;padding:10px 0;border-bottom:1px solid #d8e4ec}
+.legalPage dt{color:#3f5a6c}.legalPage dd{margin:0;overflow-wrap:anywhere}
 .legalPage li{margin-bottom:8px}
 .legalScroll{overflow-x:auto}.legalPage table{width:100%;min-width:560px;border-collapse:collapse;font-size:15px}
-.legalPage th,.legalPage td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid #dce7e5}
+.legalPage th,.legalPage td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid #d8e4ec}
 .legalMissing{background:#fff0c9;color:#6b4a00;padding:1px 6px;border-radius:4px}
-.legalLinks{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px}.legalLinks a{color:#365c65}
-.publicLegalFooter{border-top:1px solid #dce7e5;padding:22px max(20px,calc((100% - 1160px)/2));display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;font-size:14px;color:#52686c;background:#fbfdfc}
+.legalLinks{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px}.legalLinks a{color:#3f5a6c}
+.publicLegalFooter{border-top:1px solid #d8e4ec;padding:22px max(20px,calc((100% - 1160px)/2));display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;font-size:14px;color:#3f5a6c;background:#f5f9fc}
 @media(max-width:560px){.legalPage dl>div{grid-template-columns:1fr;gap:2px}}
 /* Laisse les liens au-dessus du bouton de retour en haut de page. */
 .publicLegalFooter,.footer.container{padding-bottom:96px}

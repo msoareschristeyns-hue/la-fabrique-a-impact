@@ -1,0 +1,121 @@
+/* Charte La Fabrique à Impact, tirée du logo.
+   Bleu (la flèche) : ce qui fait avancer. Vert (le ruban) : ce qui est acquis.
+   Chargée en dernier : c’est ici que se règle l’apparence générale du site. */
+@font-face{font-family:Inter;src:url('/fonts/inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Sora;src:url('/fonts/sora.woff2') format('woff2');font-weight:100 800;font-display:swap}
+
+:root{
+  --action:#0072b5;
+  --action-dark:#005c94;
+  --action-soft:#e2f1fb;
+  --done:#24705e;
+  --done-soft:#e6f4ec;
+  --glow:0 8px 20px -8px rgba(0,114,181,.55);
+  --lift:0 14px 32px -14px rgba(13,43,62,.28);
+  --app-shadow:0 1px 2px rgba(13,43,62,.05);
+  --ease:cubic-bezier(.2,.7,.3,1);
+}
+body{-webkit-font-smoothing:antialiased}
+::selection{background:#bfe2f7;color:#0d2b3e}
+
+/* Titres */
+.publicSite h1,.publicSite h2,.dash h1{font-weight:700!important;letter-spacing:-.03em!important;text-wrap:balance}
+.dash h2,.dash h3{letter-spacing:-.015em}
+.dash .sectionTitle h2{font-family:var(--font-display)!important;font-weight:650}
+
+/* Boutons */
+.button,.btn,.secondaryButton,.publicCta,.dash [class*="_primary__"],.dash [class*="_validateButton__"],.dash [class*="_cadrageButton__"],.publicSite [class*="_primary__"],.publicSite [class*="_secondary__"]{border-radius:10px!important}
+:is(.button,.btn,.publicCta):not(.ghost,.light,.secondaryButton){background:var(--action)}
+:is(.button,.btn,.publicCta):not(.ghost,.light,.secondaryButton):not(:disabled):hover{background:var(--action-dark)}
+.button,.btn,.secondaryButton,.publicCta{font-weight:650!important}
+.publicSite .publicCta{font-size:14px}
+:is(.dash,.publicSite) :is(a,button,summary,input,select,textarea):focus-visible{outline:3px solid #5bb8ee;outline-offset:2px}
+
+@media (prefers-reduced-motion:no-preference){
+  .button,.btn,.secondaryButton,.publicCta,[class*="_primary__"],[class*="_secondary__"],[class*="_validateButton__"],[class*="_cadrageButton__"],[class*="_cadrageSecondary__"],[class*="_next__"]{transition:background-color .18s,border-color .18s,box-shadow .22s,transform .22s var(--ease)!important}
+  .lucide-arrow-right,.lucide-arrow-up-right{transition:transform .22s var(--ease)}
+  :is(.button,.btn,.secondaryButton,.publicCta,[class*="_primary__"],[class*="_validateButton__"],[class*="_cadrageButton__"]):active:not(:disabled){transform:translateY(0) scale(.98)!important}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  :is(.button,.btn,.publicCta,[class*="_primary__"],[class*="_validateButton__"],[class*="_cadrageButton__"]):not(.ghost):not(:disabled):hover{transform:translateY(-2px);box-shadow:var(--glow)}
+  a:hover>.lucide-arrow-right,button:hover>.lucide-arrow-right{transform:translateX(4px)!important}
+  a:hover>.lucide-arrow-up-right{transform:translate(2px,-2px)!important}
+}
+
+/* Menu de l’espace : fond blanc, pour montrer le logo dans ses vraies couleurs */
+.dash>aside{background:#fff!important;color:var(--ink)!important;border-right:1px solid var(--line);scrollbar-color:#c9d8e2 #fff!important}
+.dash .mobileAsideHead{display:flex!important;align-items:center;justify-content:space-between;padding:6px 6px 14px}
+.dash .mobileAsideHead .brandLogo{width:204px!important;display:block}
+.dash .navGroup>small{color:var(--muted)!important;font-weight:600!important}
+.dash>aside nav a,.dash>aside .sideBottom .settings{color:#33505f!important;font-size:14px!important;font-weight:550;border-radius:10px;min-height:42px!important}
+.dash>aside nav a svg,.dash>aside .settings svg{width:19px;height:19px;flex:none;color:#5f7d8f;stroke-width:1.9}
+.dash>aside nav a:hover,.dash>aside .settings:hover{background:#eef6fb!important;color:var(--action-dark)!important}
+.dash>aside nav a:hover svg,.dash>aside .settings:hover svg{color:var(--action)}
+.dash>aside nav a.active,.dash>aside .sideBottom .activeSetting{background:var(--action)!important;color:#fff!important;font-weight:650;box-shadow:var(--glow)}
+.dash>aside nav a.active svg,.dash>aside .activeSetting svg{color:#fff!important}
+.dash>aside .sideBottom{background:#fff!important;border-top-color:var(--line)!important}
+.dash>aside .sideBottom .shellLogout{color:#9a3b32!important}
+.dash>aside .shellLogout svg{color:#b4574d!important}
+.dash .companyBadge{background:#f2f7fb;border-color:var(--line);border-radius:12px}
+.dash .companyBadge small{color:var(--muted);font-size:11px;letter-spacing:.02em}
+.dash .companyBadge b{color:var(--ink);font-size:14px}
+.dash .companyBadge svg{color:var(--done)}
+@media (min-width:761px){.dash .mobileAsideHead button{display:none!important}}
+@media (prefers-reduced-motion:no-preference){.dash>aside nav a,.dash>aside .settings{transition:background-color .16s,color .16s}}
+
+/* Copilote */
+.dash .copilotFloatButton{background:#0d2b3e!important;font-weight:650;box-shadow:var(--lift)}
+.dash .copilotFloatButton svg{color:#8fd1aa}
+@media (hover:hover){.dash .copilotFloatButton:hover{background:var(--action-dark)!important}}
+
+/* Lisibilité : plus de texte minuscule sur les éléments que l’on utilise */
+.button,.btn,.secondaryButton{font-size:14px!important}
+.dash .moduleHead,.dash .journeyHero{box-shadow:none!important}
+.dash :is(.primaryBtn,.secondaryBtn){font-size:14px!important;font-weight:650!important}
+.dash .statusSelect{font-size:12.5px!important;padding-inline:8px 2px!important}
+.dash .rowActions>a{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;color:#52687a}
+.dash .rowActions>:is(a,button):hover{border-color:#7fbde2!important;background:#eef6fb!important;color:var(--action-dark)!important}
+.dash .actionToolbar select{min-height:42px}
+.dash .kicker,.publicSite .publicEyebrow{letter-spacing:.04em}
+
+/* Chiffres clés, pastilles de questions et liens restés sans style */
+.dash .actionProgress{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+.dash .actionProgress div{border:1px solid var(--line);background:#fff;color:#3f5a6c}
+.dash .actionProgress b{margin-bottom:4px;color:var(--action);font-size:30px;font-weight:700;letter-spacing:-.03em}
+.dash .proofHeader .button{flex:none;white-space:nowrap}
+.dash .quickPrompts button{min-height:42px;padding:8px 16px;border:1px solid #a9d2ea;border-radius:22px;background:#f1f9fe;color:var(--action-dark);font-weight:600;cursor:pointer}
+.dash .quickPrompts button:hover{border-color:var(--action);background:var(--action);color:#fff}
+.dash .contextStrip{padding-inline:0;align-items:center}
+.dash :is(.quickPrompts,.contextStrip){flex-wrap:wrap;overflow:visible}
+.dash .quickPrompts button{flex:none}
+.dash .contextStrip span{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border:1px solid var(--line);border-radius:22px;background:#fff;color:#3f5a6c;white-space:nowrap}
+.dash .contextStrip b{color:var(--ink)}
+.dash .contextStrip svg{width:18px;height:18px;color:var(--action)}
+:where(.appCanvas) a{color:#006aa8}
+.dash input[type=file]::file-selector-button{margin-right:12px;padding:7px 14px;border:1px solid #a9d2ea;border-radius:8px;background:#f1f9fe;color:var(--action-dark);font:600 14px Inter,Arial,sans-serif;cursor:pointer}
+
+/* Mes documents */
+.dash .workspaceKpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+.dash .workspaceKpis article{display:grid;grid-template-columns:1fr auto;align-items:center;padding:15px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.dash .workspaceKpis b{color:var(--action);font:700 30px Sora,Inter,Arial,sans-serif;letter-spacing:-.03em}
+.dash .workspaceKpis svg{grid-column:2;grid-row:1;width:20px;color:var(--action)}
+.dash .workspaceKpis span{grid-column:1/-1;color:#3f5a6c}
+.dash .workspaceQuick a{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);text-decoration:none}
+.dash .workspaceQuick a:hover{border-color:#7fbde2}
+.dash .workspaceQuick svg{color:var(--action)}
+.dash .workspaceQuick b{display:block;font-size:15px}
+.dash .workspaceQuick span{display:block;font-size:13px;color:#52687a}
+.dash .workspaceEmpty{padding:28px;border:1px dashed #b3cbda;border-radius:14px;background:#fff}
+
+/* Site public */
+.publicSite .publicNav{background:#fff}
+.publicSite .publicNav{border-bottom:1px solid var(--line)}
+.publicSite .publicDesktopNav a{font-size:14px;font-weight:550}
+.publicSite .cta{position:relative;overflow:hidden;background:linear-gradient(120deg,#005c94,#0072b5 55%,#007bbd)!important}
+.publicSite .cta::after{content:'';position:absolute;right:-40px;top:-90px;width:420px;height:420px;background:url('/symbole-la-fabrique-impact.svg') center/contain no-repeat;filter:brightness(0) invert(1);opacity:.12;pointer-events:none}
+.publicSite .cta .container{position:relative;z-index:1}
+.publicSite .cta .button.light{background:#fff!important;color:var(--action-dark)!important}
+
+.publicSite button+details,.publicSite form+details{margin-top:16px}
+
+@media print{.dash>aside,.dash .mobileAsideHead{display:none!important}}
