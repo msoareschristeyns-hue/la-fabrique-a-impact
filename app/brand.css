@@ -154,41 +154,25 @@ body{-webkit-font-smoothing:antialiased}
 .publicSite .publicDesktopNav a,.publicSite .publicMobileNav a{border:1px solid transparent;border-radius:12px;background:transparent;color:#26495c;font-size:14px;font-weight:600}
 .publicSite .publicDesktopNav a{gap:7px;min-height:42px;padding:4px 9px;line-height:1.1}
 .publicSite .publicDesktopNav a::after{display:none}
-.publicSite .publicDesktopNav .navIcon{display:none}
-.publicSite .navIcon{box-sizing:border-box;flex:none;border-radius:9px;background:#e6f3fb;color:var(--action);stroke-width:2}
 .publicSite :is(.publicDesktopNav,.publicMobileNav) a.connexionNav{border-color:#a9d2ea;background:#fff}
 .publicSite :is(.publicDesktopNav,.publicMobileNav) a:not(.active):hover{border-color:#a9d2ea;background:#fff;color:var(--action-dark);box-shadow:0 8px 18px -12px rgba(0,79,128,.55)}
-.publicSite :is(.publicDesktopNav,.publicMobileNav) a:not(.active):hover .navIcon{background:var(--action);color:#fff}
 .publicSite :is(.publicDesktopNav,.publicMobileNav) a.active{border-color:transparent;background:linear-gradient(125deg,#004f80,#0072b5 60%,#007bbd);color:#fff;font-weight:650;box-shadow:var(--glow)}
-.publicSite a.active .navIcon{background:#fff;color:var(--action)}
 .publicSite .publicNav .publicCta{min-height:44px;border-radius:12px!important;background:linear-gradient(125deg,#004f80,#0072b5 60%,#007bbd)}
 .publicSite .publicNav .publicCta:hover{background:linear-gradient(125deg,#003f68,#005c94 60%,#0072b5)}
 @media (min-width:1236px){
-  .publicSite .publicNavInner{width:min(1400px,calc(100% - 32px));grid-template-columns:176px 1fr auto;gap:12px}
-  .publicSite .publicBrand img{width:176px}
-  .publicSite .publicDesktopNav{gap:2px}
-  .publicSite .publicDesktopNav a{gap:6px;padding:4px 7px 4px 5px;font-size:13px}
-  .publicSite .publicDesktopNav .navIcon{display:block;width:27px;height:27px;padding:5.5px}
-}
-@media (min-width:1420px){
-  .publicSite .publicNavInner{grid-template-columns:205px 1fr auto;gap:18px}
-  .publicSite .publicBrand img{width:205px}
-  .publicSite .publicDesktopNav{gap:5px}
-  .publicSite .publicDesktopNav a{gap:8px;padding:5px 11px 5px 6px;font-size:14px}
-  .publicSite .publicDesktopNav .navIcon{width:31px;height:31px;padding:6.5px}
+  .publicSite .publicNavInner{width:min(1280px,calc(100% - 32px))}
+  .publicSite .publicDesktopNav{gap:6px}
+  .publicSite .publicDesktopNav a{padding:5px 12px}
 }
 @media (max-width:1140px){
   .publicSite .publicMobileNav{gap:6px;padding:12px 14px 16px;border-top-color:var(--line);border-top-width:1px}
-  .publicSite .publicMobileNav a{justify-content:flex-start;gap:12px;min-height:48px;padding:7px 14px 7px 7px}
+  .publicSite .publicMobileNav a{justify-content:flex-start;gap:12px;min-height:48px;padding:7px 14px}
   .publicSite .publicMobileNav a b{flex:1;font-size:15px;font-weight:inherit}
-  .publicSite .publicMobileNav .navIcon{width:34px;height:34px;padding:7.5px;border-radius:10px;color:var(--action)}
-  .publicSite .publicMobileNav a:not(.active):hover .navIcon{color:#fff}
   .publicSite .publicMobileNav .lucide-arrow-right{color:var(--action)}
   .publicSite .publicMobileNav a.active .lucide-arrow-right{color:#fff}
 }
 @media (prefers-reduced-motion:no-preference){
   .publicSite :is(.publicDesktopNav,.publicMobileNav) a{transition:background-color .16s,color .16s,border-color .16s,box-shadow .22s,transform .22s var(--ease)}
-  .publicSite .navIcon{transition:background-color .16s,color .16s}
   .publicSite :is(.publicDesktopNav,.publicMobileNav) a:active{transform:scale(.98)!important}
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
