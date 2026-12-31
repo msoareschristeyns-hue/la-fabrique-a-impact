@@ -80,5 +80,16 @@
     const files=[['[Content_Types].xml',types],['_rels/.rels',top],['word/document.xml',document],['word/styles.xml',styles],['word/_rels/document.xml.rels',dr]];
     if(logo)files.push(['word/media/logo.png',logo.bytes]);return zip(files);
   }
-  const api={create,fileName,createReport,zip};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.LafiDocx=api;
+  function createMaster({title,company,draft,identity,blocks}){
+    const heading=text=>p(text,{size:26,bold:true,color:'164537',before:190,after:90,keep:true});
+    const body=p(company,{size:23,bold:true,color:'23604C',after:120,keep:true})+
+      p(title,{size:38,bold:true,color:'13352F',keep:true,after:210})+
+      (draft?p('BROUILLON — à compléter et à vérifier',{bold:true,color:'75552A'}):'')+
+      identity.filter(([,value])=>value).map(([label,value])=>p(label+' : '+value,{size:19})).join('')+
+      blocks.map(block=>block.rows?tbl(block.rows):block.heading?heading(block.heading):p(block.text)).join('')+
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1250" w:right="1250" w:bottom="1250" w:left="1250" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr>';
+    return packageDocx(body,null);
+  }
+  const api={create,fileName,createReport,createMaster,zip};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.LafiDocx=api;
 })(typeof window!=='undefined'?window:globalThis);
+
