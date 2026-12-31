@@ -5,15 +5,16 @@ import {usePathname} from 'next/navigation';
 import {Menu,X,ArrowRight,ArrowUp} from 'lucide-react';
 import LegalLinks from './LegalLinks';
 
-const nav=[
+// Le bouton bleu mène déjà à l’évaluation ; il est masqué sur téléphone, où l’entrée reste dans le menu.
+const nav:{href:string;label:string;phoneOnly?:boolean}[]=[
  {href:'/#apropos',label:'À propos'},
  {href:'/#methode',label:'La méthode'},
  {href:'/demo/',label:'Démo'},
- {href:'/evaluation-rse/',label:'Évaluation RSE'},
+ {href:'/evaluation-rse/',label:'Évaluer ma maturité',phoneOnly:true},
  {href:'/roi/',label:'Simulateur ROI'},
  {href:'/tarifs/',label:'Tarifs'},
  {href:'/connexion/',label:'Espace privé'},
-] as const;
+];
 
 export default function PublicShell({children}:{children:ReactNode}){
  const pathname=usePathname();
@@ -96,13 +97,13 @@ export default function PublicShell({children}:{children:ReactNode}){
      <div className="publicNavInner">
        <Link href="/" ref={brand} className="publicBrand" onClick={()=>{setOpen(false);setActiveHash('')}}><img src="/logo-la-fabrique-impact.svg?v=2" alt="La Fabrique à Impact"/></Link>
        <nav className="publicDesktopNav" aria-label="Navigation principale">
-         {nav.map(item=><Link key={item.href} href={item.href} onClick={()=>handleNavClick(item.href)} className={`${isActive(item.href)?'active':''} ${item.href.startsWith('/connexion')?'connexionNav':''}`.trim()} aria-current={isActive(item.href)?(item.href.includes('#')?'location':'page'):undefined}><span>{item.label}</span></Link>)}
+         {nav.filter(item=>!item.phoneOnly).map(item=><Link key={item.href} href={item.href} onClick={()=>handleNavClick(item.href)} className={`${isActive(item.href)?'active':''} ${item.href.startsWith('/connexion')?'connexionNav':''}`.trim()} aria-current={isActive(item.href)?(item.href.includes('#')?'location':'page'):undefined}><span>{item.label}</span></Link>)}
        </nav>
        <Link href="/evaluation-rse/" className="publicCta">Évaluer ma maturité <ArrowRight/></Link>
        <button ref={menuButton} type="button" className="publicMenuButton" onClick={()=>setOpen(v=>!v)} aria-controls="public-mobile-nav" aria-expanded={open} aria-label={open?'Fermer le menu':'Ouvrir le menu'}>{open?<X/>:<Menu/>}</button>
      </div>
      <nav id="public-mobile-nav" className="publicMobileNav" aria-label="Navigation mobile" hidden={!open}>
-       {nav.map(item=><Link key={item.href} href={item.href} onClick={()=>handleNavClick(item.href)} className={`${isActive(item.href)?'active':''} ${item.href.startsWith('/connexion')?'connexionNav':''}`.trim()} aria-current={isActive(item.href)?(item.href.includes('#')?'location':'page'):undefined}><b>{item.label}</b><ArrowRight/></Link>)}
+       {nav.map(item=><Link key={item.href} href={item.href} onClick={()=>handleNavClick(item.href)} className={`${isActive(item.href)?'active':''} ${item.phoneOnly?'phoneOnly':''}${item.href.startsWith('/connexion')?'connexionNav':''}`.trim()} aria-current={isActive(item.href)?(item.href.includes('#')?'location':'page'):undefined}><b>{item.label}</b><ArrowRight/></Link>)}
      </nav>
    </header>
    <div className="publicContent" ref={content}>{children}</div>
