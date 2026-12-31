@@ -35,7 +35,22 @@ export default function Home() {
           <p className={styles.detail}>5 à 10 minutes · Résultat immédiat après saisie de vos coordonnées professionnelles</p>
         </div>
 
-        <section id="methode" className={styles.journeyCard} aria-labelledby="methode-titre">
+        <section id="apropos" className={styles.heroCard} aria-labelledby="apropos-titre">
+          <h2 id="apropos-titre">Structurez votre démarche RSE à l’échelle de votre PME</h2>
+          <p>
+            Quand un client vous adresse un questionnaire RSE, quelles pratiques pouvez-vous déjà documenter
+            et que faut-il mettre en place en priorité ? La Fabrique à Impact vous aide à répondre à ces deux questions.
+          </p>
+          <ul className={styles.benefits} role="list">
+            <li><CheckCircle2 aria-hidden="true" /> Repérer les sujets sur lesquels agir en premier.</li>
+            <li><CheckCircle2 aria-hidden="true" /> Donner à l’équipe des actions dont elle peut suivre l’avancement.</li>
+            <li><CheckCircle2 aria-hidden="true" /> Rassembler les éléments qui montrent ce que vous avez réalisé.</li>
+          </ul>
+        </section>
+      </section>
+
+      <section id="methode" className={styles.methodSection} aria-labelledby="methode-titre" data-public-reveal>
+        <div className="container">
           <h2 id="methode-titre">Votre parcours RSE</h2>
           <ol className={styles.steps} role="list">
             {journey.map(([title, description]) => (
@@ -47,23 +62,6 @@ export default function Home() {
               </li>
             ))}
           </ol>
-        </section>
-      </section>
-
-      <section id="apropos" className={styles.aboutSection} data-public-reveal>
-        <div className={`${styles.twoColumns} container`}>
-          <div>
-            <h2>Structurez votre démarche RSE à l’échelle de votre PME</h2>
-            <p>
-              Quand un client vous adresse un questionnaire RSE, quelles pratiques pouvez-vous déjà documenter
-              et que faut-il mettre en place en priorité ? La Fabrique à Impact vous aide à répondre à ces deux questions.
-            </p>
-          </div>
-          <ul className={styles.benefits}>
-            <li><CheckCircle2 aria-hidden="true" /> Repérer les sujets sur lesquels agir en premier.</li>
-            <li><CheckCircle2 aria-hidden="true" /> Donner à l’équipe des actions dont elle peut suivre l’avancement.</li>
-            <li><CheckCircle2 aria-hidden="true" /> Rassembler les éléments qui montrent ce que vous avez réalisé.</li>
-          </ul>
         </div>
       </section>
 
