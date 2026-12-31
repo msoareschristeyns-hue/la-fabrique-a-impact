@@ -126,7 +126,7 @@ export default function Home() {
 
       <footer className="footer container">
         <Link href="/" className="brand logoBrand">
-          <img className="officialLogo" src="/logo-la-fabrique-impact.svg" alt="La Fabrique à Impact" />
+          <img className="officialLogo" src="/logo-la-fabrique-impact.svg?v=2" alt="La Fabrique à Impact" />
         </Link>
         <span>© 2026 La Fabrique à Impact</span>
         <LegalLinks />

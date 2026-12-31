@@ -94,7 +94,7 @@ export default function PublicShell({children}:{children:ReactNode}){
  return <div className="publicSite" data-public-home={isHome?'true':undefined}>
    <header className="publicNav" data-scrolled={scrolled?'true':undefined}>
      <div className="publicNavInner">
-       <Link href="/" ref={brand} className="publicBrand" onClick={()=>{setOpen(false);setActiveHash('')}}><img src="/logo-la-fabrique-impact.svg" alt="La Fabrique à Impact"/></Link>
+       <Link href="/" ref={brand} className="publicBrand" onClick={()=>{setOpen(false);setActiveHash('')}}><img src="/logo-la-fabrique-impact.svg?v=2" alt="La Fabrique à Impact"/></Link>
        <nav className="publicDesktopNav" aria-label="Navigation principale">
          {nav.map(item=><Link key={item.href} href={item.href} onClick={()=>handleNavClick(item.href)} className={`${isActive(item.href)?'active':''} ${item.href.startsWith('/connexion')?'connexionNav':''}`.trim()}>{item.label}</Link>)}
        </nav>
