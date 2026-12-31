@@ -105,6 +105,10 @@ body{-webkit-font-smoothing:antialiased}
 .dash :is(.backFramework,.backReview) svg{width:18px;height:18px}
 .dash .reviewList article>*,.dash .reviewList :is(select,input,textarea){min-width:0;max-width:100%}
 
+.dash a.secondaryBtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;border:1px solid #d5e3df;border-radius:9px;background:#fff;color:var(--ink);text-decoration:none}
+.dash a.secondaryBtn:hover{border-color:#7fbde2;background:#eef6fb}
+.dash a.secondaryBtn svg{width:16px;flex:none}
+
 /* Mes documents */
 .dash .workspaceKpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
 .dash .workspaceKpis article{display:grid;grid-template-columns:1fr auto;align-items:center;padding:15px;border:1px solid var(--line);border-radius:12px;background:#fff}
