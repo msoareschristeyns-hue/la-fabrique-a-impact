@@ -1,4 +1,4 @@
-.section{width:min(1040px,calc(100% - 40px));margin:0 auto 60px;scroll-margin-top:110px}
+.section{width:var(--frame);margin:0 auto 60px;scroll-margin-top:110px}
 .intro{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px}
 .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:900;letter-spacing:1px;color:#2c7658}
 .intro h2{font-family:Sora,Inter,Arial,sans-serif;font-size:clamp(26px,3vw,34px);line-height:1.2;margin:9px 0;color:#0d2b3e}
@@ -44,4 +44,4 @@
 .metrics b{color:#fff;font-variant-numeric:tabular-nums}
 .disclaimer{font-size:13px;line-height:1.6;color:#bdd1d3;margin:17px 0 0}
 @media(max-width:850px){.mainGrid{grid-template-columns:1fr}.results{position:static}.intro{flex-direction:column}.controls{justify-content:flex-start}}
-@media(max-width:520px){.section{width:calc(100% - 28px)}.workPanel,.results{padding:17px}.fields{gap:6px}.field span{font-size:12px;min-height:38px}.field input{padding:10px 7px}.settingsGrid{grid-template-columns:1fr 1fr}.intro h2{font-size:28px}.activityHeading{align-items:flex-start}.activitySave{font-size:13px}}
+@media(max-width:520px){.workPanel,.results{padding:17px}.fields{gap:6px}.field span{font-size:12px;min-height:38px}.field input{padding:10px 7px}.settingsGrid{grid-template-columns:1fr 1fr}.intro h2{font-size:28px}.activityHeading{align-items:flex-start}.activitySave{font-size:13px}}

@@ -10,7 +10,7 @@
 .legalPage th,.legalPage td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid #d8e4ec}
 .legalMissing{background:#fff0c9;color:#6b4a00;padding:1px 6px;border-radius:4px}
 .legalLinks{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px}.legalLinks a{color:#3f5a6c}
-.publicLegalFooter{border-top:1px solid #d8e4ec;padding:22px max(20px,calc((100% - 1160px)/2));display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;font-size:14px;color:#3f5a6c;background:#f5f9fc}
+.publicLegalFooter{border-top:1px solid #d8e4ec;padding:22px max(20px,calc((100% - 1240px)/2));display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;font-size:14px;color:#3f5a6c;background:#f5f9fc}
 @media(max-width:560px){.legalPage dl>div{grid-template-columns:1fr;gap:2px}}
 /* Laisse les liens au-dessus du bouton de retour en haut de page. */
 .publicLegalFooter,.footer.container{padding-bottom:96px}

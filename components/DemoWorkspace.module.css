@@ -1,4 +1,4 @@
-.main{max-width:1140px;margin:0 auto;padding:clamp(24px,5vw,64px) clamp(16px,4vw,40px);display:grid;gap:20px;color:#0d2b3e}
+.main{width:var(--frame);margin:0 auto;padding:clamp(24px,5vw,64px) 0;display:grid;gap:20px;color:#0d2b3e}
 .hero,.next,.panel{border:1px solid #d8e4ec;border-radius:16px;padding:clamp(16px,4vw,32px);min-width:0}
 .hero{background:linear-gradient(125deg,#004f80,#0072b5 60%,#007bbd);color:#fff}
 .kicker{color:#dcf0fc;font-size:.88rem;font-weight:800;margin:0 0 10px}

@@ -1,7 +1,6 @@
 'use client';
 import Link from 'next/link';
 import {useState} from 'react';
-import RoiCalculator from '../../components/RoiCalculator';
 import {Check, X, ShieldCheck, Gift, Clock3, ArrowRight} from 'lucide-react';
 import {premiumContactHref} from '../../lib/legal';
 import styles from './tarifs.module.css';
@@ -87,12 +86,17 @@ export default function Tarifs(){
         <ul>{premium.map(([label])=><li key={String(label)}><Check/><span>{label}</span></li>)}</ul>
         <a className={styles.primaryCta} href={premiumContactHref}>Demander l’offre Premium <ArrowRight/></a>
         <span className={styles.planNote}>Nous convenons ensemble de l’activation et de la facturation.</span>
-        <Link className={styles.inlineLink} href="/roi/">Calculer mon retour sur investissement</Link>
         <span className={styles.planNote}>{annual?'Équivalent à 40 € HT par mois':'Résiliable à tout moment'}</span>
       </article>
     </section>
 
-    <RoiCalculator annual={annual}/>
+    <section className={styles.roiTeaser} aria-labelledby="renvoi-roi">
+      <div>
+        <h2 id="renvoi-roi">Combien de temps pourriez-vous gagner ?</h2>
+        <p>Indiquez vos activités RSE et le temps que vous y passez : le simulateur estime les heures libérées et leur valeur.</p>
+      </div>
+      <Link className={styles.primaryCta} href="/roi/">Ouvrir le simulateur <ArrowRight aria-hidden="true"/></Link>
+    </section>
 
     <section className={styles.comparison}>
       <div className={styles.sectionHead}>

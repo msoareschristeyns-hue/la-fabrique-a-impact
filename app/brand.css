@@ -160,8 +160,7 @@ body{-webkit-font-smoothing:antialiased}
 .publicSite .publicNav .publicCta{min-height:44px;border-radius:12px!important;background:linear-gradient(125deg,#004f80,#0072b5 60%,#007bbd)}
 .publicSite .publicNav .publicCta:hover{background:linear-gradient(125deg,#003f68,#005c94 60%,#0072b5)}
 @media (min-width:1236px){
-  .publicSite .publicNavInner{width:min(1280px,calc(100% - 32px))}
-  .publicSite .publicDesktopNav{gap:6px}
+    .publicSite .publicDesktopNav{gap:6px}
   .publicSite .publicDesktopNav a{padding:5px 12px}
 }
 @media (min-width:521px){.publicSite .publicMobileNav a.phoneOnly{display:none}}
@@ -188,3 +187,11 @@ body{-webkit-font-smoothing:antialiased}
 .publicSite button+details,.publicSite form+details{margin-top:16px}
 
 @media print{.dash>aside,.dash .mobileAsideHead{display:none!important}}
+
+/* Une seule largeur pour toutes les pages publiques, menu compris */
+:root{--gutter:40px;--frame:min(1240px,calc(100% - var(--gutter)))}
+@media (max-width:760px){:root{--gutter:28px}}
+.container,.publicSite .publicNavInner{width:var(--frame)}
+/* Espace privé : pages lisibles sur grand écran, formulaires à taille utile */
+.dash .appCanvas{max-width:1320px;margin-inline:auto}
+@media (min-width:1101px){.dash .settingsGrid{grid-template-columns:minmax(0,770px) minmax(280px,400px)!important}}
