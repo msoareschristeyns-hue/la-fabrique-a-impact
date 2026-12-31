@@ -1,0 +1,21 @@
+.document {
+  background: #fff;
+  color: #17323c;
+  border: 1px solid #d3dedf;
+  border-radius: 6px;
+  min-width: 0;
+  padding: clamp(14px, 4vw, 40px);
+  font-size: .92rem;
+  line-height: 1.55;
+}
+.document h3 { margin: 0 0 20px; font: bold clamp(1.3rem, 3vw, 1.75rem)/1.22 Georgia, serif; }
+.document h4 { margin: 22px 0 7px; color: #174e64; font-size: 1rem; }
+.document p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.identity { margin: 0 0 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 1px; background: #d3dedf; border: 1px solid #d3dedf; }
+.identity div { padding: 8px; background: #f7fafb; }
+.identity dt { font-weight: 750; }
+.identity dd { margin: 0; overflow-wrap: anywhere; }
+.tableWrap { overflow-x: auto; margin: 8px 0 18px; }
+.document table { border-collapse: collapse; width: 100%; text-align: left; }
+.document td, .document th { padding: 8px; border: 1px solid #d3dedf; vertical-align: top; white-space: pre-wrap; overflow-wrap: anywhere; }
+.document th { background: #e9f1f3; font-weight: 750; }

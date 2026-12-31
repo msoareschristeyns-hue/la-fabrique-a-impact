@@ -1,3 +1,4 @@
+import type { MasterWord } from './masterWord';
 import masterIndex from './masterDocumentIndex.json';
 
 export type MasterInfo = { id: string; title: string; group: string; collection: 'parcours' | 'bibliotheque' };
@@ -31,3 +32,25 @@ export function masterFields(model: MasterDocument): string[] {
 }
 export const fillMasterField = (text: string, fields: Record<string, string>) =>
   text.replace(masterToken, (_, key: string) => fields[key]?.trim() || 'À compléter — ' + fieldLabel(key));
+
+export const documentIdentity = (fields: Record<string, string>) =>
+  masterIdentity.map(([label, value]) => [label, fillMasterField(value, fields)]);
+
+export function documentBlocks(lines: string[], fields: Record<string, string>): MasterWord['blocks'] {
+  const blocks: MasterWord['blocks'] = [];
+  let table: string[][] | undefined;
+  for (const line of lines) {
+    const text = fillMasterField(line.slice(2), fields);
+    if (line.startsWith('~ ') && table) {
+      table.push(line.slice(2).split('|').map(cell => fillMasterField(cell, fields)));
+      continue;
+    }
+    table = undefined;
+    if (line.startsWith('# ')) {
+      table = [line.slice(2).split('|').map(cell => fillMasterField(cell, fields))];
+      blocks.push({ rows: table });
+    } else if (line.startsWith('= ')) blocks.push({ heading: text });
+    else blocks.push({ text: fillMasterField(line, fields) });
+  }
+  return blocks;
+}

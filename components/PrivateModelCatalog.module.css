@@ -48,3 +48,23 @@
   .shortcuts, .filters { grid-template-columns: minmax(0, 1fr); }
   .list li { align-items: flex-start; flex-direction: column; }
 }
+
+.wordDialog {
+  width: min(840px, calc(100% - 24px));
+  max-height: 92dvh;
+  padding: 0;
+  color: var(--ink);
+  background: #f0f5f5;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 16px 70px #102f3940;
+}
+.wordDialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.wordDialog::backdrop { background: #102f397a; }
+.wordHeader, .wordFooter { padding: clamp(12px, 2.5vw, 22px); background: #fff; }
+.wordHeader { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; border-bottom: 1px solid var(--line); }
+.wordHeader h2 { margin: 0 0 4px; font-size: clamp(1.13rem, 3vw, 1.5rem); }
+.wordHeader p { margin: 0; color: #48656b; line-height: 1.4; }
+.wordBody { overflow: auto; overscroll-behavior: contain; padding: clamp(10px, 2.5vw, 24px); }
+.wordFooter { display: flex; justify-content: flex-end; border-top: 1px solid var(--line); }
+.closePreview { padding: 7px; color: var(--ink); background: #edf4f4; border: 0; border-radius: 8px; cursor: pointer; }

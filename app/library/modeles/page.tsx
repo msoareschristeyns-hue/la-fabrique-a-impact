@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
-import PrivateModelCatalog, { usePrivateModelIndex } from '../../../components/PrivateModelCatalog';
+import PrivateModelCatalog from '../../../components/PrivateModelCatalog';
+import { usePrivateModelIndex } from '../../../components/usePrivateModelIndex';
+import MasterDocumentContent from '../../../components/MasterDocumentContent';
 import { useActiveRseCycle } from '../../../components/useActiveRseCycle';
 import type { ActiveRseCycle } from '../../../lib/activeRseCycle';
 import { fetchMasterDocument } from '../../../lib/privateLibraryCatalog';
@@ -12,10 +14,10 @@ import { noteCadrageSlug } from '../../../lib/noteCadrage';
 import { programThemes } from '../../../lib/program';
 import { supabase } from '../../../lib/supabase';
 import {
-  masterVersion, masterIdentity, masterFields, fillMasterField, fieldLabel,
+  masterVersion, documentIdentity, documentBlocks, masterFields, fieldLabel,
   type MasterDocument, type MasterInfo,
 } from '../../../lib/masterDocuments';
-import { downloadMasterWord, type MasterWord } from '../../../lib/masterWord';
+import { downloadMasterWord } from '../../../lib/masterWord';
 import styles from '../generateur/generator.module.css';
 
 type FieldValues = Record<string, string>;
@@ -113,26 +115,7 @@ async function loadMaster(modelId: string, cycle: ActiveRseCycle, signal: AbortS
   return { model, defaults, fromCompany, processes: organisation.processes };
 }
 
-function documentBlocks(lines: string[], fields: FieldValues): MasterWord['blocks'] {
-  const blocks: MasterWord['blocks'] = [];
-  let table: string[][] | undefined;
-  for (const line of lines) {
-    const text = fillMasterField(line.slice(2), fields);
-    if (line.startsWith('~ ') && table) {
-      table.push(line.slice(2).split('|').map(cell => fillMasterField(cell, fields)));
-      continue;
-    }
-    table = undefined;
-    if (line.startsWith('# ')) {
-      table = [line.slice(2).split('|').map(cell => fillMasterField(cell, fields))];
-      blocks.push({ rows: table });
-    } else if (line.startsWith('= ')) blocks.push({ heading: text });
-    else blocks.push({ text: fillMasterField(line, fields) });
-  }
-  return blocks;
-}
-
-function Editor({ info, cycle, theme }: { info: MasterInfo; cycle: ActiveRseCycle; theme?: string }) {
+function Editor({ info, cycle, theme, actionReturn }: { info: MasterInfo; cycle: ActiveRseCycle; theme?: string; actionReturn?: string }) {
   const [work, setWork] = useState<Awaited<ReturnType<typeof loadMaster>>>();
   const [fields, setFields] = useState<FieldValues>({});
   const [failure, setFailure] = useState('');
@@ -159,14 +142,14 @@ function Editor({ info, cycle, theme }: { info: MasterInfo; cycle: ActiveRseCycl
   const missing = keys.filter(key => !fields[key]?.trim());
   const ready = reviewed && required.every(key => fields[key]?.trim());
   const blocks = documentBlocks(work.model.body, fields);
-  const path = theme ? '/demarche/?theme=' + encodeURIComponent(theme) + '#documents' : '/library/#modeles-rse';
+  const path = theme ? '/demarche/?theme=' + encodeURIComponent(theme) + '#documents' : actionReturn ?? '/library/#modeles-rse';
 
   function download(final: boolean) {
     if (final && !ready) return;
     try {
       downloadMasterWord({
         title: work!.model.title, company: fields.nom_entreprise?.trim() || 'Entreprise',
-        draft: !final, identity: masterIdentity.map(([label, value]) => [label, fillMasterField(value, fields)]),
+        draft: !final, identity: documentIdentity(fields),
         blocks,
       });
       setMessage(final ? 'Le document attendu a été généré. Conservez sa référence pour la validation de l’étape.' : 'Le brouillon Word a été généré.');
@@ -219,19 +202,14 @@ function Editor({ info, cycle, theme }: { info: MasterInfo; cycle: ActiveRseCycl
         <h2 id="document-attendu">Document attendu</h2>
         <p>{missing.length ? missing.length + ' champs restent à examiner. Vous pouvez aussi compléter le Word après téléchargement.' : 'Tous les champs du modèle sont renseignés.'}</p>
         <details><summary>Aperçu du document</summary>
-          {blocks.map((block, i) => 'heading' in block ? <h3 key={i}>{block.heading}</h3>
-            : 'text' in block ? <p key={i} style={{whiteSpace: 'pre-wrap'}}>{block.text}</p>
-            : <div key={i} className={styles.scroll}><table>
-              <thead><tr>{block.rows[0].map((cell, j) => <th key={j} scope="col">{cell}</th>)}</tr></thead>
-              <tbody>{block.rows.slice(1).map((row, j) => <tr key={j}>{row.map((cell, k) => <td key={k}>{cell}</td>)}</tr>)}</tbody>
-            </table></div>)}
+          <MasterDocumentContent title={work.model.title} identity={documentIdentity(fields)} blocks={blocks}/>
         </details>
         <label className={styles.check}><input type="checkbox" checked={reviewed} onChange={event => setReviewed(event.target.checked)}/>
           J’ai relu les informations et identifié les champs à compléter dans Word.</label>
         <div className={styles.buttons}>
           <button type="button" className="button" onClick={() => download(false)}>Télécharger le brouillon Word</button>
           <button type="button" className="button" disabled={!ready} onClick={() => download(true)}>Générer le document attendu</button>
-          <Link className="button" href={path}>{theme ? 'Revenir valider dans la démarche' : 'Revenir aux modèles'}</Link>
+          <Link className="button" href={path}>{theme ? 'Revenir valider dans la démarche' : actionReturn ? 'Revenir au plan d’action' : 'Revenir aux modèles'}</Link>
         </div>
         {message && <p role="status">{message}</p>}
       </section>
@@ -258,6 +236,9 @@ function LibraryModels() {
     return () => controller.abort();
   }, [userId]);
   const requested = params.get('modele');
+  const actionId = params.get('action') ?? '';
+  const actionAnchor = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(actionId) ? '#action-' + actionId : '';
+  const actionReturn = params.get('depuis') === 'plan' ? '/actions/' + actionAnchor : undefined;
   const selected = masters?.find(model => model.id === requested);
   const theme = programThemes.find(item => item.id === params.get('theme'))?.id;
 
@@ -268,7 +249,7 @@ function LibraryModels() {
       {selected && <p>{selected.group}</p>}
     </div>
     {state.status === 'ready' && selected
-      ? <Editor key={state.cycle.companyId + ':' + selected.id} info={selected} cycle={state.cycle} theme={theme}/>
+      ? <Editor key={state.cycle.companyId + ':' + selected.id} info={selected} cycle={state.cycle} theme={theme} actionReturn={actionReturn}/>
       : state.status === 'error' ? <p role="alert">{state.message}</p>
       : failed ? <>
         <p role="alert">Le catalogue des modèles n’est pas disponible pour le moment.{' '}

@@ -1,5 +1,6 @@
 'use client';
-import Link from'next/link';import{useEffect,useMemo,useState}from'react';import{BookOpen,Clock,FolderCheck,Search,Sparkles,FilePenLine,ArrowRight,FolderKanban,Target}from'lucide-react';import PrivateModelCatalog,{usePrivateModelIndex} from '../../components/PrivateModelCatalog';
+import Link from'next/link';import{useEffect,useMemo,useState}from'react';import{BookOpen,Clock,FolderCheck,Search,Sparkles,FilePenLine,ArrowRight,FolderKanban,Target}from'lucide-react';import PrivateModelCatalog from '../../components/PrivateModelCatalog';
+import{usePrivateModelIndex} from '../../components/usePrivateModelIndex';
 import{useActiveRseCycle} from '../../components/useActiveRseCycle';
 import{categories,resources}from'../../lib/library';import{recommendLibrary}from'../../lib/libraryRecommendations';import{supabase}from'../../lib/supabase';
 

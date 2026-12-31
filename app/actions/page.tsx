@@ -6,8 +6,9 @@ import {AlertCircle,BarChart3,BookOpen,CalendarDays,CheckCircle2,Circle,FolderCh
 import {supabase} from '../../lib/supabase';
 import {formatAmount,parseAmount,sumAmounts} from '../../lib/amounts';
 import {buildActionRows} from '../../lib/actionPlan';
-import {resources} from '../../lib/library';
-import {recommendLibrary} from '../../lib/libraryRecommendations';
+import {recommendActionDocument} from '../../lib/actionDocumentRecommendations';
+import {masterHref} from '../../lib/masterDocuments';
+import {usePrivateModelIndex} from '../../components/usePrivateModelIndex';
 import {refreshJourney} from '../../components/useActiveRseCycle';
 import PilotageBar from '../../components/PilotageBar';
 import ActionResultsPanel from '../../components/ActionResultsPanel';
@@ -16,7 +17,6 @@ type Status='todo'|'in_progress'|'done';
 type MemberRole='owner'|'admin'|'member'|'advisor'|'';
 type Row={id:string;title:string;description:string|null;pillar:string|null;phase:string|null;owner_name:string|null;due_date:string|null;expected_proof:string|null;impact:string|null;status:Status;priority_id:string|null;cost_amount:number|null;gain_amount:number|null};
 type Priority={id:string;pillar:string;rank:number};
-type CompanyContext={sector:string;size:string;maturity:string;priorities:string[]};
 type Draft={id?:string;title:string;description:string;priority_id:string;pillar:string;phase:string;owner_name:string;due_date:string;expected_proof:string;impact:string;status:Status;cost:string;gain:string};
 
 const actionColumns='id,title,description,pillar,phase,owner_name,due_date,expected_proof,impact,status,priority_id,cost_amount,gain_amount';
@@ -52,7 +52,8 @@ export default function Actions(){
   const[userId,setUserId]=useState('');
   const[memberRole,setMemberRole]=useState<MemberRole>('');
   const[hasDiagnostic,setHasDiagnostic]=useState(false);
-  const[context,setContext]=useState<CompanyContext>({sector:'',size:'',maturity:'',priorities:[]});
+  const catalog=usePrivateModelIndex(Boolean(companyId),0);
+  const models=catalog?.models;
   const[query,setQuery]=useState('');
   const[statusFilter,setStatusFilter]=useState<'all'|Status>('all');
   const[phaseFilter,setPhaseFilter]=useState('all');
@@ -69,14 +70,13 @@ export default function Actions(){
     if(userError)throw userError;
     if(!user){setError('Votre session a expiré.');return}
     setUserId(user.id);
-    const{data:m,error:membershipError}=await supabase.from('company_members').select('company_id,role,companies(sector,size_band)').eq('user_id',user.id).limit(1).maybeSingle();
+    const{data:m,error:membershipError}=await supabase.from('company_members').select('company_id,role').eq('user_id',user.id).limit(1).maybeSingle();
     if(membershipError)throw membershipError;
     if(!m){setError('Aucune entreprise n’est associée à ce compte.');return}
     const membership:any=m;
     setCompanyId(membership.company_id);
     setMemberRole((membership.role||'') as MemberRole);
-    const company:any=membership.companies||{};
-    const{data:d,error:diagnosticError}=await supabase.from('diagnostics').select('id,maturity').eq('company_id',membership.company_id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+    const{data:d,error:diagnosticError}=await supabase.from('diagnostics').select('id').eq('company_id',membership.company_id).order('created_at',{ascending:false}).limit(1).maybeSingle();
     if(diagnosticError)throw diagnosticError;
     let priorityRows:Priority[]=[];
     if(d){
@@ -86,7 +86,6 @@ export default function Actions(){
       priorityRows=(p||[]) as Priority[];
       setPriorities(priorityRows);
     }
-    setContext({sector:company.sector||'',size:company.size_band||'',maturity:(d as any)?.maturity||'',priorities:priorityRows.map(x=>x.pillar)});
     const{data:actions,error:actionsError}=await supabase.from('actions').select(actionColumns).eq('company_id',membership.company_id).order('created_at');
     if(actionsError)throw actionsError;
     setRows(((actions||[]) as any[]).map(a=>({...a,phase:normalizePhase(a.phase)})) as Row[]);
@@ -99,14 +98,8 @@ export default function Actions(){
 
   const canDelete=memberRole==='owner'||memberRole==='admin';
 
-  const recommendations=useMemo(()=>{
-    const map=new Map<string,ReturnType<typeof recommendLibrary>[number]>();
-    rows.forEach(a=>{
-      const ranked=recommendLibrary(resources,{sector:context.sector,size:context.size,maturity:context.maturity,priorities:[a.pillar||'',...context.priorities.filter(p=>p!==a.pillar)].filter(Boolean),expectedProofs:a.expected_proof?[a.expected_proof]:[]});
-      if(ranked[0]?.recommendationScore>0)map.set(a.id,ranked[0]);
-    });
-    return map;
-  },[rows,context]);
+  const modelsById=useMemo(()=>new Map((models??[]).map(model=>[model.id,model])),[models]);
+  const roadmap=modelsById.get('01-05');
 
   const filtered=useMemo(()=>{
     const q=query.trim().toLowerCase();
@@ -212,6 +205,7 @@ export default function Actions(){
   return <div className="modulePage actionPage">
     <PilotageBar title="Mon plan d’action" description="Retrouvez ici les actions de votre démarche RSE, dont celles choisies après le diagnostic." actions={<>
       {priorities.length===3&&rows.length>0&&<button className="secondaryBtn" onClick={generateFromPriorities} disabled={saving}><Sparkles/> Ajouter les actions suggérées</button>}
+      {roadmap&&<Link className="secondaryBtn" href={masterHref(roadmap.id)+'&depuis=plan'}><BookOpen/> Créer la feuille de route Word</Link>}
       <button className="primaryBtn" onClick={openCreate}><Plus/> Nouvelle action</button>
     </>}/>
 
@@ -248,7 +242,7 @@ export default function Actions(){
         <div className="taskRows">
           {filtered.map(a=>{
             const phase=phases.find(p=>p.value===normalizePhase(a.phase))||phases[0];
-            const rec=recommendations.get(a.id);
+            const rec=recommendActionDocument(a,modelsById);
             const isLate=a.status!=='done'&&!!a.due_date&&a.due_date<today;
             return <article className={'taskRow '+(a.status==='done'?'done':'')} id={'action-'+a.id} key={a.id}>
               <div className="taskMain">
@@ -256,7 +250,7 @@ export default function Actions(){
                 <div className="taskCopy" onClick={()=>openEdit(a)} role="button" tabIndex={0}>
                   <div className="taskTitleLine"><b>{a.title}</b><span className="phaseChip">{phase.short}</span></div>
                   <p>{a.description||'Aucune description'}</p>
-                  <div className="taskTags">{a.pillar&&<span>{a.pillar}</span>}{a.expected_proof&&<span><FolderCheck/> {a.expected_proof}</span>}{a.cost_amount!==null&&<span>Coût {formatAmount(a.cost_amount)}</span>}{a.gain_amount!==null&&<span>Gain {formatAmount(a.gain_amount)}</span>}</div>
+                  <div className="taskTags">{a.pillar&&<span>{a.pillar}</span>}{a.expected_proof&&<span><FolderCheck/> {a.expected_proof}</span>}{rec&&<span><BookOpen aria-hidden="true"/> {rec.title}</span>}{a.cost_amount!==null&&<span>Coût {formatAmount(a.cost_amount)}</span>}{a.gain_amount!==null&&<span>Gain {formatAmount(a.gain_amount)}</span>}</div>
                 </div>
               </div>
               <div className="statusCell"><select className={'statusSelect '+a.status} value={a.status} onChange={e=>patchRow(a,{status:e.target.value as Status})}>{statuses.map(s=><option key={s.value} value={s.value}>{s.label}</option>)}</select></div>
@@ -264,7 +258,9 @@ export default function Actions(){
               <div className={'dateCell '+(isLate?'late':'')}><CalendarDays/><input type="date" value={a.due_date||''} onChange={e=>patchRow(a,{due_date:e.target.value||null})}/></div>
               <div className="impactCell"><Gauge/><span>{a.impact||'—'}</span></div>
               <div className="rowActions">
-                {rec&&<Link href={'/library/template/?slug='+rec.slug} title="Ouvrir le modèle recommandé"><BookOpen/></Link>}
+                {rec
+                  ? <Link href={masterHref(rec.id)+'&depuis=plan&action='+encodeURIComponent(a.id)} title="Ouvrir le modèle recommandé" aria-label={'Ouvrir le modèle recommandé · '+rec.title}><BookOpen aria-hidden="true"/></Link>
+                  : <Link href="/library/#modeles-rse" title="Choisir un modèle dans la bibliothèque" aria-label="Choisir un modèle dans la bibliothèque"><BookOpen aria-hidden="true"/></Link>}
                 <Link href={'/proofs/?action='+a.id} title="Ajouter une preuve"><FolderCheck/></Link>
                 <button onClick={()=>setResultActionId(a.id)} title="Suivre les résultats" aria-label={'Suivre les résultats : '+a.title}><BarChart3/></button>
                 <button onClick={()=>openEdit(a)} title="Modifier"><Pencil/></button>

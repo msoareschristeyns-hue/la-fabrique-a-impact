@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ClipboardList, Eye, FilePenLine, FolderCheck, Target } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, BookOpen, ClipboardList, Eye, FilePenLine, FolderCheck, Target, X } from 'lucide-react';
 import { frameworkNames, type FrameworkName } from '../lib/frameworkReadiness';
-import { masterHref, type MasterDocument, type MasterInfo } from '../lib/masterDocuments';
-import { fetchMasterDocument, fetchMasterIndex, frameworkSelections } from '../lib/privateLibraryCatalog';
+import { documentBlocks, documentIdentity, masterHref, type MasterDocument, type MasterInfo } from '../lib/masterDocuments';
+import { fetchMasterDocument, frameworkSelections } from '../lib/privateLibraryCatalog';
+import MasterDocumentContent from './MasterDocumentContent';
 import styles from './PrivateModelCatalog.module.css';
 
 const shortcuts = [
@@ -19,38 +20,28 @@ const territorialModels = ['06-01', '06-02', '06-03', '10-014', '10-014A', '10-0
 
 const normalize = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
-export function usePrivateModelIndex(enabled: boolean, attempt: number) {
-  const [result, setResult] = useState<{ attempt: number; models?: MasterInfo[]; error?: string }>();
-  useEffect(() => {
-    if (!enabled) return;
-    const controller = new AbortController();
-    fetchMasterIndex(controller.signal).then(models => {
-      if (!controller.signal.aborted) setResult({ attempt, models });
-    }).catch(error => {
-      if (!controller.signal.aborted) setResult({ attempt, error: error.message });
-    });
-    return () => controller.abort();
-  }, [enabled, attempt]);
-  return enabled && result?.attempt === attempt ? result : undefined;
-}
-
-function ModelPreview({ model }: { model: MasterInfo }) {
+function useModelPreview(modelId: string) {
   const [document, setDocument] = useState<MasterDocument>();
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    fetchMasterDocument(model.id, controller.signal).then(data => {
+    fetchMasterDocument(modelId, controller.signal).then(data => {
       if (!controller.signal.aborted) setDocument(data);
     }).catch(error => {
       if (!controller.signal.aborted) setError(error.message);
     });
     return () => controller.abort();
-  }, [model.id, attempt]);
+  }, [modelId, attempt]);
+  return { document, error, retry: () => { setError(''); setAttempt(value => value + 1); } };
+}
+
+function ModelPreview({ model }: { model: MasterInfo }) {
+  const { document, error, retry } = useModelPreview(model.id);
 
   return <section className={styles.preview} aria-label="Aperçu du modèle">
     <h3>{model.title}</h3>
-    {error ? <p role="alert">{error}{' '}<button type="button" onClick={() => { setError(''); setAttempt(value => value + 1); }}>Réessayer</button></p>
+    {error ? <p role="alert">{error}{' '}<button type="button" onClick={retry}>Réessayer</button></p>
       : !document ? <p role="status">Chargement de l’aperçu…</p>
       : <dl>
         <dt>Pourquoi ce document ?</dt><dd>{document.why}</dd>
@@ -62,12 +53,43 @@ function ModelPreview({ model }: { model: MasterInfo }) {
   </section>;
 }
 
+function WordPreview({ model, onClose }: { model: MasterInfo; onClose: () => void }) {
+  const panel = useRef<HTMLDialogElement>(null);
+  const { document, error, retry } = useModelPreview(model.id);
+
+  useEffect(() => {
+    const dialog = panel.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }, []);
+
+  return <dialog ref={panel} className={styles.wordDialog} aria-labelledby="word-preview-title" onClose={onClose}>
+    <header className={styles.wordHeader}>
+      <div>
+        <h2 id="word-preview-title">Aperçu du document Word</h2>
+        <p>Consultez la trame complète et ses tableaux avant de la personnaliser.</p>
+      </div>
+      <button type="button" className={styles.closePreview} onClick={() => panel.current?.close()} aria-label="Fermer l’aperçu">
+        <X size={20} aria-hidden="true"/>
+      </button>
+    </header>
+    <div className={styles.wordBody}>
+      {error ? <p role="alert">{error}{' '}<button type="button" onClick={retry}>Réessayer</button></p>
+        : !document ? <p role="status">Chargement du document…</p>
+        : <MasterDocumentContent title={document.title} identity={documentIdentity({})} blocks={documentBlocks(document.body, {})}/>}
+    </div>
+    <footer className={styles.wordFooter}>
+      <Link className="button" href={masterHref(model.id)}><FilePenLine size={17} aria-hidden="true"/> Personnaliser le Word</Link>
+    </footer>
+  </dialog>;
+}
+
 export default function PrivateModelCatalog({ models }: { models: MasterInfo[] }) {
   const [query, setQuery] = useState('');
   const [collection, setCollection] = useState('');
   const [group, setGroup] = useState('');
   const [framework, setFramework] = useState<FrameworkName | ''>('');
   const [previewId, setPreviewId] = useState('');
+  const [wordId, setWordId] = useState('');
   const groupOptions = useMemo(() => [...new Set(models.filter(model => !collection || model.collection === collection)
     .map(model => model.group))].sort((a, b) => a.localeCompare(b, 'fr')), [collection, models]);
   const filter = normalize(query.trim());
@@ -76,6 +98,7 @@ export default function PrivateModelCatalog({ models }: { models: MasterInfo[] }
     && (!framework || frameworkSelections[framework].includes(model.id))
     && normalize(model.title + ' ' + model.group + ' ' + model.id).includes(filter));
   const preview = models.find(model => model.id === previewId);
+  const word = models.find(model => model.id === wordId);
 
   function showPreview(id: string) {
     if (previewId === id) { setPreviewId(''); return; }
@@ -84,6 +107,7 @@ export default function PrivateModelCatalog({ models }: { models: MasterInfo[] }
   }
 
   return <section className={styles.catalog} aria-labelledby="modeles-rse">
+    {word && <WordPreview key={word.id} model={word} onClose={() => setWordId('')}/>}
     <div className={styles.shortcuts}>
       {shortcuts.filter(item => models.some(model => model.id === item.id)).map(({ id, title, text, href, label, icon: Icon }) => (
         <article className={styles.shortcut} key={id}>
@@ -91,9 +115,12 @@ export default function PrivateModelCatalog({ models }: { models: MasterInfo[] }
           <h2>{title}</h2><p>{text}</p>
           <div className={styles.links}>
             <Link href={masterHref(id)}>Créer le document Word <ArrowRight size={16} aria-hidden="true"/></Link>
-            <button type="button" className={styles.textButton} aria-label={'Voir l’aperçu · ' + title} onClick={() => {
+            <button type="button" className={styles.textButton} aria-label={'Fiche d’usage · ' + title} onClick={() => {
               setQuery(''); setCollection(''); setGroup(''); setFramework(''); showPreview(id);
-            }}><Eye size={16} aria-hidden="true"/> Aperçu</button>
+            }}><BookOpen size={16} aria-hidden="true"/> Fiche d’usage</button>
+            <button type="button" className={styles.textButton} aria-label={'Aperçu du document · ' + title} onClick={() => setWordId(id)}>
+              <Eye size={16} aria-hidden="true"/> Aperçu du document
+            </button>
             <Link href={href}>{label}</Link>
           </div>
         </article>
@@ -138,8 +165,11 @@ export default function PrivateModelCatalog({ models }: { models: MasterInfo[] }
         <ul className={styles.list}>{list.map(model => <li key={model.id}>
           <div><h3>{model.title}</h3><span>{model.group}</span></div>
           <div className={styles.rowActions}>
-            <button type="button" className={styles.textButton} aria-label={'Voir l’aperçu · ' + model.title} aria-pressed={preview?.id === model.id}
-              onClick={() => showPreview(model.id)}><Eye size={16} aria-hidden="true"/> Aperçu</button>
+            <button type="button" className={styles.textButton} aria-label={'Fiche d’usage · ' + model.title} aria-pressed={preview?.id === model.id}
+              onClick={() => showPreview(model.id)}><BookOpen size={16} aria-hidden="true"/> Fiche d’usage</button>
+            <button type="button" className={styles.textButton} aria-label={'Aperçu du document · ' + model.title} onClick={() => setWordId(model.id)}>
+              <Eye size={16} aria-hidden="true"/> Aperçu du document
+            </button>
             <Link href={masterHref(model.id)} aria-label={'Créer le Word · ' + model.title}><FilePenLine size={16} aria-hidden="true"/> Créer le Word</Link>
           </div>
         </li>)}</ul>}
