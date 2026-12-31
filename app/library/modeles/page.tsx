@@ -296,7 +296,6 @@ function LibraryModels() {
     </div>
     {state.status === 'ready' && selected
       ? <Editor key={state.cycle.companyId + ':' + selected.id} info={selected} cycle={state.cycle} theme={theme}/>
-      : state.status === 'error' ? <p role="alert">{state.message}</p>
       : failed ? <>
         <p role="alert">Le catalogue des modèles n’est pas disponible pour le moment.{' '}
           <button type="button" className="button" onClick={() => { setFailed(false); setRefresh(value => value + 1); }}>Réessayer</button></p>
