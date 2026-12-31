@@ -14,7 +14,6 @@ import {
   type ProgramDocument, type ProgramProgress, type ProgramTheme,
 } from '../../lib/program';
 import { documentGuides, stepDocumentGuides } from '../../lib/programDocumentGuides';
-import DiagnosticQuestionnaireDocument from '../../components/DiagnosticQuestionnaireDocument';
 import ProofProgress from '../../components/ProofProgress';
 import type { LinkedProof } from '../../lib/linkedProofs';
 import { masterFor, masterHref } from '../../lib/masterDocuments';
@@ -369,11 +368,6 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
         <article key={theme.id}>
           <h3 ref={heading} tabIndex={-1}>{theme.title}</h3>
           <p>{theme.why}</p>
-          {starting && <section aria-labelledby="questionnaire-depart">
-            <h4 id="questionnaire-depart">1. Le questionnaire de diagnostic</h4>
-            <p>Retrouvez le QCM de départ et les réponses qui alimentent le cadrage.</p>
-            <DiagnosticQuestionnaireDocument cycle={cycle}/>
-          </section>}
           {starting && editable && next && <QuickCadrage companyId={companyId} userId={userId} cadrage={data.cadrage}
             onSaved={cadrage => setData(current => current && ({
               ...current, cadrage, documents: { ...current.documents, [noteCadrageSlug]: cadrage.status },
@@ -415,7 +409,7 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
             {theme.link && <Link className={styles.more} href={theme.link.href === '/priorities/' ? '/diagnostic/#priorites' : theme.link.href}>{theme.link.label}<ArrowRight aria-hidden="true"/></Link>}
           </section>
 
-          <section aria-labelledby="documents"><h4 id="documents">{starting ? '2. Modèles et documents attendus' : 'Vos documents attendus'}</h4>
+          <section aria-labelledby="documents"><h4 id="documents">{starting ? 'Modèles et documents attendus' : 'Vos documents attendus'}</h4>
             <p className={styles.documentsIntro}>{stepDocumentGuides[step.id]}</p>
             {firstDocument && list([firstDocument], true)}
             {core.length > 0 && <><h5 className={styles.documentGroupTitle}>Autres documents à traiter</h5>{list(core)}</>}
