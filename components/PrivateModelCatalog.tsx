@@ -7,6 +7,7 @@ import { frameworkNames, type FrameworkName } from '../lib/frameworkReadiness';
 import { documentBlocks, documentIdentity, masterHref, type MasterDocument, type MasterInfo } from '../lib/masterDocuments';
 import { fetchMasterDocument, frameworkSelections } from '../lib/privateLibraryCatalog';
 import MasterDocumentContent from './MasterDocumentContent';
+import DocumentPodcast from './DocumentPodcast';
 import styles from './PrivateModelCatalog.module.css';
 
 const shortcuts = [
@@ -50,6 +51,7 @@ function ModelPreview({ model }: { model: MasterInfo }) {
         <dt>Validation et preuves à conserver</dt><dd>{document.check}</dd>
         <dt>Plan du document</dt><dd><ul>{document.body.filter(line => line.startsWith('= ')).map((line, index) => <li key={index}>{line.slice(2)}</li>)}</ul></dd>
       </dl>}
+    {document && <DocumentPodcast modelId={model.id}/>}
     <div className={styles.previewActions}>
       <Link className="button" href={masterHref(model.id)}><FilePenLine size={17} aria-hidden="true"/> Créer la preuve</Link>
       <button type="button" className="button ghost" disabled={!document} aria-expanded={expanded} aria-controls="apercu-dans-fiche"

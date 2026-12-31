@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';import{useEffect,useState,ReactNode}from'react';import{usePathname,useRouter}from'next/navigation';import{Home,FolderCheck,Building2,Settings,LogOut,Library,GraduationCap,ShieldCheck,Menu,X,ClipboardCheck,Bot,Megaphone,Route,type LucideIcon}from'lucide-react';import{supabase}from'../lib/supabase';import CopilotFloating from './CopilotFloating';import SectionTabs from './SectionTabs';import{ActiveRseCycleProvider,useActiveRseCycle}from'./useActiveRseCycle';import{isOn,learning,resources,sectionOf,sections}from'../lib/navigation';
+import Link from 'next/link';import{useEffect,useState,ReactNode}from'react';import{usePathname,useRouter}from'next/navigation';import{Home,FolderCheck,Building2,Settings,LogOut,Library,GraduationCap,ShieldCheck,Menu,X,ClipboardCheck,Bot,Megaphone,Route,Newspaper,type LucideIcon}from'lucide-react';import{supabase}from'../lib/supabase';import CopilotFloating from './CopilotFloating';import SectionTabs from './SectionTabs';import{ActiveRseCycleProvider,useActiveRseCycle}from'./useActiveRseCycle';import{isOn,learning,resources,sectionOf,sections}from'../lib/navigation';
 
 import DocumentPreviewNavigator from './DocumentPreviewNavigator';
 import DocumentThemeSelector from './DocumentThemeSelector';
@@ -14,7 +14,7 @@ function MainNav({pathname}:{pathname:string}){
   const section=sectionOf(pathname);
   const hasLearning=state.status==='ready'&&state.cycle.learning.length>0;
   const extra=hasLearning?[...resources,learning]:resources;
-  const extraIcons=[Library,Bot,GraduationCap];
+  const extraIcons=[Library,Bot,Newspaper,GraduationCap];
   return <nav aria-label="Menu de l’espace"><div className="navGroup">{sections.map((item,index)=><NavLink key={item.label} href={item.tabs[0][0]} label={item.label} Icon={sectionIcons[index]} active={item===section} current={isOn(pathname,item.tabs[0][0])}/>)}</div>
     <div className="navGroup"><small>Ressources</small>{extra.map(([href,label],index)=><NavLink key={href} href={href} label={label} Icon={extraIcons[index]} active={isOn(pathname,href)} current={isOn(pathname,href)}/>)}</div></nav>;
 }

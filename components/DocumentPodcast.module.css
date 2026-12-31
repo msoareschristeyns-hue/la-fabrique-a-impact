@@ -1,0 +1,4 @@
+.episode { margin: 16px 0; padding: 11px 14px; border: 1px solid #d5e5e2; border-radius: 12px; background: #f5faf8; color: #23464c; }
+.episode summary { cursor: pointer; font-size: .94rem; font-weight: 750; }
+.episode summary svg { margin-inline: 4px; vertical-align: middle; }
+.episode p { margin: 8px 0 0; max-width: 70ch; line-height: 1.55; }

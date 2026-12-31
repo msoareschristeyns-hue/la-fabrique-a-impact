@@ -1,5 +1,6 @@
 'use client';
 
+import DocumentPodcast from '../../../components/DocumentPodcast';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -210,6 +211,7 @@ function Editor({ info, cycle, theme, actionId, documentKey, actionReturn }: {
       <p>{work.model.why}</p>
       <h3>Données à reprendre et à compléter</h3><p>{work.model.inputs}</p>
       <h3>Validation et preuves à conserver</h3><p>{work.model.check}</p>
+      <DocumentPodcast modelId={info.id}/>
       {work.model.links?.map(([label, url]) => url.startsWith('https://')
         && <p key={url}><a href={url} target="_blank" rel="noreferrer">{label}</a></p>)}
     </section>
