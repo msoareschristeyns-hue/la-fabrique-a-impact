@@ -25,7 +25,7 @@ export default function RoiPage(){
         <div><CheckCircle2 size={19} color="#5fa07a"/><h3 style={{margin:'8px 0 5px',fontSize:15,color:'#0d2b3e'}}>Agir</h3>Suivre les actions sans multiplier les tableaux.</div>
         <div><CheckCircle2 size={19} color="#5fa07a"/><h3 style={{margin:'8px 0 5px',fontSize:15,color:'#0d2b3e'}}>Prouver</h3>Retrouver les preuves et préparer les réponses aux clients.</div>
       </div>
-      <p style={{fontSize:11,color:'#52687a',lineHeight:1.6,marginTop:20}}>Les résultats de la simulation sont purement indicatifs. Ils représentent une estimation de gains potentiels et ne constituent ni une promesse de résultat ni une évaluation financière de tous les effets de la RSE.</p>
+      <p style={{fontSize:13,color:'#52687a',lineHeight:1.6,marginTop:20}}>Les résultats de la simulation sont purement indicatifs. Ils représentent une estimation de gains potentiels et ne constituent ni une promesse de résultat ni une évaluation financière de tous les effets de la RSE.</p>
       <div style={{display:'flex',flexWrap:'wrap',gap:12,marginTop:20}}>
         <Link className={styles.primaryCta} href="/tarifs/">Découvrir l'offre à 50 € HT/mois <ArrowRight size={16}/></Link>
         <Link className={styles.secondaryCta} href="/evaluation-rse/">Commencer par mon diagnostic RSE</Link>

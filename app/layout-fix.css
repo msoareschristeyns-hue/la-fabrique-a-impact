@@ -46,7 +46,7 @@
   .modulePage>.moduleHead h1,.modulePage>.journeyHero h1,.appCanvas>header h1{font-size:clamp(29px,9vw,36px)!important}
   .metrics,.actionProgress,.progressKpis,.priorityGrid,.dashPriorities,.proofGrid,.settingsGrid,.workspaceKpis,.workspaceGrid,.learningGrid,.capsuleGrid{grid-template-columns:1fr!important}
   .pillarLayout,.two,.proofFields,.copilotHead,.adminLayout{grid-template-columns:1fr!important}
-  .pillarRow{grid-template-columns:1fr 46px!important}
+  .pillarRow{grid-template-columns:1fr 62px!important}
   .pillarRow>div:first-child{grid-column:1/-1}
   .choices,.diagnosticQuestion .choices{grid-template-columns:1fr!important}
   .diagnosticFooter,.proofHeader,.proofSectionTitle,.sectionTitle,.nextStep,.onboardingCard,.reportBanner,.copilotBar{align-items:stretch!important;flex-direction:column!important}

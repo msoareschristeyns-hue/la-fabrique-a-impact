@@ -57,7 +57,7 @@ body{-webkit-font-smoothing:antialiased}
 .dash>aside .sideBottom .shellLogout{color:#9a3b32!important}
 .dash>aside .shellLogout svg{color:#b4574d!important}
 .dash .companyBadge{background:#f2f7fb;border-color:var(--line);border-radius:12px}
-.dash .companyBadge small{color:var(--muted);font-size:11px;letter-spacing:.02em}
+.dash .companyBadge small{color:var(--muted);font-size:13px;letter-spacing:.02em}
 .dash .companyBadge b{color:var(--ink);font-size:14px}
 .dash .companyBadge svg{color:var(--done)}
 @media (min-width:761px){.dash .mobileAsideHead button{display:none!important}}
@@ -72,7 +72,7 @@ body{-webkit-font-smoothing:antialiased}
 .button,.btn,.secondaryButton{font-size:14px!important}
 .dash .moduleHead,.dash .journeyHero{box-shadow:none!important}
 .dash :is(.primaryBtn,.secondaryBtn){font-size:14px!important;font-weight:650!important}
-.dash .statusSelect{font-size:12.5px!important;padding-inline:8px 2px!important}
+.dash .statusSelect{font-size:13px!important;padding-inline:8px 2px!important}
 .dash .rowActions>a{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;color:#52687a}
 .dash .rowActions>:is(a,button):hover{border-color:#7fbde2!important;background:#eef6fb!important;color:var(--action-dark)!important}
 .dash .actionToolbar select{min-height:42px}
@@ -95,6 +95,16 @@ body{-webkit-font-smoothing:antialiased}
 .dash input[type=file]::file-selector-button{margin-right:12px;padding:7px 14px;border:1px solid #a9d2ea;border-radius:8px;background:#f1f9fe;color:var(--action-dark);font:600 14px Inter,Arial,sans-serif;cursor:pointer}
 
 @media(max-width:700px){.dash .appCanvas .moduleHead:not(:has(button)){display:block!important}.dash .appCanvas .moduleHead h1+p{margin-top:10px!important}}
+/* Textes agrandis : petits éléments remis d’aplomb */
+.dash small,.publicSite small{font-size:max(12px,.83em)}
+.dash .sectionEditorHead b{color:var(--ink)!important}
+.dash .secondaryButton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 15px;border:1px solid #a9d2ea;background:#fff;color:var(--action-dark);text-decoration:none;cursor:pointer}
+.dash .secondaryButton:not(:disabled):hover{border-color:var(--action);background:#eef6fb}
+.dash .secondaryButton svg{width:18px;height:18px;flex:none}
+.dash :is(.backFramework,.backReview){display:inline-flex;align-items:center;gap:7px;margin-bottom:12px;font-size:14px;font-weight:600;text-decoration:none}
+.dash :is(.backFramework,.backReview) svg{width:18px;height:18px}
+.dash .reviewList article>*,.dash .reviewList :is(select,input,textarea){min-width:0;max-width:100%}
+
 /* Mes documents */
 .dash .workspaceKpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
 .dash .workspaceKpis article{display:grid;grid-template-columns:1fr auto;align-items:center;padding:15px;border:1px solid var(--line);border-radius:12px;background:#fff}

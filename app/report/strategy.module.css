@@ -34,7 +34,7 @@
 @media (max-width: 740px) {
   .toolbar { flex-direction: column; }
   .buttons { width: 100%; }
-  .tableWrap th, .tableWrap td { padding: 7px 5px; font-size: 12px; }
+  .tableWrap th, .tableWrap td { padding: 7px 5px; font-size: 13px; }
 }
 @media print {
   .report { overflow: visible; }

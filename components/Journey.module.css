@@ -11,7 +11,7 @@
 
 .bar small {
   color: #8fd1aa;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -33,7 +33,7 @@
   border: 1px solid rgba(255, 255, 255, .25);
   border-radius: 50%;
   color: #c3d5d6;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .dots svg {
