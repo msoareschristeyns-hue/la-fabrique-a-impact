@@ -109,6 +109,8 @@ body{-webkit-font-smoothing:antialiased}
 .dash a.secondaryBtn:hover{border-color:#7fbde2;background:#eef6fb}
 .dash a.secondaryBtn svg{width:16px;flex:none}
 
+@media(max-width:700px){.dash .pilotageHeaderActions>*{flex:1 1 auto;white-space:nowrap}}
+
 /* Mes documents */
 .dash .workspaceKpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
 .dash .workspaceKpis article{display:grid;grid-template-columns:1fr auto;align-items:center;padding:15px;border:1px solid var(--line);border-radius:12px;background:#fff}
