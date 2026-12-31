@@ -3,14 +3,16 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
+import PrivateModelCatalog, { usePrivateModelIndex } from '../../../components/PrivateModelCatalog';
 import { useActiveRseCycle } from '../../../components/useActiveRseCycle';
 import type { ActiveRseCycle } from '../../../lib/activeRseCycle';
+import { fetchMasterDocument } from '../../../lib/privateLibraryCatalog';
 import { loadCompanyOrganisation } from '../../../lib/companyOrganisation';
 import { noteCadrageSlug } from '../../../lib/noteCadrage';
 import { programThemes } from '../../../lib/program';
 import { supabase } from '../../../lib/supabase';
 import {
-  masterHref, masterVersion, masterIdentity, masterFields, fillMasterField, fieldLabel,
+  masterVersion, masterIdentity, masterFields, fillMasterField, fieldLabel,
   type MasterDocument, type MasterInfo,
 } from '../../../lib/masterDocuments';
 import { downloadMasterWord, type MasterWord } from '../../../lib/masterWord';
@@ -73,17 +75,15 @@ function PublishCatalog({ onPublished }: { onPublished: () => void }) {
 
 async function loadMaster(modelId: string, cycle: ActiveRseCycle, signal: AbortSignal) {
   const [master, company, organisation, cadrage] = await Promise.all([
-    supabase.from('rse_document_masters').select('content').eq('id', modelId)
-      .eq('version', masterVersion).abortSignal(signal).maybeSingle(),
+    fetchMasterDocument(modelId, signal),
     supabase.from('companies').select('siret, name, sector, employee_count')
       .eq('id', cycle.companyId).abortSignal(signal).maybeSingle(),
     loadCompanyOrganisation(cycle.companyId, signal),
     supabase.from('template_workspaces').select('values').eq('company_id', cycle.companyId)
       .eq('resource_slug', noteCadrageSlug).abortSignal(signal).maybeSingle(),
   ]);
-  if (master.error || company.error || cadrage.error) throw Error('Impossible de charger le modèle et les données de votre entreprise.');
-  const model = master.data?.content as MasterDocument | undefined;
-  if (!model || model.id !== modelId || !Array.isArray(model.body)) throw Error('Ce modèle n’est pas encore publié.');
+  if (company.error || cadrage.error) throw Error('Impossible de charger les données de votre entreprise.');
+  const model = master;
   const note = (cadrage.data?.values ?? {}) as FieldValues;
   const { diagnostic } = cycle;
   const name = company.data?.name ?? cycle.company.name ?? '';
@@ -159,7 +159,7 @@ function Editor({ info, cycle, theme }: { info: MasterInfo; cycle: ActiveRseCycl
   const missing = keys.filter(key => !fields[key]?.trim());
   const ready = reviewed && required.every(key => fields[key]?.trim());
   const blocks = documentBlocks(work.model.body, fields);
-  const path = theme ? '/demarche/?theme=' + encodeURIComponent(theme) + '#documents' : '/library/modeles/';
+  const path = theme ? '/demarche/?theme=' + encodeURIComponent(theme) + '#documents' : '/library/#modeles-rse';
 
   function download(final: boolean) {
     if (final && !ready) return;
@@ -242,13 +242,11 @@ function Editor({ info, cycle, theme }: { info: MasterInfo; cycle: ActiveRseCycl
 function LibraryModels() {
   const params = useSearchParams();
   const state = useActiveRseCycle();
-  const [query, setQuery] = useState('');
-  const [collection, setCollection] = useState('');
-  const [masters, setMasters] = useState<MasterInfo[]>();
-  const [failed, setFailed] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const [admin, setAdmin] = useState(false);
-  const ready = state.status === 'ready';
+  const catalog = usePrivateModelIndex(state.status === 'ready', refresh);
+  const masters = catalog?.models;
+  const failed = catalog?.error;
   const userId = state.status === 'ready' ? state.cycle.userId : null;
   useEffect(() => {
     if (!userId) return;
@@ -259,31 +257,14 @@ function LibraryModels() {
       });
     return () => controller.abort();
   }, [userId]);
-  useEffect(() => {
-    if (!ready) return;
-    const controller = new AbortController();
-    async function load() {
-      const { data, error } = await supabase.from('rse_document_masters').select('content')
-        .eq('version', masterVersion).eq('id', '__index').abortSignal(controller.signal).maybeSingle();
-      const index = data?.content as { models?: MasterInfo[] } | null;
-      if (controller.signal.aborted) return;
-      if (error || !index?.models?.length) setFailed(true);
-      else setMasters(index.models);
-    }
-    load().catch(() => { if (!controller.signal.aborted) setFailed(true); });
-    return () => controller.abort();
-  }, [ready, refresh]);
   const requested = params.get('modele');
   const selected = masters?.find(model => model.id === requested);
   const theme = programThemes.find(item => item.id === params.get('theme'))?.id;
-  const searchable = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
-  const list = (masters ?? []).filter(model => (!collection || model.collection === collection)
-    && searchable(model.title + ' ' + model.group).includes(searchable(query.trim())));
 
   return <main className={`modulePage ${styles.root}`}>
     <div className="moduleHead">
       <Link href="/library/">Bibliothèque de modèles</Link>
-      <h1>{selected?.title ?? 'Générateur de documents'}</h1>
+      <h1>{selected?.title ?? 'Bibliothèque de modèles'}</h1>
       {selected && <p>{selected.group}</p>}
     </div>
     {state.status === 'ready' && selected
@@ -291,23 +272,15 @@ function LibraryModels() {
       : state.status === 'error' ? <p role="alert">{state.message}</p>
       : failed ? <>
         <p role="alert">Le catalogue des modèles n’est pas disponible pour le moment.{' '}
-          <button type="button" className="button" onClick={() => { setFailed(false); setRefresh(value => value + 1); }}>Réessayer</button></p>
-        {admin && <PublishCatalog onPublished={() => { setFailed(false); setRefresh(value => value + 1); }}/>}
+          <button type="button" className="button" onClick={() => { setRefresh(value => value + 1); }}>Réessayer</button></p>
+        {admin && <PublishCatalog onPublished={() => { setRefresh(value => value + 1); }}/>}
         <Link className="button" href="/library/generateur/">Ouvrir les autres modèles Word</Link>
       </>
       : !masters ? <p role="status">Chargement des modèles…</p>
-      : <section className={styles.card}>
+      : <>
         {requested && <p role="status">Ce modèle n’existe pas. Choisissez un modèle du catalogue.</p>}
-        <div className={styles.fields}>
-          <label>Rechercher un modèle<input type="search" value={query} onChange={event => setQuery(event.target.value)}/></label>
-          <label>Collection<select value={collection} onChange={event => setCollection(event.target.value)}>
-            <option value="">Tous les modèles</option><option value="parcours">Démarche pas à pas</option>
-            <option value="bibliotheque">Modèles complémentaires</option>
-          </select></label>
-        </div>
-        <p role="status">{list.length} modèles</p>
-        <ul>{list.map(model => <li key={model.id}><Link href={masterHref(model.id)}>{model.title}</Link> · {model.group}</li>)}</ul>
-      </section>}
+        <PrivateModelCatalog models={masters}/>
+      </>}
   </main>;
 }
 
