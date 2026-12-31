@@ -38,18 +38,28 @@ function useModelPreview(modelId: string) {
 
 function ModelPreview({ model }: { model: MasterInfo }) {
   const { document, error, retry } = useModelPreview(model.id);
+  const [expanded, setExpanded] = useState(false);
 
-  return <section className={styles.preview} aria-label="Aperçu du modèle">
+  return <section className={styles.preview} aria-label="Fiche d’usage du modèle">
     <h3>{model.title}</h3>
     {error ? <p role="alert">{error}{' '}<button type="button" onClick={retry}>Réessayer</button></p>
-      : !document ? <p role="status">Chargement de l’aperçu…</p>
+      : !document ? <p role="status">Chargement de la fiche d’usage…</p>
       : <dl>
         <dt>Pourquoi ce document ?</dt><dd>{document.why}</dd>
         <dt>Données à reprendre et à compléter</dt><dd>{document.inputs}</dd>
         <dt>Validation et preuves à conserver</dt><dd>{document.check}</dd>
         <dt>Plan du document</dt><dd><ul>{document.body.filter(line => line.startsWith('= ')).map((line, index) => <li key={index}>{line.slice(2)}</li>)}</ul></dd>
       </dl>}
-    <Link className="button" href={masterHref(model.id)}><FilePenLine size={17} aria-hidden="true"/> Créer ce document Word</Link>
+    <div className={styles.previewActions}>
+      <Link className="button" href={masterHref(model.id)}><FilePenLine size={17} aria-hidden="true"/> Créer la preuve</Link>
+      <button type="button" className="button ghost" disabled={!document} aria-expanded={expanded} aria-controls="apercu-dans-fiche"
+        onClick={() => setExpanded(value => !value)}>
+        <Eye size={17} aria-hidden="true"/> {expanded ? 'Masquer l’aperçu' : 'Aperçu du document'}
+      </button>
+    </div>
+    <div id="apercu-dans-fiche" className={styles.inlineDocument} hidden={!expanded}>
+      {expanded && document && <MasterDocumentContent title={document.title} identity={documentIdentity({})} blocks={documentBlocks(document.body, {})}/>}
+    </div>
   </section>;
 }
 
@@ -62,10 +72,10 @@ function WordPreview({ model, onClose }: { model: MasterInfo; onClose: () => voi
     if (dialog && !dialog.open) dialog.showModal();
   }, []);
 
-  return <dialog ref={panel} className={styles.wordDialog} aria-labelledby="word-preview-title" onClose={onClose}>
+  return <dialog ref={panel} className={styles.wordDialog} aria-labelledby="document-preview-title" onClose={onClose}>
     <header className={styles.wordHeader}>
       <div>
-        <h2 id="word-preview-title">Aperçu du document Word</h2>
+        <h2 id="document-preview-title">Aperçu du document</h2>
         <p>Consultez la trame complète et ses tableaux avant de la personnaliser.</p>
       </div>
       <button type="button" className={styles.closePreview} onClick={() => panel.current?.close()} aria-label="Fermer l’aperçu">
@@ -78,7 +88,7 @@ function WordPreview({ model, onClose }: { model: MasterInfo; onClose: () => voi
         : <MasterDocumentContent title={document.title} identity={documentIdentity({})} blocks={documentBlocks(document.body, {})}/>}
     </div>
     <footer className={styles.wordFooter}>
-      <Link className="button" href={masterHref(model.id)}><FilePenLine size={17} aria-hidden="true"/> Personnaliser le Word</Link>
+      <Link className="button" href={masterHref(model.id)}><FilePenLine size={17} aria-hidden="true"/> Créer la preuve</Link>
     </footer>
   </dialog>;
 }
@@ -114,7 +124,7 @@ export default function PrivateModelCatalog({ models }: { models: MasterInfo[] }
           <div className={styles.icon}><Icon size={20} aria-hidden="true"/></div>
           <h2>{title}</h2><p>{text}</p>
           <div className={styles.links}>
-            <Link href={masterHref(id)}>Créer le document Word <ArrowRight size={16} aria-hidden="true"/></Link>
+            <Link href={masterHref(id)}>Créer la preuve <ArrowRight size={16} aria-hidden="true"/></Link>
             <button type="button" className={styles.textButton} aria-label={'Fiche d’usage · ' + title} onClick={() => {
               setQuery(''); setCollection(''); setGroup(''); setFramework(''); showPreview(id);
             }}><BookOpen size={16} aria-hidden="true"/> Fiche d’usage</button>
@@ -130,7 +140,7 @@ export default function PrivateModelCatalog({ models }: { models: MasterInfo[] }
     <div className={styles.panel}>
       <div className={styles.heading}>
         <h2 id="modeles-rse">Modèles de documents RSE</h2>
-        <p>Consultez la fiche d’usage, prévisualisez la trame et créez votre Word à partir de « Mon entreprise ».</p>
+        <p>Consultez la fiche d’usage, prévisualisez la trame et créez la preuve à partir de « Mon entreprise ».</p>
       </div>
       <div className={styles.filters}>
         <label>Rechercher un modèle<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Titre, thème ou référence"/></label>
@@ -170,7 +180,7 @@ export default function PrivateModelCatalog({ models }: { models: MasterInfo[] }
             <button type="button" className={styles.textButton} aria-label={'Aperçu du document · ' + model.title} onClick={() => setWordId(model.id)}>
               <Eye size={16} aria-hidden="true"/> Aperçu du document
             </button>
-            <Link href={masterHref(model.id)} aria-label={'Créer le Word · ' + model.title}><FilePenLine size={16} aria-hidden="true"/> Créer le Word</Link>
+            <Link href={masterHref(model.id)} aria-label={'Créer la preuve · ' + model.title}><FilePenLine size={16} aria-hidden="true"/> Créer la preuve</Link>
           </div>
         </li>)}</ul>}
     </div>

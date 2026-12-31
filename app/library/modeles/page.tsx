@@ -152,7 +152,7 @@ function Editor({ info, cycle, theme, actionReturn }: { info: MasterInfo; cycle:
         draft: !final, identity: documentIdentity(fields),
         blocks,
       });
-      setMessage(final ? 'Le document attendu a été généré. Conservez sa référence pour la validation de l’étape.' : 'Le brouillon Word a été généré.');
+      setMessage(final ? 'Le document attendu a été généré. Conservez sa référence pour la validation de l’étape.' : 'Le brouillon a été généré.');
     } catch { setMessage('Le téléchargement a échoué. Réessayez.'); }
   }
 
@@ -200,15 +200,15 @@ function Editor({ info, cycle, theme, actionReturn }: { info: MasterInfo; cycle:
       </section>
       <section className={styles.card}>
         <h2 id="document-attendu">Document attendu</h2>
-        <p>{missing.length ? missing.length + ' champs restent à examiner. Vous pouvez aussi compléter le Word après téléchargement.' : 'Tous les champs du modèle sont renseignés.'}</p>
+        <p>{missing.length ? missing.length + ' champs restent à examiner. Vous pouvez aussi compléter le document après téléchargement.' : 'Tous les champs du modèle sont renseignés.'}</p>
         <details><summary>Aperçu du document</summary>
           <MasterDocumentContent title={work.model.title} identity={documentIdentity(fields)} blocks={blocks}/>
         </details>
         <label className={styles.check}><input type="checkbox" checked={reviewed} onChange={event => setReviewed(event.target.checked)}/>
-          J’ai relu les informations et identifié les champs à compléter dans Word.</label>
+          J’ai relu les informations et identifié les champs à compléter dans le document.</label>
         <div className={styles.buttons}>
-          <button type="button" className="button" onClick={() => download(false)}>Télécharger le brouillon Word</button>
-          <button type="button" className="button" disabled={!ready} onClick={() => download(true)}>Générer le document attendu</button>
+          <button type="button" className="button" onClick={() => download(false)}>Télécharger le brouillon</button>
+          <button type="button" className="button" disabled={!ready} onClick={() => download(true)}>Créer la preuve</button>
           <Link className="button" href={path}>{theme ? 'Revenir valider dans la démarche' : actionReturn ? 'Revenir au plan d’action' : 'Revenir aux modèles'}</Link>
         </div>
         {message && <p role="status">{message}</p>}
@@ -255,7 +255,7 @@ function LibraryModels() {
         <p role="alert">Le catalogue des modèles n’est pas disponible pour le moment.{' '}
           <button type="button" className="button" onClick={() => { setRefresh(value => value + 1); }}>Réessayer</button></p>
         {admin && <PublishCatalog onPublished={() => { setRefresh(value => value + 1); }}/>}
-        <Link className="button" href="/library/generateur/">Ouvrir les autres modèles Word</Link>
+        <Link className="button" href="/library/generateur/">Ouvrir les autres modèles</Link>
       </>
       : !masters ? <p role="status">Chargement des modèles…</p>
       : <>

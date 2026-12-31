@@ -68,3 +68,6 @@
 .wordBody { overflow: auto; overscroll-behavior: contain; padding: clamp(10px, 2.5vw, 24px); }
 .wordFooter { display: flex; justify-content: flex-end; border-top: 1px solid var(--line); }
 .closePreview { padding: 7px; color: var(--ink); background: #edf4f4; border: 0; border-radius: 8px; cursor: pointer; }
+
+.previewActions { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
+.inlineDocument { margin-top: 16px; }
