@@ -10,7 +10,7 @@ create table if not exists fabrique_impact.rse_document_masters (
 
 alter table fabrique_impact.rse_document_masters enable row level security;
 revoke all on fabrique_impact.rse_document_masters from public, anon, authenticated;
-grant select on fabrique_impact.rse_document_masters to authenticated;
+grant select, insert on fabrique_impact.rse_document_masters to authenticated;
 
 drop policy if exists master_documents_member_read on fabrique_impact.rse_document_masters;
 create policy master_documents_member_read on fabrique_impact.rse_document_masters
@@ -18,6 +18,14 @@ create policy master_documents_member_read on fabrique_impact.rse_document_maste
   using (exists (
     select 1 from fabrique_impact.company_members membership
     where membership.user_id = (select auth.uid())
+  ));
+
+drop policy if exists master_documents_admin_publish on fabrique_impact.rse_document_masters;
+create policy master_documents_admin_publish on fabrique_impact.rse_document_masters
+  for insert to authenticated
+  with check (exists (
+    select 1 from fabrique_impact.platform_admins admin
+    where admin.user_id = (select auth.uid())
   ));
 
 notify pgrst, 'reload schema';
