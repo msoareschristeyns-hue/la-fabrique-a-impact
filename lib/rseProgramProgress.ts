@@ -2,6 +2,7 @@ import { noteCadrageSlug } from './noteCadrage';
 import { programSlug, programThemes, programTitle, type ProgramProgress } from './program';
 import { programPosition, type ProgramEvidence } from './rseProgramFlow';
 import { indexLinkedProofs } from './linkedProofs';
+import { quizVersion } from './programQuiz';
 import { supabase } from './supabase';
 
 const documentSlugs = [...new Set(programThemes.flatMap(theme => theme.documents.flatMap(doc => doc.slug ? [doc.slug] : [])))];
@@ -16,7 +17,7 @@ export async function readProgramProgress(companyId: string): Promise<ProgramPro
 }
 
 export async function loadProgramEvidence(companyId: string) {
-  const [record, docs, note, proofs] = await Promise.all([
+  const [record, docs, note, proofs, quizzes] = await Promise.all([
     supabase.from('template_workspaces').select('resource_slug,status,values,updated_at,completed_at')
       .eq('company_id', companyId).eq('resource_slug', programSlug).maybeSingle(),
     supabase.from('template_workspaces').select('resource_slug,status')
@@ -26,12 +27,14 @@ export async function loadProgramEvidence(companyId: string) {
     supabase.from('proofs').select('id,journey_document_key,storage_path,validated_at')
       .eq('company_id', companyId).not('journey_document_key', 'is', null)
       .not('storage_path', 'is', null).order('created_at', { ascending: false }).order('id'),
+    supabase.from('program_quiz_passes').select('theme_id,passed_at').eq('company_id', companyId).eq('version', quizVersion),
   ]);
-  if (record.error || docs.error || note.error || proofs.error) throw record.error ?? docs.error ?? note.error ?? proofs.error;
+  if (record.error || docs.error || note.error || proofs.error || quizzes.error) throw record.error ?? docs.error ?? note.error ?? proofs.error ?? quizzes.error;
   const row = record.data as WorkspaceRow | null;
   const evidence: ProgramEvidence = {
     progress: row?.values ?? {},
     documents: Object.fromEntries((docs.data ?? []).map(doc => [doc.resource_slug, doc.status])),
+    quizPasses: Object.fromEntries((quizzes.data ?? []).map(quiz => [quiz.theme_id, quiz.passed_at])),
     proofDocuments: indexLinkedProofs(proofs.data ?? [], proof => proof.journey_document_key),
     cadrage: note.data ? { status: note.data.status, values: note.data.values ?? {} } : undefined,
   };

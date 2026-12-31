@@ -239,3 +239,17 @@
 .stageValidation a { color: #136279; font-weight: 700; }
 .validateButton { min-height: 44px; margin-top: 10px; padding: 8px 14px; border: 0; border-radius: 8px; background: #164b42; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .validateButton:disabled { background: #e0e9e4; color: #47656d; cursor: default; }
+
+.quiz { border: 1px solid #cfe1dd; border-radius: 14px; padding: 18px; background: #f5faf8; scroll-margin-top: 85px; }
+.quiz h4 { margin: 0 0 10px; }
+.quiz form > p { margin: 0 0 12px; }
+.quizQuestion { min-width: 0; margin: 12px 0; padding: 12px; border: 1px solid #d5e4e1; border-radius: 10px; background: #fff; }
+.quizQuestion legend { padding: 0 5px; font-weight: 750; color: #173c45; }
+.quizQuestion label { display: flex; align-items: flex-start; padding: 7px 3px; gap: 8px; }
+.quizQuestion input { margin-top: 3px; flex: none; accent-color: #136c73; }
+.quizQuestion p { margin: 9px 0 0; }
+.quizCorrect, .quizSuccess { color: #216442; }
+.quizSuccess { display: flex; align-items: center; gap: 7px; font-weight: 750; }
+.themeLocked, .nextLocked { color: #4a636b; display: inline-flex; gap: 6px; align-items: center; }
+.themeLocked { padding: 10px 12px; font-size: .88rem; font-weight: 750; }
+.themeLocked svg, .nextLocked svg { width: 15px; flex: none; }

@@ -7,6 +7,7 @@ export type ProgramEvidence = {
   progress: ProgramProgress;
   documents: Record<string, string>;
   proofDocuments?: Record<string, LinkedProof>;
+  quizPasses?: Record<string, string>;
   cadrage?: { status: string; values: Record<string, string> };
 };
 
@@ -60,10 +61,11 @@ export function programDocumentValidated(evidence: ProgramEvidence, theme: Progr
 
 export function themeChecklist(step: ProgramStep, theme: ProgramTheme, evidence: ProgramEvidence, employees: number | null) {
   const skipped = !!evidence.progress[skipKey(theme)] && canSkipProgramTheme(step, theme, employees);
-  if (skipped) return { tasks: 0, docs: [] as ProgramDocument[], done: true, skipped };
-  const tasks = theme.tasks.length - doneTasks(theme, progressWithCadrage(evidence));
-  const docs = requiredProgramDocuments(theme, employees).filter(doc => !programDocumentValidated(evidence, theme, doc));
-  return { tasks, docs, done: tasks === 0 && docs.length === 0, skipped };
+  const tasks = skipped ? 0 : theme.tasks.length - doneTasks(theme, progressWithCadrage(evidence));
+  const docs = skipped ? [] : requiredProgramDocuments(theme, employees).filter(doc => !programDocumentValidated(evidence, theme, doc));
+  const ready = tasks === 0 && docs.length === 0;
+  const quizPassed = !!evidence.quizPasses?.[theme.id];
+  return { tasks, docs, ready, quizPassed, done: ready && quizPassed, skipped };
 }
 
 export function stepChecklist(step: ProgramStep, evidence: ProgramEvidence, employees: number | null) {
@@ -72,6 +74,15 @@ export function stepChecklist(step: ProgramStep, evidence: ProgramEvidence, empl
 
 export function firstIncompleteTheme(step: ProgramStep, evidence: ProgramEvidence, employees: number | null) {
   return stepChecklist(step, evidence, employees).find(item => !item.done)?.theme ?? step.themes[0];
+}
+
+export function canOpenProgramTheme(step: ProgramStep, theme: ProgramTheme, evidence: ProgramEvidence, employees: number | null) {
+  const { completed, current } = programPosition(evidence.progress);
+  if (!step.themes.includes(theme)) return false;
+  if (step.id <= completed) return true;
+  if (current?.id !== step.id) return false;
+  const previous = step.themes.slice(0, step.themes.indexOf(theme));
+  return previous.every(item => themeChecklist(step, item, evidence, employees).done);
 }
 
 export function activeCycleActionsPending(priorities: { id: string }[], actions: { priority_id: string; owner_name: string | null; due_date: string | null; status: string }[]) {
@@ -86,7 +97,7 @@ export function validateProgramStep(step: ProgramStep, current: ProgramEvidence,
   }
   const checklist = stepChecklist(step, current, employees);
   if (checklist.some(item => !item.done)) {
-    throw new Error('Il reste des tâches ou des documents à valider. Rechargez la page pour voir le détail.');
+    throw new Error('Il reste des tâches, des documents ou des QCM à valider.');
   }
   const values = { ...current.progress, [validStepKey(step)]: new Date().toISOString() };
   for (const { theme, skipped } of checklist) {
