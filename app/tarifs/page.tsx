@@ -51,7 +51,7 @@ export default function Tarifs(){
     <section className={styles.hero}>
       <span className="publicEyebrow publicMenuEyebrow">LA RSE QUI RENFORCE LA PERFORMANCE DE VOTRE ENTREPRISE</span>
       <h1>Choisissez votre offre</h1>
-      <p>Pas du reporting. Pas du greenwashing. Un outil structurant, accessible par abonnement, pour aider chaque TPE/PME à initier ou renforcer une démarche RSE claire, mesurable et alignée avec ses priorités business.</p>
+      <p>Un abonnement simple pour structurer votre démarche RSE : un diagnostic, un plan d’action et des preuves prêtes à montrer à vos clients.</p>
       <div className={styles.toggleWrap}>
         <button className={!annual?styles.toggleActive:''} onClick={()=>setAnnual(false)}>Mensuel</button>
         <button className={annual?styles.toggleActive:''} onClick={()=>setAnnual(true)}>Annuel <small>-20 %</small></button>
