@@ -40,3 +40,12 @@
 .steps summary { padding: 6px 0; cursor: pointer; }
 .steps summary span { color: #49656c; margin-left: 10px; font-size: .85rem; }
 .done { color: #236542; font-weight: 750; }
+
+.paymentDialog { width: min(440px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 22px; background: #fff; color: #173a45; border: 1px solid #dce7e5; border-radius: 14px; }
+.paymentDialog::backdrop { background: rgb(12 40 48 / 55%); }
+.paymentDialog h2 { margin: 0 0 8px; }
+.paymentDialog p { margin: 0 0 12px; overflow-wrap: anywhere; }
+.paymentForm { display: grid; gap: 12px; }
+.paymentForm label { display: grid; gap: 5px; font-size: .9rem; font-weight: 750; }
+.paymentForm input, .paymentForm select { box-sizing: border-box; width: 100%; padding: 9px; border: 1px solid #aec5c9; border-radius: 8px; background: #fff; color: #173a45; font: inherit; }
+.paymentActions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; align-items: center; }
