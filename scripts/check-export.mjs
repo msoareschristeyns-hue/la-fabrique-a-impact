@@ -25,7 +25,7 @@ assert.match(login, /href="\/demo\//);
 assert.match(login, /href="\/inscription\/">Créer mon compte/);
 assert.match(registration, /autocomplete="new-password"/i);
 for (const page of [home, demo, evaluation, prices, roi]) {
-  assert.match(page, /href="\/connexion\/">Espace privé/);
+  assert.match(page, /href="\/connexion\/"[^>]*>(?:(?!<\/a>).)*Espace privé/s);
 }
 for (const page of [home, prices, login, demo, evaluation, roi]) assert.doesNotMatch(page, /\b90\s+jours\b/i);
 for (const page of privatePages) {
