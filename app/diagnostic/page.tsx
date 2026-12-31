@@ -109,7 +109,6 @@ function Questionnaire({ hasPrevious }: { hasPrevious: boolean }) {
     <PilotageBar title="Mon diagnostic" description="18 questions pour situer votre maturité et obtenir vos trois priorités."
       actions={hasPrevious && <Link className="pilotageSecondary" href="/diagnostic/">Revenir aux résultats</Link>}/>
 
-    <DiagnosticQuestionnaireDocument cycle={cycle}/>
     <div className="pilotageMetrics">
       <div><span>Étape</span><b>{step===0?'Cadrage':'Évaluation'}</b></div>
       <div><span>Réponses</span><b>{answered}/18</b></div>
@@ -168,6 +167,7 @@ function DiagnosticView() {
   return <div className="modulePage">
     <PilotageBar title="Mon diagnostic" description="Vos résultats et les actions prioritaires qui alimentent votre démarche."
       actions={<Link className="pilotageSecondary" href="/diagnostic/?nouveau=1">Refaire le diagnostic</Link>}/>
+    <DiagnosticQuestionnaireDocument cycle={cycle}/>
     <div className="pilotageMetrics">
       <div><span>Maturité globale</span><b>{diagnostic.score}/100</b></div>
       <div><span>Secteur</span><b>{diagnostic.sector || 'À renseigner'}</b></div>
