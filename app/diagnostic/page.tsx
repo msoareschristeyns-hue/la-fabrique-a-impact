@@ -12,17 +12,8 @@ import {sizeBand,sizeBands} from '../../lib/companyProfile';
 import PilotageBar from '../../components/PilotageBar';
 import ResumePublicEvaluation from '../../components/ResumePublicEvaluation';
 
-type Q={id:string;label:string;pillar:string;key:string};
-const groups=[
-  {pillar:'Stratégie & gouvernance',key:'strategy',questions:['Vos engagements et objectifs RSE sont-ils formalisés ?','Une personne est-elle clairement responsable du pilotage de la démarche RSE ?','Suivez-vous régulièrement des objectifs ou indicateurs RSE ?']},
-  {pillar:'Environnement',key:'environment',questions:['Suivez-vous vos principaux impacts environnementaux (énergie, eau, déchets, émissions) ?','Avez-vous engagé des actions concrètes pour réduire vos consommations ou vos déchets ?','Mesurez-vous les résultats de vos actions environnementales ?']},
-  {pillar:'Social & conditions de travail',key:'social',questions:['Avez-vous des actions structurées sur la santé, la sécurité ou les conditions de travail ?','Les compétences et besoins de formation de vos collaborateurs sont-ils suivis ?','Suivez-vous des indicateurs sociaux simples (absentéisme, turnover, accidents, formation) ?']},
-  {pillar:'Achats responsables',key:'purchases',questions:['Intégrez-vous des critères RSE dans le choix de certains fournisseurs ?','Avez-vous formalisé vos attentes responsables auprès de vos fournisseurs ?','Évaluez-vous les risques ou performances RSE de vos fournisseurs stratégiques ?']},
-  {pillar:'Ancrage territorial',key:'territory',questions:['Identifiez-vous vos principales parties prenantes locales ?','Votre entreprise mène-t-elle des actions ou partenariats avec son territoire ?','Savez-vous mesurer ou valoriser votre contribution locale (emplois, achats locaux, partenariats) ?']},
-  {pillar:'Clients & marché',key:'clients',questions:['Pouvez-vous fournir facilement des preuves RSE à vos clients et donneurs d’ordre ?','Identifiez-vous les exigences RSE de vos principaux clients ou marchés ?','Valorisez-vous vos engagements RSE de manière factuelle dans vos offres ou réponses commerciales ?']}
-];
-const questions:Q[]=groups.flatMap(g=>g.questions.map((label,i)=>({id:g.key+'_'+(i+1),label,pillar:g.pillar,key:g.key})));
-const levels=[{label:'Pas encore',value:0},{label:'En partie',value:1},{label:'Structuré',value:2}];
+import { groups, questions, levels } from '../../lib/diagnosticQuestions';
+import DiagnosticQuestionnaireDocument from '../../components/DiagnosticQuestionnaireDocument';
 const sectorWeights:Record<string,Record<string,number>>={
   'Industrie':{environment:18,purchases:14,social:8,clients:8},
   'Commerce':{purchases:16,clients:14,social:8,environment:6},
@@ -176,6 +167,7 @@ function DiagnosticView() {
   return <div className="modulePage">
     <PilotageBar title="Mon diagnostic" description="Vos résultats et les actions prioritaires qui alimentent votre démarche."
       actions={<Link className="pilotageSecondary" href="/diagnostic/?nouveau=1">Refaire le diagnostic</Link>}/>
+    <DiagnosticQuestionnaireDocument cycle={cycle}/>
     <div className="pilotageMetrics">
       <div><span>Maturité globale</span><b>{diagnostic.score}/100</b></div>
       <div><span>Secteur</span><b>{diagnostic.sector || 'À renseigner'}</b></div>
@@ -202,3 +194,4 @@ function DiagnosticView() {
 export default function Diagnostic() {
   return <Suspense fallback={<p role="status">Chargement de votre diagnostic…</p>}><DiagnosticView/></Suspense>;
 }
+

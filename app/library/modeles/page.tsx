@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import DiagnosticQuestionnaireDocument from '../../../components/DiagnosticQuestionnaireDocument';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useActiveRseCycle } from '../../../components/useActiveRseCycle';
@@ -248,7 +247,7 @@ function LibraryModels() {
   const [masters, setMasters] = useState<MasterInfo[]>();
   const [failed, setFailed] = useState(false);
   const [refresh, setRefresh] = useState(0);
-  const [admin, setAdmin] = useState<boolean | null>(null);
+  const [admin, setAdmin] = useState(false);
   const ready = state.status === 'ready';
   const userId = state.status === 'ready' ? state.cycle.userId : null;
   useEffect(() => {
@@ -261,7 +260,7 @@ function LibraryModels() {
     return () => controller.abort();
   }, [userId]);
   useEffect(() => {
-    if (!ready || !admin) return;
+    if (!ready) return;
     const controller = new AbortController();
     async function load() {
       const { data, error } = await supabase.from('rse_document_masters').select('content')
@@ -273,7 +272,7 @@ function LibraryModels() {
     }
     load().catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
-  }, [ready, admin, refresh]);
+  }, [ready, refresh]);
   const requested = params.get('modele');
   const selected = masters?.find(model => model.id === requested);
   const theme = programThemes.find(item => item.id === params.get('theme'))?.id;
@@ -281,21 +280,15 @@ function LibraryModels() {
   const list = (masters ?? []).filter(model => (!collection || model.collection === collection)
     && searchable(model.title + ' ' + model.group).includes(searchable(query.trim())));
 
-  if (state.status === 'error') return <p role="alert">{state.message}</p>;
-  if (admin === null) return <p role="status">Vérification de l’accès de recette…</p>;
-  if (!admin) return <p>Cette page de recette est réservée à l’administration.</p>;
-
   return <main className={`modulePage ${styles.root}`}>
     <div className="moduleHead">
       <Link href="/library/">Bibliothèque de modèles</Link>
       <h1>{selected?.title ?? 'Générateur de documents'}</h1>
       {selected && <p>{selected.group}</p>}
-      <p>Recette privée des modèles Drive</p>
-      {state.status === 'ready' && <DiagnosticQuestionnaireDocument cycle={state.cycle}/>}
-
     </div>
     {state.status === 'ready' && selected
       ? <Editor key={state.cycle.companyId + ':' + selected.id} info={selected} cycle={state.cycle} theme={theme}/>
+      : state.status === 'error' ? <p role="alert">{state.message}</p>
       : failed ? <>
         <p role="alert">Le catalogue des modèles n’est pas disponible pour le moment.{' '}
           <button type="button" className="button" onClick={() => { setFailed(false); setRefresh(value => value + 1); }}>Réessayer</button></p>
