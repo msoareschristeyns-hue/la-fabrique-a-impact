@@ -6,7 +6,7 @@ import { Suspense, useEffect, useRef, useState, type ComponentProps } from 'reac
 import { ArrowLeft, ArrowRight, Check, ExternalLink, FileText, FolderCheck, LockKeyhole, Minus, Video } from 'lucide-react';
 import { noteCadrageSlug } from '../../lib/noteCadrage';
 import QuickCadrage from './QuickCadrage';
-import ThemeQuiz from './ThemeQuiz';
+import ThemeQuiz, { QuizPreview } from './ThemeQuiz';
 import SiteVideo, { siteVideoBase } from '../../components/SiteVideo';
 import YoutubeCapsule, { youtubeId } from '../../components/YoutubeCapsule';
 import { useActiveRseCycle } from '../../components/useActiveRseCycle';
@@ -33,19 +33,25 @@ type Loaded = ProgramEvidence & { media: Media[]; mediaFailed: boolean; admin: b
 
 const startTheme = programSteps[0].themes[0];
 
+async function loadProgramMedia() {
+  const { data, error } = await supabase.from('learning_resources')
+    .select('id,title,description,resource_type,duration_minutes,url,journey_block')
+    .eq('is_published', true).in('journey_block', programThemes.map(programBlock)).order('sort_order');
+  return { media: (data ?? []) as Media[], mediaFailed: !!error };
+}
+
 async function loadProgram(companyId: string, userId: string): Promise<Loaded> {
   const [{ evidence }, media, admin] = await Promise.all([
     loadProgramEvidence(companyId),
-    supabase.from('learning_resources').select('id,title,description,resource_type,duration_minutes,url,journey_block')
-      .eq('is_published', true).in('journey_block', programThemes.map(programBlock)).order('sort_order'),
+    loadProgramMedia(),
     supabase.from('platform_admins').select('user_id').eq('user_id', userId).maybeSingle(),
   ]);
-  return { ...evidence, media: (media.data ?? []) as Media[], mediaFailed: !!media.error, admin: !!admin.data };
+  return { ...evidence, ...media, admin: !!admin.data };
 }
 
 /** Change de thème sans recharger la page ; le bouton Retour du navigateur continue de fonctionner. */
-function ThemeLink({ theme, onNavigate, ...props }: { theme: ProgramTheme; onNavigate?: () => void } & Omit<ComponentProps<'a'>, 'href' | 'onClick'>) {
-  const href = `/demarche/?theme=${theme.id}`;
+function ThemeLink({ theme, onNavigate, preview, ...props }: { theme: ProgramTheme; onNavigate?: () => void; preview?: boolean } & Omit<ComponentProps<'a'>, 'href' | 'onClick'>) {
+  const href = `/demarche/?theme=${theme.id}${preview ? '&vue=supervision' : ''}`;
   return <a {...props} href={href} onClick={event => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -65,10 +71,10 @@ function showCurrentLink(list: HTMLOListElement | HTMLUListElement | null) {
   }
 }
 
-function DocumentItem({ item, master, status, first = false, required, validated, reference, proof, onValidate, busy }: {
+function DocumentItem({ item, master, status, first = false, required, validated, reference, proof, onValidate, busy, preview }: {
   item: ProgramDocument; status?: string; first?: boolean; required: boolean; validated: boolean;
   master?: string;
-  reference?: string; proof?: LinkedProof; onValidate?: (reference: string) => Promise<boolean>; busy: boolean;
+  reference?: string; proof?: LinkedProof; onValidate?: (reference: string) => Promise<boolean>; busy: boolean; preview?: boolean;
 }) {
   const [entry, setEntry] = useState('');
   const [entryError, setEntryError] = useState('');
@@ -95,8 +101,8 @@ function DocumentItem({ item, master, status, first = false, required, validated
         {required && !validated && <small className={styles.essential}>Requis pour valider l’étape</small>}
         {level && <small className={item.duty ? styles.duty : styles.essential}>{level}</small>}
       </div>
-      <ProofProgress proof={proof} subject={item.title} createHref={master || item.href} createLabel={openLabel}
-        validatedExternally={validated} validatedHref={proofReference}/>
+      {!preview && <ProofProgress proof={proof} subject={item.title} createHref={master || item.href} createLabel={openLabel}
+        validatedExternally={validated} validatedHref={proofReference}/>}
       {guide && <p className={styles.documentPurpose}>{guide.purpose}</p>}
       {guide && (first
         ? <div className={styles.documentInstructions}><b>Comment le remplir</b><p>{guide.fill}</p></div>
@@ -106,7 +112,7 @@ function DocumentItem({ item, master, status, first = false, required, validated
         </details>)}
       {(master || item.href) && <div className={styles.documentLinks}>
         {cadrage && onValidate && <a className={styles.documentLink} href="#cadrage">Aller au formulaire de cadrage<ArrowRight aria-hidden="true"/></a>}
-        {(proof || validated) && <Link className={styles.documentLink} href={(master || item.href)!} aria-label={`${openLabel} · ${item.title}`}>
+        {(preview || proof || validated) && <Link className={styles.documentLink} href={(master || item.href)!} aria-label={`${openLabel} · ${item.title}`}>
           {openLabel}<ArrowRight aria-hidden="true"/>
         </Link>}
         {master && cadrage && item.href && <Link className={styles.documentLink} href={item.href}>
@@ -166,12 +172,14 @@ function ThemeUnderstanding({ theme, media, failed, admin }: { theme: ProgramThe
   </div>;
 }
 
-function Program({ cycle }: { cycle: ActiveRseCycle }) {
-  const { companyId, userId } = cycle;
-  const employees = cycle.company.employee_count;
-  const pillars = cycle.priorities.map(priority => priority.pillar);
+function Program({ cycle, previewData }: { cycle: ActiveRseCycle; previewData?: never } | { cycle?: never; previewData: Loaded }) {
+  const preview = !cycle;
+  const companyId = cycle?.companyId;
+  const userId = cycle?.userId;
+  const employees = cycle?.company.employee_count ?? null;
+  const pillars = cycle?.priorities.map(priority => priority.pillar) ?? [];
   const params = useSearchParams();
-  const [data, setData] = useState<Loaded | null>(null);
+  const [data, setData] = useState<Loaded | null>(previewData ?? null);
   const [failed, setFailed] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -189,6 +197,7 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
   }
 
   useEffect(() => {
+    if (!companyId || !userId) return;
     let current = true;
     loadProgram(companyId, userId).then(loaded => {
       if (!current) return;
@@ -203,7 +212,7 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
   const requested = programThemes.find(item => item.id === params.get('theme')) ?? asked ?? opening;
   const requestedStep = programSteps.find(item => item.themes.includes(requested)) ?? programSteps[0];
   const journey = programPosition(data?.progress ?? {});
-  const locked = !!data && !canOpenProgramTheme(requestedStep, requested, data, employees);
+  const locked = !preview && !!data && !canOpenProgramTheme(requestedStep, requested, data, employees);
   const step = locked ? journey.current ?? requestedStep : requestedStep;
   const theme = locked && data ? firstIncompleteTheme(step, data, employees) : requested;
 
@@ -238,23 +247,24 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
   const starting = theme === startTheme;
   const note = startTheme.documents.find(item => item.slug === noteCadrageSlug);
   const cadrageRecorded = hasSavedCadrage(data.cadrage) || (!!note && programDocumentValidated(data, startTheme, note));
-  const editable = journey.current?.id === step.id;
+  const editable = !preview && journey.current?.id === step.id;
   const checklist = stepChecklist(step, data, employees);
   const pendingThemes = checklist.filter(item => !item.done);
-  const pendingActions = step.id === 1 ? activeCycleActionsPending(cycle.priorities, cycle.actions) : [];
+  const pendingActions = cycle && step.id === 1 ? activeCycleActionsPending(cycle.priorities, cycle.actions) : [];
   const currentTheme = checklist.find(item => item.theme === theme)!;
   const { skipped } = currentTheme;
   const position = programThemes.indexOf(theme);
   const previous = programThemes[position - 1];
-  const next = step.themes.includes(programThemes[position + 1]) ? programThemes[position + 1] : undefined;
-  const canGoNext = !!next && canOpenProgramTheme(step, next, data, employees);
+  const nextTheme = programThemes[position + 1];
+  const next = preview || step.themes.includes(nextTheme) ? nextTheme : undefined;
+  const canGoNext = !!next && (preview || canOpenProgramTheme(step, next, data, employees));
   const firstDocument = firstProgramDocument(theme);
   const required = skipped ? [] : requiredProgramDocuments(theme, employees);
   const remainingDocuments = theme.documents.filter(item => item !== firstDocument);
   const core = remainingDocuments.filter(item => relevantProgramDocument(item, employees));
   const others = remainingDocuments.filter(item => !relevantProgramDocument(item, employees));
-  const visiblePriorities = theme.id === 'priorites' || theme.id === 'plan' ? cycle.priorities
-    : step.themes[0] === theme ? cycle.priorities.filter(priority => priority.pillar === step.pillar) : [];
+  const visiblePriorities = theme.id === 'priorites' || theme.id === 'plan' ? cycle?.priorities ?? []
+    : step.themes[0] === theme ? cycle?.priorities.filter(priority => priority.pillar === step.pillar) ?? [] : [];
 
   function assertCurrent(current: ProgramEvidence) {
     if (programPosition(current.progress).current?.id !== step.id) {
@@ -263,7 +273,7 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
   }
 
   async function save(change: (current: ProgramEvidence) => ProgramProgress, verify?: () => Promise<void>) {
-    if (saving.current) return false;
+    if (!companyId || !userId || saving.current) return false;
     saving.current = true;
     setBusy(true);
     setError('');
@@ -316,7 +326,7 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
     {items.map(item => {
       const key = documentKey(theme, item);
       const master = masterFor(step.id, item.title);
-      return <DocumentItem key={item.title} item={item} master={master && masterHref(master, theme.id) + '&document=' + encodeURIComponent(key)} first={first} required={required.includes(item)}
+      return <DocumentItem key={item.title} item={item} master={master && masterHref(master, theme.id) + '&document=' + encodeURIComponent(key)} first={first} required={required.includes(item)} preview={preview}
         status={item.slug && data.documents[item.slug]} validated={programDocumentValidated(data, theme, item)}
         reference={data.progress[key]} proof={data.proofDocuments?.[key]} busy={busy} onValidate={editable && !skipped ? reference => save(current => {
           const result = { ...current.progress };
@@ -329,20 +339,20 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
 
   return <>
     {locked && <p className={styles.notice} role="status">L’accès à « {requested.title} » est verrouillé. Terminez d’abord « {theme.title} » et son QCM.</p>}
-    <div className={styles.progress}>
+    {!preview && <div className={styles.progress}>
       <b>{journey.completed} sur {journey.total} étapes validées</b>
       <div aria-hidden="true"><i style={{ width: `${journey.completed / journey.total * 100}%` }}/></div>
-    </div>
-    {!journey.current && <p className={styles.completion}>Les huit étapes sont validées. <Link href="/report/">Ouvrir et télécharger ma stratégie RSE</Link></p>}
+    </div>}
+    {!preview && !journey.current && <p className={styles.completion}>Les huit étapes sont validées. <Link href="/report/">Ouvrir et télécharger ma stratégie RSE</Link></p>}
     <div className={styles.layout}>
       <nav className={styles.steps} aria-label="Les huit étapes">
         <ol ref={stepsList}>{programSteps.map(item => {
           const done = item.id <= journey.completed;
-          const inaccessible = !!journey.current && item.id > journey.current.id;
-          const title = <div><b>{item.title}</b><small>{done ? 'Validée' : inaccessible ? 'Verrouillée' : 'À valider'}</small>{item.pillar && pillars.includes(item.pillar) && <em>Votre priorité</em>}</div>;
+          const inaccessible = !preview && !!journey.current && item.id > journey.current.id;
+          const title = <div><b>{item.title}</b>{!preview && <small>{done ? 'Validée' : inaccessible ? 'Verrouillée' : 'À valider'}</small>}{item.pillar && pillars.includes(item.pillar) && <em>Votre priorité</em>}</div>;
           return <li key={item.id}>{inaccessible
             ? <div className={styles.stepLocked}><span aria-hidden="true"><LockKeyhole/></span>{title}</div>
-            : <ThemeLink theme={firstIncompleteTheme(item, data, employees)} aria-current={item === step ? 'step' : undefined} className={done ? styles.stepDone : undefined}>
+            : <ThemeLink theme={preview ? item.themes[0] : firstIncompleteTheme(item, data, employees)} preview={preview} aria-current={item === step ? 'step' : undefined} className={done ? styles.stepDone : undefined}>
               <span aria-hidden="true">{done ? <Check/> : item.id}</span>{title}
             </ThemeLink>}</li>;
         })}</ol>
@@ -358,9 +368,9 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
         <nav className={styles.themes} aria-label={`Thèmes de l’étape ${step.id}`}>
           <ul ref={themesList}>{step.themes.map(item => {
             const result = checklist.find(entry => entry.theme === item)!;
-            const done = result.done || !editable;
-            const canOpen = canOpenProgramTheme(step, item, data, employees);
-            return <li key={item.id}>{canOpen ? <ThemeLink theme={item} aria-current={item === theme ? 'true' : undefined}>
+            const done = !preview && (result.done || !editable);
+            const canOpen = preview || canOpenProgramTheme(step, item, data, employees);
+            return <li key={item.id}>{canOpen ? <ThemeLink theme={item} preview={preview} aria-current={item === theme ? 'true' : undefined}>
               {done && (result.skipped ? <Minus aria-hidden="true"/> : <Check aria-hidden="true"/>)}{item.title}
               {done && <span className={styles.hidden}>{result.skipped ? ', non concerné' : ', terminé'}</span>}
             </ThemeLink> : <span className={styles.themeLocked} aria-disabled="true">
@@ -372,7 +382,7 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
         <article key={theme.id}>
           <h3 ref={heading} tabIndex={-1}>{theme.title}</h3>
           <p>{theme.why}</p>
-          {starting && editable && next && <QuickCadrage companyId={companyId} userId={userId} cadrage={data.cadrage}
+          {starting && editable && next && cycle && <QuickCadrage companyId={cycle.companyId} userId={cycle.userId} cadrage={data.cadrage}
             onSaved={cadrage => setData(current => current && ({
               ...current, cadrage, documents: { ...current.documents, [noteCadrageSlug]: cadrage.status },
             }))}
@@ -384,7 +394,7 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
 
           <section aria-labelledby="agir"><h4 id="agir">Agir</h4>
             <p className={styles.actionGoal}>{step.actionGoal}</p>
-            {visiblePriorities.length > 0 && <div className={styles.priorities}>
+            {cycle && visiblePriorities.length > 0 && <div className={styles.priorities}>
               <b>Actions issues du diagnostic</b>
               <ul>{visiblePriorities.map(priority => {
                 const actions = cycle.actions.filter(action => action.priority_id === priority.id);
@@ -397,10 +407,10 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
               <Link className={styles.more} href="/actions/">Ouvrir le plan d’action<ArrowRight aria-hidden="true"/></Link>
             </div>}
             {!skipped && <ul className={styles.tasks}>{theme.tasks.map((task, index) => {
-              if (starting && index > 0) return null;
+              if (!preview && starting && index > 0) return null;
               const key = taskKey(theme, index);
               return <li key={key}><label>
-                <input type="checkbox" disabled={!editable || busy} checked={!!progress[key]} aria-labelledby={`${key}-libelle`} aria-describedby={`${key}-aide`} onChange={event => toggle(key, event.target.checked)}/>
+                {!preview && <input type="checkbox" disabled={!editable || busy} checked={!!progress[key]} aria-labelledby={`${key}-libelle`} aria-describedby={`${key}-aide`} onChange={event => toggle(key, event.target.checked)}/>}
                 <span><b id={`${key}-libelle`}>{task}</b><small id={`${key}-aide`}>{theme.actionGuidance[index]}</small></span>
               </label></li>;
             })}</ul>}
@@ -409,7 +419,7 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
               <p>{theme.actionGuidance[2]}</p>
               <a className={styles.more} href="#cadrage">Revenir au formulaire de cadrage<ArrowRight aria-hidden="true"/></a>
             </div>}
-            {(skipped || canSkipProgramTheme(step, theme, employees)) && <label className={styles.skip}><input type="checkbox" disabled={!editable || busy} checked={!!skipped} onChange={event => toggle(skipKey(theme), event.target.checked)}/><span>Mon entreprise n’est pas concernée par ce thème</span></label>}
+            {!preview && (skipped || canSkipProgramTheme(step, theme, employees)) && <label className={styles.skip}><input type="checkbox" disabled={!editable || busy} checked={!!skipped} onChange={event => toggle(skipKey(theme), event.target.checked)}/><span>Mon entreprise n’est pas concernée par ce thème</span></label>}
             {theme.link && <Link className={styles.more} href={theme.link.href === '/priorities/' ? '/diagnostic/#priorites' : theme.link.href}>{theme.link.label}<ArrowRight aria-hidden="true"/></Link>}
           </section>
 
@@ -422,10 +432,11 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
 
           <div className={styles.proof}><FolderCheck aria-hidden="true"/><dl><dt>Preuve à garder</dt><dd>{theme.proof}</dd><dt>Indicateur à suivre</dt><dd>{theme.indicator}</dd></dl></div>
 
-          <ThemeQuiz companyId={companyId} themeId={theme.id} ready={currentTheme.ready} passedAt={data.quizPasses?.[theme.id]} busy={busy}
+          {cycle ? <ThemeQuiz companyId={cycle.companyId} themeId={theme.id} ready={currentTheme.ready} passedAt={data.quizPasses?.[theme.id]} busy={busy}
             onPassed={date => setData(current => current && ({ ...current, quizPasses: { ...current.quizPasses, [theme.id]: date } }))}/>
+            : <QuizPreview themeId={theme.id}/>}
 
-          <section className={styles.stageValidation} aria-labelledby="validation-etape">
+          {!preview && <section className={styles.stageValidation} aria-labelledby="validation-etape">
             <h4 id="validation-etape">{editable ? 'Validation de l’étape' : 'Étape validée'}</h4>
             {editable ? <>
               {pendingThemes.length > 0 && <ul>{pendingThemes.map(({ theme: item, tasks, docs, quizPassed }) => <li key={item.id}>
@@ -441,11 +452,11 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
             </> : <p>Validée le {new Date(data.progress[validStepKey(step)]).toLocaleDateString('fr-FR')}.</p>}
             {error && <p className={styles.validationError} role="alert">{error}</p>}
             {message && <p className={styles.status} role="status">{message}</p>}
-          </section>
+          </section>}
           <div className={styles.moves}>
-            {previous ? <ThemeLink theme={previous} onNavigate={revealNextTheme}><ArrowLeft aria-hidden="true"/>Thème précédent</ThemeLink> : <span/>}
+            {previous ? <ThemeLink theme={previous} preview={preview} onNavigate={revealNextTheme}><ArrowLeft aria-hidden="true"/>Thème précédent</ThemeLink> : <span/>}
             {next && (canGoNext
-              ? <ThemeLink theme={next} onNavigate={revealNextTheme} className={styles.next}>{next.title}<ArrowRight aria-hidden="true"/></ThemeLink>
+              ? <ThemeLink theme={next} preview={preview} onNavigate={revealNextTheme} className={styles.next}>{next.title}<ArrowRight aria-hidden="true"/></ThemeLink>
               : <span className={styles.nextLocked}><LockKeyhole aria-hidden="true"/>Sous-étape suivante verrouillée</span>)}
           </div>
         </article>
@@ -454,7 +465,40 @@ function Program({ cycle }: { cycle: ActiveRseCycle }) {
   </>;
 }
 
-export default function ProgramPage() {
+function SupervisionPreview() {
+  const [data, setData] = useState<Loaded>();
+  const [denied, setDenied] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      const role = await supabase.rpc('is_lafi_super_admin').abortSignal(controller.signal);
+      if (controller.signal.aborted) return;
+      if (role.error) throw role.error;
+      if (role.data !== true) { setDenied(true); return; }
+      const media = await loadProgramMedia();
+      if (!controller.signal.aborted) setData({ progress: {}, documents: {}, ...media, admin: true });
+    }
+    void load().catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    return () => controller.abort();
+  }, []);
+
+  if (denied) return <p role="alert">La consultation du parcours est réservée aux super administrateurs.</p>;
+  if (failed) return <p role="alert">Impossible de vérifier l’accès à la consultation du parcours. Rechargez la page pour réessayer.</p>;
+  if (!data) return <p role="status">Vérification de l’accès au parcours…</p>;
+
+  return <div className="modulePage">
+    <div className={styles.head}>
+      <Link href="/admin/supervision/">Retour à la super administration</Link>
+      <h1>{programTitle}</h1>
+      <p>Consultation du parcours · Toutes les étapes et leurs QCM sont accessibles en lecture seule.</p>
+    </div>
+    <Program previewData={data}/>
+  </div>;
+}
+
+function CompanyProgramPage() {
   const state = useActiveRseCycle();
   return <div className="modulePage">
     <div className={styles.head}>
@@ -464,8 +508,16 @@ export default function ProgramPage() {
     {state.status === 'loading' && <p role="status">Chargement de votre démarche…</p>}
     {state.status === 'error' && <p role="alert">{state.message}</p>}
     {state.status === 'ready' && (hasProgramDiagnostic(state.cycle.diagnostic, state.cycle.priorities)
-      ? <Suspense fallback={<p role="status">Chargement de votre démarche…</p>}><Program key={state.cycle.companyId} cycle={state.cycle}/></Suspense>
+      ? <Program key={state.cycle.companyId} cycle={state.cycle}/>
       : <p className={styles.notice}>Faites d’abord votre diagnostic pour obtenir vos priorités. <Link href={state.cycle.diagnostic ? '/diagnostic/?nouveau=1' : '/diagnostic/'}>Lancer mon diagnostic</Link></p>)}
   </div>;
 }
 
+function ProgramView() {
+  const params = useSearchParams();
+  return params.get('vue') === 'supervision' ? <SupervisionPreview/> : <CompanyProgramPage/>;
+}
+
+export default function ProgramPage() {
+  return <Suspense fallback={<p role="status">Chargement de votre démarche…</p>}><ProgramView/></Suspense>;
+}
