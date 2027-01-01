@@ -6,6 +6,17 @@ import { programQuizzes } from '../../lib/programQuiz';
 import { submitProgramQuiz, type QuizResult } from '../../lib/submitProgramQuiz';
 import styles from './demarche.module.css';
 
+export function QuizPreview({ themeId }: { themeId: string }) {
+  const questions = programQuizzes[themeId];
+  return <section className={styles.quiz} aria-labelledby="qcm-sous-etape">
+    <h4 id="qcm-sous-etape">QCM de compréhension</h4>
+    <ol>{questions.map(question => <li key={question.prompt}>
+      <strong>{question.prompt}</strong>
+      <ul>{question.choices.map(choice => <li key={choice}>{choice}</li>)}</ul>
+    </li>)}</ol>
+  </section>;
+}
+
 export default function ThemeQuiz({ companyId, themeId, ready, passedAt, busy, onPassed }: {
   companyId: string; themeId: string; ready: boolean; passedAt?: string; busy: boolean; onPassed: (date: string) => void;
 }) {
