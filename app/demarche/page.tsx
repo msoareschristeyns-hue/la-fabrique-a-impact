@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Check, ExternalLink, FileText, FolderCheck, Lock
 import { noteCadrageSlug } from '../../lib/noteCadrage';
 import QuickCadrage from './QuickCadrage';
 import ThemeQuiz from './ThemeQuiz';
+import SiteVideo, { siteVideoBase } from '../../components/SiteVideo';
 import YoutubeCapsule, { youtubeId } from '../../components/YoutubeCapsule';
 import { useActiveRseCycle } from '../../components/useActiveRseCycle';
 import {
@@ -133,27 +134,30 @@ function DocumentItem({ item, master, status, first = false, required, validated
 
 function ThemeUnderstanding({ theme, media, failed, admin }: { theme: ProgramTheme; media: Media[]; failed: boolean; admin: boolean }) {
   const hasVideo = media.some(item => item.resource_type === 'video' && item.url && (youtubeId(item.url) || /^https?:\/\//i.test(item.url)));
+  // La présentation écrite au futur disparaît dès que la vidéo peut être lue sur la page.
+  const playable = media.some(item => item.resource_type === 'video' && (youtubeId(item.url) || siteVideoBase(item.url)));
   return <div className={styles.understanding}>
     <p>{theme.understand.explanation}</p>
     <div className={styles.example}>
       <strong>Exemple en PME</strong>
       <p>{theme.understand.example}</p>
     </div>
-    <div className={styles.videoBrief}>
+    {!playable && <div className={styles.videoBrief}>
       <Video aria-hidden="true"/>
       <div>
         <small>{hasVideo ? 'Objectif de la vidéo' : failed ? 'Vidéo indisponible pour le moment' : 'Vidéo à venir'}</small>
         <h5>{theme.video}</h5>
         <p>{theme.videoBrief}</p>
       </div>
-    </div>
+    </div>}
     {media.length > 0 && <div className={styles.media}>
       {media.map(item => <article key={item.id}>
+        {item.resource_type === 'video' && siteVideoBase(item.url) ? <SiteVideo title={item.title} url={item.url}/> : null}
         {item.resource_type === 'video' && youtubeId(item.url) ? <YoutubeCapsule title={item.title} url={item.url}/> : null}
         <div>
           <h5>{item.title}</h5>
           {(item.description || item.duration_minutes) && <p>{[item.duration_minutes ? `${item.duration_minutes} min` : '', item.description].filter(Boolean).join(' · ')}</p>}
-          {!(item.resource_type === 'video' && youtubeId(item.url)) && item.url && /^https?:\/\//i.test(item.url)
+          {!(item.resource_type === 'video' && (youtubeId(item.url) || siteVideoBase(item.url))) && item.url && /^https?:\/\//i.test(item.url)
             && <a href={item.url} target="_blank" rel="noreferrer">Ouvrir le contenu<ExternalLink aria-hidden="true"/></a>}
         </div>
       </article>)}
