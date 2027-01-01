@@ -1,0 +1,6 @@
+.nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+.nav a { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid #cddeda; border-radius: 9px; color: #174e54; background: #fff; font-weight: 750; text-decoration: none; }
+.nav a:hover { background: #eaf5f2; }
+.nav a[aria-current="page"] { color: #fff; background: #0d2b3e; border-color: #0d2b3e; }
+.nav a:focus-visible { outline: 2px solid #187569; outline-offset: 3px; }
+.nav a svg { flex: none; }
