@@ -6,8 +6,9 @@ export type WatchItem = {
   summary: string;
   action: string;
   deadline?: string;
+  audience?: string;
   source: { label: string; url: string };
-  model: { id: string; label: string };
+  model?: { id: string; label: string };
 };
 
 export const watchItems: WatchItem[] = [
@@ -46,7 +47,8 @@ export const watchItems: WatchItem[] = [
 
 export function watchEmail(item: WatchItem) {
   const sections = [
-    'Bonjour,', item.title, item.summary, 'À faire · ' + item.action,
+    'Bonjour,', item.title, item.summary,
+    item.audience ? 'Entreprises concernées · ' + item.audience : '', 'À faire · ' + item.action,
     item.deadline ? 'Échéance · ' + item.deadline : '',
     'Source · ' + item.source.label + ' · ' + item.source.url,
   ].filter(Boolean);
