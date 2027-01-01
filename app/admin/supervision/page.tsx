@@ -271,6 +271,9 @@ export default function SupervisionPage() {
       <Link href="/admin/" className={styles.back}><ArrowLeft size={16}/> Administration</Link>
       <h1>Super administration</h1>
       <p className="actionLead">Suivez les inscriptions, les paiements et la progression des entreprises dans la démarche RSE.</p>
+      {result && !restricted && <div className="actions" style={{ marginTop: 12 }}>
+        <Link className="button" href="/demarche/?vue=supervision">Consulter le parcours RSE<ArrowRight size={16} aria-hidden="true"/></Link>
+      </div>}
     </header>
     {restricted ? <p role="alert">Ce tableau de bord est réservé au super administrateur.</p> : <>
       {cards.length > 0 && <section className={styles.cards} aria-label="Indicateurs de la plateforme">
