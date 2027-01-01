@@ -1,0 +1,21 @@
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 16px; }
+.card, .panel { padding: clamp(16px, 3vw, 25px); border: 1px solid #d4e5e0; border-radius: 14px; background: #fff; color: #193941; }
+.card { display: grid; gap: 10px; align-content: start; grid-template-rows: auto auto 1fr auto; }
+.card h2, .card p, .panel h2 { margin: 0; }
+.card h2, .panel h2 { font-size: clamp(1.16rem, 3vw, 1.43rem); }
+.card .meta, .top { display: flex; align-items: center; gap: 9px; color: #285d56; font-weight: 700; }
+.card :is(a, button), .buttons button { min-height: 44px; }
+.card a { display: inline-flex; gap: 7px; align-items: center; width: fit-content; }
+.card a svg { flex: none; }
+.panel { max-width: 760px; }
+.top { justify-content: space-between; flex-wrap: wrap; margin-bottom: 12px; }
+.links, .buttons { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.links a, .top a { color: #145971; text-underline-offset: 3px; }
+.links a { display: inline-flex; align-items: center; gap: 6px; min-height: 35px; }
+.form { display: grid; gap: 16px; margin-top: 18px; }
+.form label { display: grid; gap: 6px; font-weight: 750; }
+.form textarea { width: 100%; padding: 10px 12px; border: 1px solid #aebfbc; border-radius: 8px; resize: vertical; font: inherit; font-weight: 400; }
+.form .hint { margin: 0; color: #4a6369; font-size: .92rem; font-weight: 400; }
+.notice, .error { margin: 0; padding: 9px 12px; border-radius: 8px; }
+.notice { background: #eaf5ee; color: #28553d; }
+.error { background: #fff1ed; color: #813727; }

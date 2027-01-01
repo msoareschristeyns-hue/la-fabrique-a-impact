@@ -10,3 +10,5 @@
 .model { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin-top: 8px; color: #18536b; font-weight: 750; text-underline-offset: 3px; }
 .model svg { flex: none; }
 @media (max-width: 500px) { .card { grid-template-columns: minmax(0, 1fr); gap: 8px; } .icon { width: 36px; height: 36px; } }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
+.actions a { margin-top: 0; min-height: 44px; }

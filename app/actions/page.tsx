@@ -14,12 +14,14 @@ import PilotageBar from '../../components/PilotageBar';
 import ActionResultsPanel from '../../components/ActionResultsPanel';
 import ProofProgress from '../../components/ProofProgress';
 import {indexLinkedProofs,type LinkedProof} from '../../lib/linkedProofs';
+import {exerciseFor,exerciseHref,exercisePlanNotes,type RseExercise} from '../../lib/rseExercises';
+import {loadExerciseDraft} from '../../lib/rseExerciseWorkspace';
 
 type Status='todo'|'in_progress'|'done';
 type MemberRole='owner'|'admin'|'member'|'advisor'|'';
 type Row={id:string;title:string;description:string|null;pillar:string|null;phase:string|null;owner_name:string|null;due_date:string|null;expected_proof:string|null;impact:string|null;status:Status;priority_id:string|null;cost_amount:number|null;gain_amount:number|null};
 type Priority={id:string;pillar:string;rank:number};
-type Draft={id?:string;title:string;description:string;priority_id:string;pillar:string;phase:string;owner_name:string;due_date:string;expected_proof:string;impact:string;status:Status;cost:string;gain:string};
+type Draft={id?:string;exercise?:{definition:RseExercise;actionId:string};title:string;description:string;priority_id:string;pillar:string;phase:string;owner_name:string;due_date:string;expected_proof:string;impact:string;status:Status;cost:string;gain:string};
 
 const actionColumns='id,title,description,pillar,phase,owner_name,due_date,expected_proof,impact,status,priority_id,cost_amount,gain_amount';
 const phases=[
@@ -52,6 +54,7 @@ export default function Actions(){
   const[loaded,setLoaded]=useState(false);
   const[error,setError]=useState('');
   const[notice,setNotice]=useState('');
+  const[exerciseActionId,setExerciseActionId]=useState('');
   const[companyId,setCompanyId]=useState('');
   const[userId,setUserId]=useState('');
   const[memberRole,setMemberRole]=useState<MemberRole>('');
@@ -96,16 +99,40 @@ export default function Actions(){
         .not('action_id','is',null).not('storage_path','is',null).order('created_at',{ascending:false}).order('id'),
     ]);
     if(actionsResult.error)throw actionsResult.error;
-    const actions=actionsResult.data;
+    const actions=actionsResult.data ?? [];
     setProofsUnavailable(!!proofResult.error);
     setProofs(indexLinkedProofs(proofResult.data??[],proof=>proof.action_id));
-    setRows(((actions||[]) as any[]).map(a=>({...a,phase:normalizePhase(a.phase)})) as Row[]);
+    setRows((actions as Row[]).map(a=>({...a,phase:normalizePhase(a.phase)})));
+    const exercise=exerciseFor(new URLSearchParams(window.location.search).get('exercice'));
+    if(exercise){
+      try{
+        const prepared=await loadExerciseDraft(membership.company_id,exercise);
+        if(!prepared){
+          setError('Enregistrez d’abord les réponses dans l’exercice.');
+          return;
+        }
+        if(actions.some(action=>action.id===prepared.actionId)){
+          showExerciseAction(prepared.actionId);
+          setNotice('La mesure de cet exercice figure déjà dans votre plan d’action.');
+          return;
+        }
+        const matchingPriority=priorityRows.find(priority=>priority.pillar===exercise.pillar);
+        setDraft({
+          ...makeDraft(matchingPriority), pillar:exercise.pillar,
+          description:exercisePlanNotes(exercise,prepared.answers),expected_proof:exercise.proof,
+          exercise:{definition:exercise,actionId:prepared.actionId},
+        });
+        setEditorOpen(true);
+      }catch{
+        setError('Impossible de reprendre cet exercice. Vous pouvez réessayer depuis sa fiche.');
+      }
+    }
   }catch{setError('Impossible de charger votre plan d’action pour le moment.')}finally{setLoaded(true)}})()},[]);
 
   useEffect(() => {
     if (!loaded || !window.location.hash.startsWith('#action-')) return;
     document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: 'center' });
-  }, [loaded]);
+  }, [loaded, exerciseActionId]);
 
   const canDelete=memberRole==='owner'||memberRole==='admin';
 
@@ -137,13 +164,22 @@ export default function Actions(){
   const gains=sumAmounts(rows.map(a=>a.gain_amount));
   const progress=rows.length?Math.round(completed/rows.length*100):0;
 
+  function showExerciseAction(id:string){
+    window.history.replaceState(window.history.state,'','/actions/#action-'+id);
+    setExerciseActionId(id);
+  }
+
   function openCreate(){setDraft(makeDraft(priorities[0]));setDraftError('');setEditorOpen(true);setNotice('')}
   function openEdit(a:Row){setDraft({id:a.id,title:a.title,description:a.description||'',priority_id:a.priority_id||'',pillar:a.pillar||pillars[0],phase:normalizePhase(a.phase),owner_name:a.owner_name||'',due_date:a.due_date||'',expected_proof:a.expected_proof||'',impact:a.impact||'Fort',status:a.status,cost:amountText(a.cost_amount),gain:amountText(a.gain_amount)});setDraftError('');setEditorOpen(true);setNotice('')}
   function closeEditor(){if(!saving)setEditorOpen(false)}
   function choosePriority(id:string){const pr=priorities.find(p=>p.id===id);setDraft(d=>({...d,priority_id:id,pillar:pr?.pillar||d.pillar}))}
 
   async function saveDraft(){
+    if(saving)return;
     if(!draft.title.trim()){setDraftError('Donnez un titre à l’action.');return}
+    if(draft.exercise&&(!draft.owner_name.trim()||!draft.due_date)){
+      setDraftError('Renseignez le responsable de la mesure et son échéance.');return;
+    }
     const cost=draft.cost.trim()?parseAmount(draft.cost):null;
     const gain=draft.gain.trim()?parseAmount(draft.gain):null;
     if((draft.cost.trim()&&cost===null)||(draft.gain.trim()&&gain===null)){setDraftError('Indiquez le coût et le gain en euros, par exemple 1250 ou 1250,50.');return}
@@ -157,10 +193,18 @@ export default function Actions(){
         setRows(r=>r.map(x=>x.id===draft.id?({...data,phase:normalizePhase((data as any).phase)} as Row):x));
         setNotice('Action mise à jour.');
       }else{
-        const{data,error:insertError}=await supabase.from('actions').insert({...payload,company_id:companyId,created_by:userId}).select(actionColumns).single();
-        if(insertError)throw insertError;
-        setRows(r=>[...r,{...data,phase:normalizePhase((data as any).phase)} as Row]);
-        setNotice('Action créée.');
+        const requestedId=draft.exercise?.actionId;
+        let result=await supabase.from('actions')
+          .insert({...payload,...(requestedId?{id:requestedId}:{}),company_id:companyId,created_by:userId})
+          .select(actionColumns).single();
+        if(requestedId&&result.error?.code==='23505'){
+          result=await supabase.from('actions').select(actionColumns).eq('company_id',companyId).eq('id',requestedId).single();
+        }
+        if(result.error||!result.data)throw result.error??new Error('Action introuvable.');
+        const added={...result.data,phase:normalizePhase(result.data.phase)} as Row;
+        setRows(rows=>[...rows.filter(row=>row.id!==added.id),added]);
+        setNotice(requestedId?'Mesure de l’exercice enregistrée.':'Action créée.');
+        if(requestedId)showExerciseAction(added.id);
       }
       setEditorOpen(false);
       refreshJourney();
@@ -297,15 +341,16 @@ export default function Actions(){
       <aside className="actionDrawer">
         <header><div><span className="kicker">{draft.id?'MODIFIER L’ACTION':'NOUVELLE ACTION'}</span><h2>{draft.id?'Mettre à jour l’action':'Ajouter une action au plan'}</h2></div><button onClick={closeEditor}><X/></button></header>
         <div className="drawerBody">
-          <label>Titre de l’action<input autoFocus value={draft.title} onChange={e=>setDraft(d=>({...d,title:e.target.value}))} placeholder="Ex. Formaliser une politique RSE"/></label>
+          {draft.exercise&&<p>Exercice <Link href={exerciseHref(draft.exercise.definition)}>{draft.exercise.definition.title}</Link></p>}
+          <label>Titre de l’action<input autoFocus value={draft.title} onChange={e=>setDraft(d=>({...d,title:e.target.value}))} placeholder={draft.exercise?.definition.measureHint || "Ex. Formaliser une politique RSE"}/></label>
           <label>Description<textarea rows={3} value={draft.description} onChange={e=>setDraft(d=>({...d,description:e.target.value}))} placeholder="Résultat attendu, périmètre, points clés…"/></label>
           <div className="fieldGrid">
             <label>Priorité liée<select value={draft.priority_id} onChange={e=>choosePriority(e.target.value)}><option value="">Action transverse</option>{priorities.map(p=><option key={p.id} value={p.id}>Priorité {p.rank} · {p.pillar}</option>)}</select></label>
             <label>Pilier<select value={draft.pillar} onChange={e=>setDraft(d=>({...d,pillar:e.target.value}))}>{pillars.map(p=><option key={p} value={p}>{p}</option>)}</select></label>
             <label>Période<select value={draft.phase} onChange={e=>setDraft(d=>({...d,phase:e.target.value}))}>{phases.map(p=><option key={p.value} value={p.value}>{p.label}</option>)}</select></label>
             <label>Statut<select value={draft.status} onChange={e=>setDraft(d=>({...d,status:e.target.value as Status}))}>{statuses.map(s=><option key={s.value} value={s.value}>{s.label}</option>)}</select></label>
-            <label>Responsable<input value={draft.owner_name} onChange={e=>setDraft(d=>({...d,owner_name:e.target.value}))} placeholder="Nom ou fonction"/></label>
-            <label>Échéance<input type="date" value={draft.due_date} onChange={e=>setDraft(d=>({...d,due_date:e.target.value}))}/></label>
+            <label>Responsable{draft.exercise&&" *"}<input required={Boolean(draft.exercise)} value={draft.owner_name} onChange={e=>setDraft(d=>({...d,owner_name:e.target.value}))} placeholder="Nom ou fonction"/></label>
+            <label>Échéance{draft.exercise&&" *"}<input type="date" required={Boolean(draft.exercise)} value={draft.due_date} onChange={e=>setDraft(d=>({...d,due_date:e.target.value}))}/></label>
             <label>Impact<select value={draft.impact} onChange={e=>setDraft(d=>({...d,impact:e.target.value}))}>{impacts.map(i=><option key={i} value={i}>{i}</option>)}</select></label>
             <label>Preuve attendue<input value={draft.expected_proof} onChange={e=>setDraft(d=>({...d,expected_proof:e.target.value}))} placeholder="Ex. Politique signée"/></label>
             <label>Coût de l’action (€ HT)<input inputMode="decimal" maxLength={16} value={draft.cost} onChange={e=>setDraft(d=>({...d,cost:e.target.value}))} placeholder="Ex. 1250"/></label>
@@ -315,7 +360,7 @@ export default function Actions(){
         </div>
         <footer>
           {draft.id&&canDelete?<button className="drawerDelete" onClick={()=>{const row=rows.find(x=>x.id===draft.id);if(row){setEditorOpen(false);removeAction(row)}}}><Trash2/> Supprimer</button>:<span/>}
-          <div><button className="secondaryBtn" onClick={closeEditor}>Annuler</button><button className="primaryBtn" onClick={saveDraft} disabled={saving}><Save/> {saving?'Enregistrement…':'Enregistrer'}</button></div>
+          <div><button className="secondaryBtn" onClick={closeEditor}>Annuler</button><button className="primaryBtn" onClick={saveDraft} disabled={saving}><Save/> {saving?'Enregistrement…':draft.exercise?'Enregistrer la mesure':'Enregistrer'}</button></div>
         </footer>
       </aside>
     </>}
