@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Headphones } from 'lucide-react';
 import { podcastFor, type PodcastEpisode } from '../lib/documentPodcasts';
+import { exerciseFor, exerciseHref } from '../lib/rseExercises';
 import styles from './DocumentPodcast.module.css';
 
 export function PodcastTranscript({ episode }: { episode: PodcastEpisode }) {
@@ -28,12 +29,16 @@ export function PodcastPlayback({ episode }: { episode: PodcastEpisode }) {
 export default function DocumentPodcast({ modelId }: { modelId: string }) {
   const episode = podcastFor(modelId);
   if (!episode) return null;
+  const exercise = exerciseFor(episode.slug);
 
   return <section className={styles.episode} aria-label={'Podcast — ' + episode.title}>
     <p className={styles.label}><Headphones size={18} aria-hidden="true"/> Podcast</p>
     <h3>{episode.title}</h3>
     <PodcastPlayback episode={episode}/>
     <PodcastTranscript episode={episode}/>
-    <Link href={'/learning/podcasts/#' + episode.slug}>Voir l’épisode dans la rubrique Podcasts</Link>
+    <div className={styles.links}>
+      {exercise && <Link className="button" href={exerciseHref(exercise)}>{exercise.button}</Link>}
+      <Link href={'/learning/podcasts/#' + episode.slug}>Voir l’épisode dans la rubrique Podcasts</Link>
+    </div>
   </section>;
 }

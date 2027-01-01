@@ -1,3 +1,5 @@
+import { exercisesPath } from './rseExercises';
+
 export type NavSection = { label: string; tabs: [href: string, label: string][] };
 
 export const sections: NavSection[] = [
@@ -10,6 +12,7 @@ export const sections: NavSection[] = [
 
 export const resources: [href: string, label: string][] = [['/library/', 'Bibliothèque de modèles'], ['/copilot/', 'Copilote RSE'], ['/veille-rse/', 'Veille RSE']];
 export const learning: [href: string, label: string] = ['/learning/', 'Sensibilisation'];
+export const practice: [href: string, label: string] = [exercisesPath, 'Passer à l’action'];
 
 export const isOn = (pathname: string, href: string) => `${pathname.replace(/\/$/, '')}/`.startsWith(href);
 export const sectionOf = (pathname: string) => sections.find(section => section.tabs.some(([href]) => isOn(pathname, href))

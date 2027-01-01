@@ -1,7 +1,8 @@
 .episode { margin: 16px 0; padding: clamp(14px, 3vw, 22px); border: 1px solid #d5e5e2; border-radius: 12px; background: #f5faf8; color: #193941; }
 .episode h3, .episode p, .transcript p { margin: 0; }
 .episode h3 { margin-bottom: 6px; font-size: 1.15rem; }
-.episode > a { display: inline-block; margin-top: 12px; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; }
 .label { display: flex; align-items: center; gap: 7px; color: #285d56; font-weight: 750; }
 .episode .label { margin-bottom: 6px; }
 .availability { margin: 6px 0; color: #4a6166; font-size: .91rem; }
@@ -12,4 +13,4 @@
 .transcript h4 { margin: 0 0 3px; font-size: .99rem; }
 .transcript p { line-height: 1.6; }
 .transcript ul { padding-left: 21px; line-height: 1.55; }
-.transcript a, .episode > a { color: #18536b; text-underline-offset: 3px; }
+.transcript a, .links a:not([class]) { color: #18536b; text-underline-offset: 3px; }

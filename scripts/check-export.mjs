@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const html = route => readFile(new URL(`../out/${route ? route + '/' : ''}index.html`, import.meta.url), 'utf8');
 const [home, demo, login, registration, evaluation, prices, roi, ...privatePages] = (await Promise.all(
-  ['', 'demo', 'connexion', 'inscription', 'evaluation-rse', 'tarifs', 'roi', 'dashboard', 'actions', 'proofs', 'proofs/view', 'report', 'admin', 'admin/supervision', 'admin/veille-rse', 'veille-rse', 'client-requests', 'company', 'priorities', 'library/generateur', 'demarche', 'learning/podcasts'].map(html),
+  ['', 'demo', 'connexion', 'inscription', 'evaluation-rse', 'tarifs', 'roi', 'dashboard', 'actions', 'proofs', 'proofs/view', 'report', 'admin', 'admin/supervision', 'admin/veille-rse', 'veille-rse', 'client-requests', 'company', 'priorities', 'library/generateur', 'demarche', 'learning/podcasts', 'exercices-rse'].map(html),
 )).map(page => page.replaceAll('<!-- -->', ''));
 
 assert.match(home, /href="\/demo\//);
