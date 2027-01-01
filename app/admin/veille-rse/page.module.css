@@ -1,0 +1,13 @@
+.layout { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 18px; align-items: start; }
+.card { min-width: 0; padding: 18px; margin-bottom: 16px; background: #fff; border: 1px solid #d4e5e0; border-radius: 14px; }
+.card summary { cursor: pointer; font-weight: 750; }
+.form, .form label, .field { display: grid; gap: 7px; }
+.form { gap: 12px; }
+.card .form { margin-top: 12px; }
+.form h2 { margin: 0; font-size: 1.2rem; }
+.form :is(input,textarea), .field select { width: 100%; padding: 9px 11px; border: 1px solid #aebfbc; border-radius: 7px; font: inherit; }
+.entries { list-style: none; padding: 0; display: grid; gap: 12px; }
+.entries li { display: grid; justify-items: start; gap: 4px; }
+.entries button { white-space: normal; text-align: left; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
