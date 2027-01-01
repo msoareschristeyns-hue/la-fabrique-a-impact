@@ -50,7 +50,11 @@ from (values
   (42, 'donnees', 'Protéger les données', 'RGPD : les réflexes d’une petite entreprise'),
   (43, 'cyber', 'Cybersécurité', 'Un clic de trop : éviter la panne et le vol de données'),
   (44, 'numerique', 'Numérique et IA', 'Utiliser l’IA sans mettre ses clients en danger'),
-  (45, 'prouver', 'Prouver', 'Qu’est-ce qu’une bonne preuve RSE ?')
+  (45, 'prouver', 'Prouver', 'Qu’est-ce qu’une bonne preuve RSE ?'),
+  (46, 'mesurer', 'Mesurer', 'Cinq indicateurs suffisent pour piloter'),
+  (47, 'valoriser', 'Valoriser', 'Parler de sa démarche RSE sans en faire trop'),
+  (48, 'reconnaissance', 'Viser une reconnaissance', 'EcoVadis, VSME, labels : que choisir ?'),
+  (49, 'suite', 'Préparer l’année suivante', 'Refaire son diagnostic et mesurer le chemin')
 ) as v(position, id, theme, title)
 where not exists (
   select 1 from fabrique_impact.learning_resources r
