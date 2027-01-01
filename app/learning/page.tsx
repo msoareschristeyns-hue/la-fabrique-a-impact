@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import LearningMediaNav from '../../components/LearningMediaNav';
 import {useEffect,useMemo,useState} from 'react';
 import {
   ArrowLeft,ArrowRight,BookOpen,CheckCircle2,Clock3,Download,
@@ -18,7 +19,7 @@ type Resource={
 };
 type Progress={resource_id:string;status:'not_started'|'in_progress'|'completed';progress_percent:number};
 
-const types=[['all','Tous'],['video','Vidéos'],['podcast','Podcasts'],['support','Supports']] as const;
+const types=[['all','Tous'],['video','Vidéos'],['podcast','Audio du bloc'],['support','Supports']] as const;
 const blocks=[
   {key:'comprendre',title:'Comprendre la RSE',desc:'Les fondamentaux pour partager un langage commun.',icon:BookOpen},
   {key:'idees-recues',title:'Dépasser les idées reçues',desc:'Lever les freins et remettre les faits au centre.',icon:Lightbulb},
@@ -110,6 +111,7 @@ export default function LearningPage(){
   const ActiveIcon=block.icon;
 
   return <div className="modulePage learningPage">
+    <LearningMediaNav active="videos"/>
     <section className="learningHeader">
       <div className="learningHeaderTop">
         <div>
